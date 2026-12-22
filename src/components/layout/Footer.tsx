@@ -24,7 +24,7 @@ export function Footer() {
   return (
     <footer className="bg-[var(--surface)]">
       <div className="gradient-line" />
-      <div className="shell py-16">
+      <div className="shell pt-14 pb-24 sm:py-16">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-2">

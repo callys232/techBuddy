@@ -13,7 +13,7 @@ export default function MarketingLayout({
     <>
       <Navbar />
       <PageTransition>
-        <main id="main-content" className="relative z-10">{children}</main>
+        <main id="main-content" className="relative z-10 pt-[68px]">{children}</main>
       </PageTransition>
       <Footer />
       <AgentWidget />

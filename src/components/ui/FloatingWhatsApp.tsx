@@ -24,22 +24,22 @@ export function FloatingWhatsApp() {
   const waUrl = `https://wa.me/${WA_NUMBER}?text=${defaultMessage}`;
 
   return (
-    <div className="fixed bottom-5 left-5 sm:bottom-6 sm:left-6 z-50 flex items-center gap-3">
+    <div className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 flex items-center gap-3">
       {/* WhatsApp Button on bottom-left */}
       <a
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with TechBuddy on WhatsApp"
-        className="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition-all duration-300 hover:scale-110 hover:shadow-[#25D366]/40 active:scale-95"
+        className="group relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-all duration-300 hover:scale-110 hover:shadow-[#25D366]/40 active:scale-95"
       >
         {/* Pulse ring animation */}
         <span className="absolute -inset-1 -z-10 animate-ping rounded-full bg-[#25D366]/30 duration-1000" />
 
-        <IconBrandWhatsapp size={30} className="transition-transform duration-300 group-hover:rotate-6" />
+        <IconBrandWhatsapp size={26} className="sm:w-[30px] sm:h-[30px] transition-transform duration-300 group-hover:rotate-6" />
 
         {/* Status indicator dot */}
-        <span className="absolute top-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-[var(--page)] bg-emerald-400" />
+        <span className="absolute top-0 right-0 h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-[var(--page)] bg-emerald-400" />
       </a>
 
       {/* Tooltip speech bubble - appears to the right of the button */}

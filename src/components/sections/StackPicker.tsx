@@ -5,7 +5,7 @@ import Link from "next/link";
 import { IconAlertCircle, IconCheck } from "@tabler/icons-react";
 import { STACK_RECOMMENDATIONS } from "@/mock/tools";
 import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
+import { validateContact } from "@/lib/validate";
 import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
 
 interface Question {
@@ -78,7 +78,7 @@ export function StackPicker() {
   const [category,     setCategory]     = useState<Category>("");
   const emailRef = useRef<HTMLInputElement>(null);
 
-  const isEmailValid = !validateEmail(email);
+  const isEmailValid = !validateContact(email);
 
   /* Select option WITHOUT auto-advancing — user must click Continue */
   const select = (optId: string) =>
@@ -92,7 +92,7 @@ export function StackPicker() {
 
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const err = validateEmail(email);
+    const err = validateContact(email);
     setEmailTouched(true);
     setEmailError(err);
     if (err) { emailRef.current?.focus(); return; }
@@ -191,18 +191,19 @@ export function StackPicker() {
         <form onSubmit={handleEmailSubmit} noValidate className="space-y-4">
           <div>
             <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-              Email address <span className="text-[var(--brand)]">*</span>
+              Email or WhatsApp number <span className="text-[var(--brand)]">*</span>
             </label>
             <input
               ref={emailRef}
-              type="email"
+              type="text"
+              inputMode="email"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                if (emailTouched) setEmailError(validateEmail(e.target.value));
+                if (emailTouched) setEmailError(validateContact(e.target.value));
               }}
-              onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-              placeholder="you@company.ng"
+              onBlur={() => { setEmailTouched(true); setEmailError(validateContact(email)); }}
+              placeholder="you@company.ng or 0803 000 0000"
               autoFocus
               className={[
                 "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)]",

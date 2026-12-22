@@ -42,19 +42,28 @@ export interface PricingTier {
 }
 
 export const SERVICE_TABS: ServiceTab[] = [
-  { id: "all",        label: "All" },
-  { id: "web",        label: "Web" },
-  { id: "mobile",     label: "Mobile" },
-  { id: "devops",     label: "DevOps" },
-  { id: "security",   label: "Security" },
-  { id: "fintech",    label: "Fintech" },
-  { id: "ai",         label: "AI" },
-  { id: "design",     label: "Design" },
-  { id: "data",       label: "Data" },
-  { id: "training",   label: "Training" },
-  { id: "maintenance", label: "Maintenance" },
-  { id: "web3",       label: "Web3" },
+  { id: "all",        label: "All Services" },
+  { id: "product",    label: "Web & Mobile" },
+  { id: "automation", label: "WhatsApp, AI & Fintech" },
+  { id: "infra",      label: "Cloud & Security" },
+  { id: "growth",     label: "Growth & Support" },
 ];
+
+/** Maps each fine-grained service category to its simplified browsing tab */
+export const SERVICE_CATEGORY_TO_TAB: Record<string, string> = {
+  web: "product",
+  mobile: "product",
+  design: "product",
+  fintech: "automation",
+  ai: "automation",
+  whatsapp: "automation",
+  devops: "infra",
+  security: "infra",
+  maintenance: "growth",
+  data: "growth",
+  training: "growth",
+  web3: "growth",
+};
 
 export const ALL_SERVICE_SLUGS: string[] = [
   "web-development",
@@ -148,7 +157,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     tag: "Audit",
     href: "/services/tech-audit",
     color: "amber",
-    category: "web",
+    category: "security",
     startingFrom: "from ₦200k",
   },
   {
@@ -181,7 +190,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     tag: "WhatsApp",
     href: "/services/whatsapp-api",
     color: "amber",
-    category: "mobile",
+    category: "whatsapp",
     startingFrom: "from ₦250k",
   },
   {
@@ -214,7 +223,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     tag: "SEO",
     href: "/services/seo-growth",
     color: "teal",
-    category: "web",
+    category: "data",
     startingFrom: "from ₦200k/mo",
   },
   {

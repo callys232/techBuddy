@@ -112,10 +112,11 @@ export function Navbar() {
       ].join(" ")}
     >
       {/* ── Main bar ─────────────────────────────────────────────────────────── */}
-      <div className="shell flex h-[68px] items-center justify-between">
-        {/* Logo — hidden on mobile, visible on tablet/desktop */}
-        <Link href="/" aria-label="TechBuddy home" className="shrink-0 hidden sm:block">
-          <CatalystTechLogo size="lg" />
+      <div className="shell flex h-[68px] items-center justify-between gap-2">
+        {/* Logo — visible on ALL screen sizes so mobile users can orient and return home */}
+        <Link href="/" aria-label="TechBuddy home" className="shrink-0 flex items-center">
+          <CatalystTechLogo size="md" className="sm:hidden" />
+          <CatalystTechLogo size="lg" className="hidden sm:block" />
         </Link>
 
         {/* Desktop nav */}
@@ -150,7 +151,7 @@ export function Navbar() {
         </nav>
 
         {/* Right actions */}
-        <div className="flex items-center gap-2 ml-auto sm:ml-0">
+        <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle />
 
           {/* Dashboard */}
@@ -160,6 +161,15 @@ export function Navbar() {
             className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
           >
             <IconUserCircle size={17} />
+          </Link>
+
+          {/* Compact mobile quick CTA */}
+          <Link
+            href="/tools"
+            className="sm:hidden inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] active:scale-95 transition-all"
+          >
+            <IconTools size={13} className="text-[var(--brand)]" />
+            Tools
           </Link>
 
           {/* Get a quote CTA */}
@@ -174,7 +184,7 @@ export function Navbar() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)] hover:border-[var(--brand)] transition-colors"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--brand)] transition-colors"
           >
             {menuOpen ? <IconX size={17} /> : <IconMenu2 size={17} />}
           </button>
@@ -192,8 +202,25 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-            className="lg:hidden border-t border-[var(--border)] bg-[var(--page)] px-[var(--container-px)] pb-6 pt-3"
+            className="lg:hidden max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-[var(--border)] bg-[var(--page)] px-[var(--container-px)] pb-8 pt-3 shadow-2xl"
           >
+            {/* Quick action banner on mobile */}
+            <div className="mb-3 grid grid-cols-2 gap-2">
+              <Link href="/quote" className="btn-primary h-11 text-[13px] px-3">
+                <IconSparkles size={14} />
+                Get a quote
+              </Link>
+              <a
+                href={`https://wa.me/${WA}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#25D366] text-white text-[13px] font-semibold px-3 active:scale-95 transition-transform"
+              >
+                <IconBrandWhatsapp size={16} />
+                WhatsApp
+              </a>
+            </div>
+
             {/* Nav links */}
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {NAV_LINKS.map(({ label, href }) => {
@@ -205,18 +232,18 @@ export function Navbar() {
                     key={href}
                     href={href}
                     className={[
-                      "flex items-center gap-4 rounded-xl px-4 py-3 transition-colors duration-150",
+                      "flex items-center gap-3.5 rounded-xl px-3.5 py-3 transition-colors duration-150",
                       active
-                        ? "bg-[var(--brand)]/8 text-[var(--brand)]"
-                        : "text-[var(--ink)]/65 hover:bg-[var(--surface)] hover:text-[var(--ink)]",
+                        ? "bg-[var(--brand)]/10 text-[var(--brand)]"
+                        : "text-[var(--ink)]/75 hover:bg-[var(--surface)] hover:text-[var(--ink)]",
                     ].join(" ")}
                   >
                     {Icon && (
                       <span
                         className={[
-                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)]",
                           active
-                            ? "bg-[var(--brand)]/15"
+                            ? "bg-[var(--brand)]/15 border-[var(--brand)]/30"
                             : "bg-[var(--surface)]",
                         ].join(" ")}
                       >
@@ -228,38 +255,29 @@ export function Navbar() {
                         {label}
                       </span>
                       {desc && (
-                        <span className="block font-body text-[11.5px] text-[var(--ink)]/38 mt-0.5">
+                        <span className="block font-body text-[12px] text-[var(--ink-muted)] mt-0.5">
                           {desc}
                         </span>
                       )}
                     </span>
                     <IconChevronRight
-                      size={14}
-                      className="shrink-0 opacity-25"
+                      size={15}
+                      className="shrink-0 opacity-35"
                     />
                   </Link>
                 );
               })}
             </nav>
 
-            {/* Bottom actions */}
-            <div className="mt-4 grid grid-cols-3 gap-2.5">
-              <Link href="/dashboard" className="btn-ghost h-11 text-[13px]">
+            {/* Secondary actions */}
+            <div className="mt-4 pt-4 border-t border-[var(--border)] flex items-center justify-between gap-2">
+              <Link href="/dashboard" className="btn-ghost flex-1 h-10 text-[13px]">
                 <IconUserCircle size={16} />
-                Account
+                Premium Account
               </Link>
-              <a
-                href={`https://wa.me/${WA}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost h-11 text-[13px]"
-              >
-                <IconBrandWhatsapp size={16} />
-                WhatsApp
-              </a>
-              <Link href="/quote" className="btn-primary h-11 text-[13px]">
-                <IconSparkles size={14} />
-                Get a quote
+              <Link href="/contact" className="btn-ghost flex-1 h-10 text-[13px]">
+                <IconMail size={16} />
+                Contact
               </Link>
             </div>
           </motion.div>

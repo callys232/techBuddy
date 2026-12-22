@@ -293,10 +293,10 @@ export function AgentWidget() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Open project scoping assistant"
-        className="fixed bottom-5 right-5 z-[999] flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--page)] shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:scale-105 active:scale-95 transition-transform"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--page)] shadow-[0_10px_30px_rgba(0,0,0,0.3)] hover:scale-105 active:scale-95 transition-transform"
       >
-        <span className="absolute inset-0 rounded-full bg-[var(--brand)] animate-ping opacity-25 pointer-events-none" />
-        {open ? <IconX size={22} /> : <IconRobot size={24} />}
+        <span className="absolute inset-0 rounded-full bg-[var(--brand)] animate-ping opacity-20 pointer-events-none" />
+        {open ? <IconX size={20} /> : <IconRobot size={22} />}
       </button>
 
       {/* ── Chat panel ───────────────────────────────────────────────── */}

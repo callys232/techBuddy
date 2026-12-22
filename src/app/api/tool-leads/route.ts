@@ -269,7 +269,8 @@ export async function POST(req: Request) {
           : source;
 
   const summaryHtml = selectionsSummaryHtml(tool, selections, result);
-  const subscribed = source === "email-capture" && !!email;
+  const isRealEmail = typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const subscribed = source === "email-capture" && isRealEmail;
 
   /* ── 1. Save to Supabase (and newsletter subscribe) ────────────── */
   try {
@@ -328,8 +329,8 @@ export async function POST(req: Request) {
       })
       .catch(() => null);
 
-    /* ── 4. User confirmation email (only when email provided) ────── */
-    if (email) {
+    /* ── 4. User confirmation email (only when valid email provided) ────── */
+    if (isRealEmail && email) {
       const quoteUrl =
         tool === "cost-estimator"
           ? `${SITE_URL}/quote?service=${encodeURIComponent((selections.projectType as string) ?? "")}&budget=${encodeURIComponent(String(result.mid ?? ""))}`

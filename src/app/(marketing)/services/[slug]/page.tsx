@@ -209,6 +209,16 @@ const SERVICE_DETAIL: Record<string, {
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2347070994391";
 
+const RECOMMENDED_TOOL_BY_SLUG: Record<string, { label: string; href: string }> = {
+  "whatsapp-api":        { label: "🤖 Try the free WhatsApp Bot Builder first →", href: "/tools/whatsapp-bot-builder" },
+  "fintech-payments":    { label: "💳 Compare Paystack vs Flutterwave fees free →", href: "/tools/fintech-fees-calculator" },
+  "security-pentesting": { label: "🛡️ Check your NDPR compliance score free →", href: "/tools/ndpr-checker" },
+  "devops":              { label: "🔥 Calculate your hourly downtime cost free →", href: "/tools/downtime-cost-calculator" },
+  "cloud-scaling":       { label: "🔥 Calculate your hourly downtime cost free →", href: "/tools/downtime-cost-calculator" },
+  "tech-audit":          { label: "🔍 Request a free 48-hour tech audit →", href: "/tools/free-audit" },
+  "ai-integration":      { label: "🗺️ Scope your MVP features free →", href: "/tools/mvp-scope" },
+};
+
 export async function generateStaticParams() {
   return Object.keys(SLUG_MAP).map((slug) => ({ slug }));
 }
@@ -231,6 +241,10 @@ export default async function ServicePage({ params }: Props) {
 
   const service = ALL_SERVICES.find((s) => s.title === title);
   const detail  = SERVICE_DETAIL[slug];
+  const recommendedTool = RECOMMENDED_TOOL_BY_SLUG[slug] ?? {
+    label: "💰 Use the free Cost Estimator to see a budget range →",
+    href: "/tools/cost-estimator",
+  };
   const related = detail?.relatedCategories?.length
     ? ALL_PROJECTS.filter((p) => detail.relatedCategories.includes(p.category)).slice(0, 3)
     : ALL_PROJECTS.slice(0, 3);
@@ -239,28 +253,42 @@ export default async function ServicePage({ params }: Props) {
     <div className="min-h-screen bg-[var(--page)]">
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-[var(--section-y)] pb-16 border-b border-[var(--border)]">
+      <section className="relative overflow-hidden pt-8 sm:pt-14 pb-12 sm:pb-16 border-b border-[var(--border)]">
         <PageVectors variant="top-right" intensity={0.35} />
         <div className="relative z-10 mx-auto max-w-7xl px-[var(--container-px)]">
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--brand)] transition-colors mb-6"
+          >
+            ← All Services
+          </Link>
+
           <div className="max-w-3xl">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">
-              {service?.tag ?? "Service"}
-            </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">
+                {service?.tag ?? "Service"}
+              </span>
+              {service?.startingFrom && (
+                <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-0.5 font-mono text-xs font-semibold text-[var(--ink)]">
+                  {service.startingFrom}
+                </span>
+              )}
+            </div>
             <h1 className="mt-3 h-display mb-4">
               {title}
             </h1>
             {detail && (
-              <p className="text-xl text-[var(--ink)]/55 leading-relaxed mb-3">
+              <p className="text-base sm:text-xl text-[var(--ink-muted)] leading-relaxed mb-4">
                 {detail.tagline}
               </p>
             )}
             <Link
-              href="/tools/cost-estimator"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--brand)]/70 hover:text-[var(--brand)] transition-colors mt-1"
+              href={recommendedTool.href}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--brand)]/25 bg-[var(--brand)]/5 px-3.5 py-2 text-xs font-semibold text-[var(--brand)] hover:bg-[var(--brand)]/10 transition-colors"
             >
-              💰 Use the free estimator to get a cost range →
+              {recommendedTool.label}
             </Link>
-            <div className="flex flex-wrap gap-4 mt-8">
+            <div className="flex flex-col sm:flex-row gap-3 mt-7">
               <Link
                 href={`/quote?service=${encodeURIComponent(title)}`}
                 className="btn-primary h-11 px-7 text-sm"
@@ -271,9 +299,9 @@ export default async function ServicePage({ params }: Props) {
                 href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hi! I'm interested in ${title} services.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-7 font-heading font-semibold text-sm text-[var(--ink)] hover:border-[#25D366] hover:text-[#25D366] transition-colors"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-7 font-heading font-semibold text-sm text-[var(--ink)] hover:border-[#25D366] hover:text-[#25D366] transition-colors"
               >
-                <IconBrandWhatsapp size={16} />
+                <IconBrandWhatsapp size={16} className="text-[#25D366]" />
                 Ask on WhatsApp
               </a>
             </div>

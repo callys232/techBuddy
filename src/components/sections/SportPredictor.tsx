@@ -16,7 +16,7 @@ import {
 import { SPORT_LEAGUES } from "@/mock/sportsPredictor";
 import type { SportPrediction, FormResult } from "@/lib/sportsEngine/predict";
 import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
+import { validateContact } from "@/lib/validate";
 import type { Fixture } from "@/types/sports";
 
 /* ── Small pieces ─────────────────────────────────────────────────────────── */
@@ -64,7 +64,7 @@ export function SportPredictor() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  const isEmailValid = !validateEmail(email);
+  const isEmailValid = !validateContact(email);
 
   const [prediction, setPrediction] = useState<SportPrediction | null>(null);
   const [predicting, setPredicting] = useState(false);
@@ -99,7 +99,7 @@ export function SportPredictor() {
   }
 
   async function unlockPrediction() {
-    const err = validateEmail(email);
+    const err = validateContact(email);
     setEmailTouched(true);
     setEmailError(err);
     if (err || !selected) {
@@ -245,13 +245,13 @@ export function SportPredictor() {
           <div className="space-y-4">
             <div>
               <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-                Email address <span className="text-[var(--brand)]">*</span>
+                Email or WhatsApp number <span className="text-[var(--brand)]">*</span>
               </label>
               <input
-                ref={emailRef} type="email" value={email} autoFocus
-                onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateEmail(e.target.value)); }}
-                onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-                placeholder="you@example.com"
+                ref={emailRef} type="text" inputMode="email" value={email} autoFocus
+                onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateContact(e.target.value)); }}
+                onBlur={() => { setEmailTouched(true); setEmailError(validateContact(email)); }}
+                placeholder="you@example.com or 0803 000 0000"
                 className={[
                   "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:ring-1 transition-colors",
                   emailTouched && emailError ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"

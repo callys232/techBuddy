@@ -55,28 +55,29 @@ export function ServiceCard({
   tag,
   href,
   color = "teal",
+  startingFrom,
   comingSoon = false,
 }: ServiceCardProps) {
   const Icon = ICONS[icon];
 
   const style = { "--suite-tint": SUITE_TINT[color] } as React.CSSProperties;
   const className = [
-    "group flex flex-col gap-3 p-4",
+    "group flex flex-col gap-3.5 p-5 sm:p-6",
     comingSoon ? "card opacity-70 cursor-default" : "card-interactive",
   ].join(" ");
 
   const content = (
     <>
       {/* Icon + tag */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-center justify-between gap-3">
         <span
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--page)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105"
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--page)] border border-[var(--border)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105"
           style={{ color: "var(--suite-tint)" }}
         >
-          <Icon size={18} />
+          <Icon size={19} />
         </span>
         <span
-          className="micro-chip flex items-center gap-1 font-mono text-xs font-semibold rounded-[var(--radius-badge)] border border-transparent px-2.5 py-1"
+          className="micro-chip flex items-center gap-1 font-mono text-[11px] font-semibold rounded-[var(--radius-badge)] border border-transparent px-2.5 py-1"
           style={{
             backgroundColor:
               "color-mix(in srgb, var(--suite-tint) 12%, transparent)",
@@ -90,7 +91,7 @@ export function ServiceCard({
 
       {/* Title + description */}
       <div>
-        <h3 className="font-heading text-base font-bold text-[var(--ink)] mb-1.5">
+        <h3 className="font-heading text-base sm:text-lg font-bold text-[var(--ink)] mb-1.5 group-hover:text-[var(--brand)] transition-colors">
           {title}
         </h3>
         <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
@@ -99,15 +100,22 @@ export function ServiceCard({
       </div>
 
       {/* Outcome line */}
-      <p className="text-xs text-[var(--ink-faint)] italic leading-relaxed border-l-2 border-[var(--border)] pl-3 transition-colors duration-200 group-hover:border-[var(--suite-tint)]">
+      <p className="text-xs text-[var(--ink-muted)] leading-relaxed border-l-2 border-[var(--border)] pl-3 transition-colors duration-200 group-hover:border-[var(--suite-tint)]">
         {outcome}
       </p>
 
-      {/* Footer: CTA only */}
+      {/* Footer: Starting price + CTA */}
       {!comingSoon && (
-        <div className="mt-auto flex items-center justify-between pt-3 border-t border-[var(--border)]">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3.5 border-t border-[var(--border)]">
+          {startingFrom ? (
+            <span className="font-mono text-xs font-semibold text-[var(--ink)]">
+              {startingFrom}
+            </span>
+          ) : (
+            <span />
+          )}
           <span className="flex items-center gap-1 text-sm font-semibold text-[var(--brand)] group-hover:gap-2 transition-all">
-            Learn more <span className="micro-arrow"><IconArrowRight size={13} /></span>
+            View details <span className="micro-arrow"><IconArrowRight size={14} /></span>
           </span>
         </div>
       )}

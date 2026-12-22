@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { IconCheck, IconClock, IconArrowRight, IconCalendar, IconAlertCircle, IconBrandWhatsapp } from "@tabler/icons-react";
 import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
+import { validateContact } from "@/lib/validate";
 import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2347070994391";
@@ -223,14 +223,14 @@ export function TimelineEstimator() {
     if (step === 3) return !!sel.feedback;
     if (step === 4) return true; /* integrations are multi-select — 0 = standard, always valid */
     if (step === 5) {
-      const err = validateEmail(email);
+      const err = validateContact(email);
       if (err) { setEmailTouched(true); setEmailError(err); return false; }
       return true;
     }
     return true;
   };
 
-  const isEmailValid = !validateEmail(email);
+  const isEmailValid = !validateContact(email);
 
   const next = () => {
     if (!stepValid()) return;
@@ -598,17 +598,18 @@ export function TimelineEstimator() {
 
               <div>
                 <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-                  Email address <span className="text-[var(--brand)]">*</span>
+                  Email or WhatsApp number <span className="text-[var(--brand)]">*</span>
                 </label>
                 <input
-                  type="email"
+                  type="text"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    if (emailTouched) setEmailError(validateEmail(e.target.value));
+                    if (emailTouched) setEmailError(validateContact(e.target.value));
                   }}
-                  onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-                  placeholder="you@company.ng"
+                  onBlur={() => { setEmailTouched(true); setEmailError(validateContact(email)); }}
+                  placeholder="you@company.ng or 0803 000 0000"
                   autoFocus
                   className={[
                     "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)]",

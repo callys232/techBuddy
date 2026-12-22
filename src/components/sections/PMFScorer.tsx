@@ -6,7 +6,7 @@ import Link from "next/link";
 import { IconCheck, IconAlertCircle, IconArrowRight, IconAlertTriangle } from "@tabler/icons-react";
 import { PMF_QUESTIONS, PMF_SECTIONS, scorePMF } from "@/mock/pmf-score";
 import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
+import { validateContact } from "@/lib/validate";
 import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
 
 const TOTAL = PMF_QUESTIONS.length + 1; /* questions + email */
@@ -72,7 +72,7 @@ export function PMFScorer() {
   const [emailError,   setEmailError]   = useState<string | null>(null);
   const [industry,     setIndustry]     = useState<Category>("");
   const emailRef = useRef<HTMLInputElement>(null);
-  const isEmailValid = !validateEmail(email);
+  const isEmailValid = !validateContact(email);
 
   const isEmailStep = step === PMF_QUESTIONS.length;
   const currentQ    = !isEmailStep ? PMF_QUESTIONS[step] : null;
@@ -81,7 +81,7 @@ export function PMFScorer() {
 
   const next = () => {
     if (isEmailStep) {
-      const err = validateEmail(email);
+      const err = validateContact(email);
       setEmailTouched(true); setEmailError(err);
       if (err) { emailRef.current?.focus(); return; }
       const scored = scorePMF(answers);
@@ -206,13 +206,13 @@ export function PMFScorer() {
         <div className="space-y-4">
           <div>
             <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-              Email address <span className="text-[var(--brand)]">*</span>
+              Email or WhatsApp number <span className="text-[var(--brand)]">*</span>
             </label>
             <input
-              ref={emailRef} type="email" value={email} autoFocus
-              onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateEmail(e.target.value)); }}
-              onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-              placeholder="you@startup.ng"
+              ref={emailRef} type="text" inputMode="email" value={email} autoFocus
+              onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateContact(e.target.value)); }}
+              onBlur={() => { setEmailTouched(true); setEmailError(validateContact(email)); }}
+              placeholder="you@startup.ng or 0803 000 0000"
               className={[
                 "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)] placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
                 emailTouched && emailError ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"

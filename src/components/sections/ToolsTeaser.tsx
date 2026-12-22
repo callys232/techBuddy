@@ -78,22 +78,16 @@ export function ToolsTeaser() {
                 className="group flex flex-col h-full rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--page)] p-6 hover:border-[var(--brand)]/60 shadow-xs hover:shadow-md transition-all duration-300"
               >
                 {/* Icon + badge */}
-                <div className="flex items-start justify-between mb-4">
-                  <span className="text-2xl transition-transform duration-300 group-hover:scale-110">{tool.icon}</span>
-                  {tool.badge && (
-                    <span
-                      className={[
-                        "font-mono text-[10px] font-semibold rounded-full px-2.5 py-0.5 uppercase tracking-wide",
-                        i === 0
-                          ? "bg-[var(--brand)]/10 text-[var(--brand)]"
-                          : i === 1
-                          ? "bg-amber-500/10 text-amber-400"
-                          : "bg-emerald-500/10 text-emerald-400",
-                      ].join(" ")}
-                    >
-                      {tool.badge}
+                <div className="flex items-start justify-between mb-3.5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xl transition-transform duration-300 group-hover:scale-110">{tool.icon}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-[10px] font-medium rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[var(--ink-muted)]">
+                      {tool.duration}
                     </span>
-                  )}
+                    <span className="font-mono text-[10px] font-semibold rounded-full px-2.5 py-0.5 uppercase tracking-wide bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                      Free
+                    </span>
+                  </div>
                 </div>
 
                 {/* Title + desc */}
