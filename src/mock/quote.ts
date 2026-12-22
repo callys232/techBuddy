@@ -111,28 +111,28 @@ export const QUOTE_TEMPLATES: QuoteTemplate[] = [
     type:       "landing",
     priceRange: { min: 200, max: 500 },
     features:   ["Hero", "Pricing", "FAQ"],
-    image:      "/placeholder.png",
+    image:      "/images/templates/web-saas-starter.jpg",
   },
   {
     name:       "SaaSify",
     type:       "saas",
     priceRange: { min: 1200, max: 4000 },
     features:   ["Auth", "Dashboard", "Billing"],
-    image:      "/placeholder.png",
+    image:      "/images/portfolio/saas-dashboard.jpg",
   },
   {
     name:       "MarketPro",
     type:       "ecommerce",
     priceRange: { min: 800, max: 3000 },
     features:   ["Catalog", "Cart", "Checkout"],
-    image:      "/placeholder.png",
+    image:      "/images/portfolio/whatsapp-commerce.jpg",
   },
   {
     name:       "AdminKit",
     type:       "dashboard",
     priceRange: { min: 700, max: 2500 },
     features:   ["Tables", "Charts", "Users"],
-    image:      "/placeholder.png",
+    image:      "/images/portfolio/commerce-logistics.jpg",
   },
 ];
 

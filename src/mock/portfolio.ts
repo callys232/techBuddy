@@ -33,7 +33,7 @@ export const PORTFOLIO_TABS: PortfolioTab[] = [
 
 export const ALL_PROJECTS: Project[] = [
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/fintech-app.jpg",
     name: "FinTrack Pro",
     description:
       "Personal finance and investment tracker built for young Lagos professionals. Real-time portfolio tracking, automated savings goals, and Paystack-powered instant transfers between banks.",
@@ -48,7 +48,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/whatsapp-commerce.jpg",
     name: "AgriMarket",
     description:
       "B2B marketplace connecting smallholder farmers across 12 Nigerian states directly to bulk buyers. Eliminates 3–4 middlemen layers, with real-time price discovery and logistics integration.",
@@ -63,7 +63,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/commerce-logistics.jpg",
     name: "LogiSync",
     description:
       "Fleet management SaaS for mid-size Nigerian logistics companies. Real-time vehicle tracking, driver performance scoring, fuel consumption analytics, and automated dispatch scheduling.",
@@ -78,7 +78,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/fintech-app.jpg",
     name: "HealthPay",
     description:
       "End-to-end health insurance claims processing platform. Digitised claim submission, automated eligibility verification, and a provider portal for 40+ partner hospitals across Nigeria.",
@@ -93,7 +93,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/saas-dashboard.jpg",
     name: "SchoolKit",
     description:
       "All-in-one school management platform: admissions workflows, school fees collection, grade books, parent communication, and a mobile app for parents to track their children's progress.",
@@ -108,7 +108,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/commerce-logistics.jpg",
     name: "DispatchNG",
     description:
       "Last-mile delivery management mobile app for e-commerce businesses. Rider assignment, live order tracking, proof-of-delivery capture, and merchant dashboard with automated settlements.",
@@ -123,7 +123,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/saas-dashboard.jpg",
     name: "TalentPool",
     description:
       "Applicant tracking system and talent marketplace for Nigerian SMEs. Custom job boards, CV parsing, interview scheduling, offer management, and an anonymised candidate pool for passive hiring.",
@@ -138,7 +138,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/saas-dashboard.jpg",
     name: "GrowthDesk",
     description:
       "Business intelligence dashboard for multi-branch retail chains. Inventory tracking, POS integration, sales heatmaps by location, and automated low-stock alerts with supplier re-order workflows.",
@@ -153,7 +153,7 @@ export const ALL_PROJECTS: Project[] = [
     illustrative: true,
   },
   {
-    image: "/placeholder.png",
+    image: "/images/portfolio/fintech-app.jpg",
     name: "PayLeaf",
     description:
       "Corporate expense management and virtual card platform. Finance teams issue virtual Naira cards to employees, set spend limits per category, and auto-reconcile with accounting software.",

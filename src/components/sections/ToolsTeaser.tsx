@@ -46,10 +46,10 @@ export function ToolsTeaser() {
                   <span className="h-2.5 w-2.5 rounded-full bg-[var(--border)]" />
                 </div>
                 <Image
-                  src="/screenshots/fintech-fees-calculator.png"
+                  src="/screenshots/fintech-fees-calculator.jpg"
                   alt="Fintech Fees Calculator interface — Paystack vs Flutterwave transaction cost comparison"
                   width={1440}
-                  height={1024}
+                  height={810}
                   className="w-full h-auto"
                 />
               </div>

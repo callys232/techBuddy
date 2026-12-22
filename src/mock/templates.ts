@@ -50,7 +50,7 @@ export const ALL_TEMPLATES: Template[] = [
     type:       "landing",
     priceRange: { min: 200, max: 500 },
     features:   ["Hero", "Pricing", "FAQ", "CTA"],
-    image:      "/placeholder.png",
+    image:      "/images/templates/web-saas-starter.jpg",
     source:     "original",
   },
   {
@@ -58,7 +58,7 @@ export const ALL_TEMPLATES: Template[] = [
     type:       "saas",
     priceRange: { min: 1200, max: 4000 },
     features:   ["Auth", "Dashboard", "Billing", "Docs"],
-    image:      "/placeholder.png",
+    image:      "/images/portfolio/saas-dashboard.jpg",
     source:     "original",
   },
   {
@@ -66,7 +66,7 @@ export const ALL_TEMPLATES: Template[] = [
     type:       "ecommerce",
     priceRange: { min: 800, max: 3000 },
     features:   ["Catalog", "Cart", "Checkout", "Orders"],
-    image:      "/placeholder.png",
+    image:      "/images/portfolio/whatsapp-commerce.jpg",
     source:     "original",
   },
   {
@@ -74,7 +74,7 @@ export const ALL_TEMPLATES: Template[] = [
     type:       "portfolio",
     priceRange: { min: 200, max: 450 },
     features:   ["Projects", "Blog", "Contact", "Resume"],
-    image:      "/placeholder.png",
+    image:      "/images/templates/web-saas-starter.jpg",
     source:     "original",
   },
   {
@@ -82,7 +82,7 @@ export const ALL_TEMPLATES: Template[] = [
     type:       "dashboard",
     priceRange: { min: 700, max: 2500 },
     features:   ["Tables", "Charts", "Users", "Settings"],
-    image:      "/placeholder.png",
+    image:      "/images/portfolio/commerce-logistics.jpg",
     source:     "original",
   },
   {
@@ -90,7 +90,7 @@ export const ALL_TEMPLATES: Template[] = [
     type:       "mobile",
     priceRange: { min: 1200, max: 4500 },
     features:   ["Onboarding", "Auth", "Profile", "Notifications"],
-    image:      "/placeholder.png",
+    image:      "/images/portfolio/fintech-app.jpg",
     source:     "original",
   },
   {
@@ -98,7 +98,7 @@ export const ALL_TEMPLATES: Template[] = [
     type:       "blog",
     priceRange: { min: 200, max: 600 },
     features:   ["MDX Posts", "Tags", "Newsletter", "RSS"],
-    image:      "/placeholder.png",
+    image:      "/images/templates/web-saas-starter.jpg",
     source:     "original",
   },
 ];

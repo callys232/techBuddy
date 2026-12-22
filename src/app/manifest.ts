@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TechBuddy — Software Development & Free Business Tools",
+    name: "TechBuddy — Pain-to-Solution Software & Free Tools",
     short_name: "TechBuddy",
     description:
-      "Founder-led digital product studio and software development company building web apps, mobile apps, fintech platforms, and AI tools.",
+      "Turn manual work, missed WhatsApp leads, and payment bottlenecks into dependable web, mobile, and automated systems — plus 19 free self-serve tools.",
     start_url: "/",
     display: "standalone",
     background_color: "#0B1528",

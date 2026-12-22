@@ -6,5 +6,5 @@ export const OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "TechBuddy — software studio in Lagos, Nigeria",
+  alt: "TechBuddy — Stop losing customers to manual work and slow tech",
 };
