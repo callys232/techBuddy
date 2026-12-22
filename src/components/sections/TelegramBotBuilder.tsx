@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   IconPlus,
   IconTrash,
@@ -19,6 +20,9 @@ import {
   IconBellOff,
   IconTerminal2,
   IconSparkles,
+  IconVolume,
+  IconVolumeOff,
+  IconRefresh,
 } from "@tabler/icons-react";
 import {
   type TelegramCommand,
@@ -31,6 +35,13 @@ import { captureToolLead } from "@/lib/captureToolLead";
 import { validateEmail, validateName } from "@/lib/validate";
 import { UpgradeModal, type UpgradeFeatureCopy } from "@/components/ui/UpgradeModal";
 import { authFetch } from "@/lib/authFetch";
+import {
+  playButtonClick,
+  playDiceRoll,
+  playMessagePop,
+  playWinFanfare,
+} from "@/lib/soundEffects";
+import { RollingDiceWidget, ConfettiBurst } from "@/components/ui/BotGameEffects";
 
 const PREMIUM_COPY: UpgradeFeatureCopy = {
   title: "Unlock Telegram Bot Engine & Production Webhooks",
@@ -59,8 +70,19 @@ function TelegramChatMock({
   onTriggerCommand: (cmd: TelegramCommand) => void;
   onTriggerButton: (btn: TelegramInlineButton) => void;
 }) {
+  const [muted, setMuted] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<
-    { id: string; sender: "bot" | "user"; text: string; time: string }[]
+    {
+      id: string;
+      sender: "bot" | "user";
+      text: string;
+      time: string;
+      diceValues?: number[];
+      rolling?: boolean;
+      confetti?: boolean;
+    }[]
   >([
     {
       id: "init-1",
@@ -70,23 +92,74 @@ function TelegramChatMock({
     },
   ]);
 
-  const handleCommandClick = (cmd: TelegramCommand) => {
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({
+        top: scrollRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [messages, typing]);
+
+  const dispatchInteraction = (userText: string, replyText: string) => {
+    playButtonClick(muted);
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const isDice = /dice|roll/i.test(userText) || /dice|roll/i.test(replyText);
+    const isWin = /win|jackpot|congrat|promo|voucher|order|quote|paid/i.test(replyText);
+    const botMsgId = uid();
+
     setMessages((prev) => [
-      ...prev,
-      { id: uid(), sender: "user", text: cmd.command, time },
-      { id: uid(), sender: "bot", text: cmd.reply, time },
+      ...prev.slice(-10),
+      { id: uid(), sender: "user", text: userText, time },
     ]);
+    setTyping(true);
+
+    setTimeout(() => {
+      setTyping(false);
+      if (isDice) {
+        const rolled = [Math.floor(Math.random() * 6) + 1];
+        playDiceRoll(muted);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: botMsgId,
+            sender: "bot",
+            text: replyText.replace(/\{roll\}/gi, String(rolled[0])),
+            time,
+            diceValues: rolled,
+            rolling: true,
+          },
+        ]);
+        setTimeout(() => {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === botMsgId ? { ...m, rolling: false, confetti: true } : m))
+          );
+          playWinFanfare(muted);
+        }, 850);
+      } else {
+        playMessagePop(muted);
+        if (isWin) setTimeout(() => playWinFanfare(muted), 180);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: botMsgId,
+            sender: "bot",
+            text: replyText,
+            time,
+            confetti: isWin,
+          },
+        ]);
+      }
+    }, 220);
+  };
+
+  const handleCommandClick = (cmd: TelegramCommand) => {
+    dispatchInteraction(cmd.command, cmd.reply);
     onTriggerCommand(cmd);
   };
 
   const handleButtonClick = (btn: TelegramInlineButton) => {
-    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    setMessages((prev) => [
-      ...prev,
-      { id: uid(), sender: "user", text: btn.label, time },
-      { id: uid(), sender: "bot", text: btn.reply, time },
-    ]);
+    dispatchInteraction(btn.label, btn.reply);
     onTriggerButton(btn);
   };
 
@@ -94,23 +167,43 @@ function TelegramChatMock({
     <div className="rounded-[32px] border-8 border-[#0f172a] bg-[#0e1621] w-full max-w-[320px] mx-auto overflow-hidden shadow-2xl text-white font-sans flex flex-col h-[560px]">
       {/* Telegram App Bar */}
       <div className="bg-[#17212b] px-4 py-3 flex items-center justify-between border-b border-[#232e3c] shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#229ED9] to-[#54c0f8] flex items-center justify-center text-white shadow-sm">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#229ED9] to-[#54c0f8] flex items-center justify-center text-white shadow-sm shrink-0">
             <IconBrandTelegram size={20} />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <p className="text-xs font-semibold leading-tight text-white">{flow.botName || "Telegram Bot"}</p>
+              <p className="text-xs font-semibold leading-tight text-white truncate">{flow.botName || "Telegram Bot"}</p>
               <span className="text-[9px] bg-[#229ED9]/20 text-[#54c0f8] px-1.5 py-0.2 rounded font-mono">bot</span>
             </div>
-            <p className="text-[10px] text-[#708499]">{flow.botUsername || "@bot"}</p>
+            <p className="text-[10px] text-[#708499] truncate">{typing ? "typing..." : (flow.botUsername || "@bot")}</p>
           </div>
         </div>
-        <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Bot active" />
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? "Unmute sound" : "Mute sound"}
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/5 hover:bg-white/15 transition-colors active:scale-90"
+          >
+            {muted ? <IconVolumeOff size={14} /> : <IconVolume size={14} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              playButtonClick(muted);
+              setMessages([{ id: "init-1", sender: "bot", text: resolveWelcome(flow), time: "12:00" }]);
+            }}
+            aria-label="Reset Telegram chat"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/5 hover:bg-white/15 transition-colors active:scale-90"
+          >
+            <IconRefresh size={14} />
+          </button>
+        </div>
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="p-3 space-y-3 flex-1 overflow-y-auto text-[13px] leading-relaxed scrollbar-thin">
+      <div ref={scrollRef} className="p-3 space-y-3 flex-1 overflow-y-auto text-[13px] leading-relaxed scrollbar-thin">
         {/* Date pill */}
         <div className="text-center">
           <span className="bg-[#182533]/80 text-[#798e9f] text-[10px] px-2.5 py-0.5 rounded-full font-mono">
@@ -118,25 +211,51 @@ function TelegramChatMock({
           </span>
         </div>
 
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`}
-          >
-            <div
-              className={`max-w-[85%] rounded-2xl px-3.5 py-2 shadow-sm whitespace-pre-line ${
-                m.sender === "user"
-                  ? "bg-[#2b5278] text-white rounded-br-none"
-                  : "bg-[#182533] text-[#e4ecf2] border border-[#232e3c] rounded-bl-none"
-              }`}
+        <AnimatePresence initial={false}>
+          {messages.map((m) => (
+            <motion.div
+              key={m.id}
+              initial={{ opacity: 0, y: 8, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className={`flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`}
             >
-              <p>{m.text}</p>
-              <span className="block text-[9px] text-[#6c7883] text-right mt-1 font-mono">
-                {m.time} {m.sender === "user" && "✓✓"}
-              </span>
-            </div>
-          </div>
-        ))}
+              <div
+                className={`relative max-w-[88%] rounded-2xl px-3.5 py-2 shadow-sm whitespace-pre-line ${
+                  m.sender === "user"
+                    ? "bg-[#2b5278] text-white rounded-br-none"
+                    : "bg-[#182533] text-[#e4ecf2] border border-[#232e3c] rounded-bl-none"
+                }`}
+              >
+                {m.confetti && <ConfettiBurst active={true} />}
+                {m.diceValues && (
+                  <RollingDiceWidget count={1} values={m.diceValues} rolling={Boolean(m.rolling)} />
+                )}
+                {!m.rolling && <p>{m.text}</p>}
+                <span className="block text-[9px] text-[#6c7883] text-right mt-1 font-mono">
+                  {m.time} {m.sender === "user" && "✓✓"}
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+
+        {typing && (
+          <motion.div
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-1 rounded-2xl rounded-bl-none bg-[#182533] border border-[#232e3c] px-3 py-2"
+          >
+            {[0, 1, 2].map((dot) => (
+              <motion.span
+                key={dot}
+                animate={{ y: [0, -3, 0] }}
+                transition={{ duration: 0.5, repeat: Infinity, delay: dot * 0.12 }}
+                className="h-1.5 w-1.5 rounded-full bg-[#54c0f8]"
+              />
+            ))}
+          </motion.div>
+        )}
 
         {/* Inline Keyboard Preview */}
         {flow.inlineButtons.length > 0 && (
@@ -144,14 +263,15 @@ function TelegramChatMock({
             <p className="text-[10px] text-[#708499] font-mono px-1">INLINE KEYBOARD</p>
             <div className="grid gap-1.5">
               {flow.inlineButtons.map((btn) => (
-                <button
+                <motion.button
                   key={btn.id}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => handleButtonClick(btn)}
                   type="button"
-                  className="w-full bg-[#242f3d] hover:bg-[#2e3b4d] text-[#54c0f8] text-xs font-medium py-2 px-3 rounded-xl border border-[#2d3a4b] transition-colors text-center active:scale-98"
+                  className="w-full bg-[#242f3d] hover:bg-[#2e3b4d] text-[#54c0f8] text-xs font-medium py-2 px-3 rounded-xl border border-[#2d3a4b] transition-colors text-center"
                 >
                   {btn.label || "Button"}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -163,14 +283,15 @@ function TelegramChatMock({
         <p className="text-[10px] text-[#708499] mb-1.5 px-1 font-mono">COMMAND MENU</p>
         <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
           {flow.commands.map((cmd) => (
-            <button
+            <motion.button
               key={cmd.id}
+              whileTap={{ scale: 0.93 }}
               onClick={() => handleCommandClick(cmd)}
               type="button"
               className="shrink-0 bg-[#242f3d] hover:bg-[#2b5278] text-white text-[11px] px-2.5 py-1 rounded-lg border border-[#2d3a4b] transition-all"
             >
               {cmd.command}
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
