@@ -89,25 +89,25 @@
   --shadow-glow-amber: none;
 }
 
-/* ── Dark mode — true black, not a straight invert. The accent is defined
-   as its own brighter value here, not computed from the light one. ── */
+/* ── Dark mode — deep midnight navy with distinct surface elevation so cards
+   pop cleanly against the page while harmonizing with the sky-blue brand accent. ── */
 .dark {
-  --page:    #000000;
-  --surface: #0C0C0D;
-  --surface-soft: #121214;
-  --surface-raised: #171719;
+  --page:    #060A14;
+  --surface: #0E1525;
+  --surface-soft: #131C31;
+  --surface-raised: #172138;
 
-  --ink:       #F5F3F1;
-  --ink-muted: #A8A29B;
-  --ink-faint: #6B6560;
+  --ink:       #F4F7FB;
+  --ink-muted: #9BA8BC;
+  --ink-faint: #64748B;
 
-  --border: rgba(245, 243, 241, 0.11);
-  --border-strong: rgba(245, 243, 241, 0.2);
+  --border: rgba(244, 247, 251, 0.11);
+  --border-strong: rgba(244, 247, 251, 0.2);
 
-  --brand:     #38BDF8; /* logo sky-blue — shifted brighter to clear true black without glowing */
+  --brand:     #38BDF8; /* logo sky-blue — high contrast against midnight navy */
   --brand-ink: #051425;
-  --brand-gradient-to: #93E2FF; /* lighter sky — reads as a glow against true black */
+  --brand-gradient-to: #93E2FF;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-raised: 0 2px 4px rgba(0, 0, 0, 0.55), 0 20px 56px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 28px rgba(0, 0, 0, 0.55);
+  --shadow-raised: 0 4px 10px rgba(0, 0, 0, 0.55), 0 22px 56px rgba(0, 0, 0, 0.65);
 }

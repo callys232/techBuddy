@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { IconX } from "@tabler/icons-react";
 
 type PopupSize = "sm" | "md" | "lg" | "xl";
@@ -32,43 +33,54 @@ export function Popup({ isOpen, onClose, title, children, size = "md" }: PopupPr
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal
-      aria-label={title}
-    >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/70 -webkit-backdrop-filter backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      {/* Panel */}
-      <div
-        className={[
-          "relative z-10 w-full rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-2xl",
-          "max-h-[90vh] overflow-y-auto",
-          SIZE_CLASSES[size],
-        ].join(" ")}
-      >
-        <div className="flex items-center justify-between p-6 border-b border-[var(--border)]">
-          {title && (
-            <h2 className="font-display text-xl font-bold text-[var(--ink)]">{title}</h2>
-          )}
-          <button
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal
+          aria-label={title}
+        >
+          {/* Backdrop fade */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
             onClick={onClose}
-            className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)]/50 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all"
-            aria-label="Close"
+          />
+
+          {/* Modal spring pop */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className={[
+              "relative z-10 w-full rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-2xl",
+              "max-h-[90vh] overflow-y-auto",
+              SIZE_CLASSES[size],
+            ].join(" ")}
           >
-            <IconX size={15} />
-          </button>
+            <div className="flex items-center justify-between p-5 sm:p-6 border-b border-[var(--border)]">
+              {title && (
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink)]">{title}</h2>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all active:scale-90"
+                aria-label="Close"
+              >
+                <IconX size={15} />
+              </button>
+            </div>
+            <div className="p-5 sm:p-6">{children}</div>
+          </motion.div>
         </div>
-        <div className="p-6">{children}</div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   IconArrowLeft,
   IconChevronDown,
@@ -81,39 +82,47 @@ export function ToolTopBar() {
               <IconChevronDown size={13} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
             </button>
 
-            {open && (
-              <div className="absolute right-0 mt-2 w-72 max-h-[65vh] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-2xl z-50">
-                <p className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
-                  Jump to another tool
-                </p>
-                <div className="space-y-0.5">
-                  {FREE_TOOLS.map((t) => {
-                    const isCurrent = t.slug === current?.slug;
-                    return (
-                      <Link
-                        key={t.slug}
-                        href={t.href}
-                        onClick={() => setOpen(false)}
-                        className={[
-                          "flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors",
-                          isCurrent
-                            ? "bg-[var(--brand)]/10 text-[var(--brand)] font-semibold"
-                            : "text-[var(--ink)]/80 hover:bg-[var(--page)]",
-                        ].join(" ")}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <span className="shrink-0">{t.icon}</span>
-                          <span className="truncate">{t.title}</span>
-                        </span>
-                        <span className="text-[10px] text-[var(--ink-faint)] shrink-0">
-                          {t.premium ? "Pro" : "Free"}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute right-0 mt-2 w-72 max-h-[65vh] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-2xl z-50 origin-top-right"
+                >
+                  <p className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
+                    Jump to another tool
+                  </p>
+                  <div className="space-y-0.5">
+                    {FREE_TOOLS.map((t) => {
+                      const isCurrent = t.slug === current?.slug;
+                      return (
+                        <Link
+                          key={t.slug}
+                          href={t.href}
+                          onClick={() => setOpen(false)}
+                          className={[
+                            "flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors",
+                            isCurrent
+                              ? "bg-[var(--brand)]/10 text-[var(--brand)] font-semibold"
+                              : "text-[var(--ink)]/80 hover:bg-[var(--page)]",
+                          ].join(" ")}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span className="shrink-0">{t.icon}</span>
+                            <span className="truncate">{t.title}</span>
+                          </span>
+                          <span className="text-[10px] text-[var(--ink-faint)] shrink-0">
+                            {t.premium ? "Pro" : "Free"}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Help on WhatsApp */}

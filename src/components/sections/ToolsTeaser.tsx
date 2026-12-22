@@ -11,7 +11,7 @@ export function ToolsTeaser() {
     <section className="relative overflow-hidden bg-[var(--surface)] py-[var(--section-y)]">
       <PageVectors variant="flow" intensity={0.3} />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-[var(--container-px)]">
+      <div className="shell relative z-10">
 
         {/* Header + real product screenshot */}
         <div className="mb-14 grid lg:grid-cols-2 gap-10 items-center">

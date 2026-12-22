@@ -18,7 +18,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   const waHelpUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-    "Hi TechBuddy, I encountered an issue on your website."
+    `Hi TechBuddy, I encountered an issue on your website.${error?.digest ? ` (Ref: ${error.digest})` : ""}`
   )}`;
 
   return (
@@ -45,10 +45,11 @@ export default function ErrorBoundary({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-3 justify-center items-center">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center items-stretch sm:items-center w-full max-w-sm sm:max-w-none">
         <button
+          type="button"
           onClick={reset}
-          className="btn-primary h-11 px-6 text-sm inline-flex items-center gap-2"
+          className="btn-primary h-11 px-6 text-sm inline-flex items-center justify-center gap-2"
         >
           <IconRefresh size={16} />
           Try again
@@ -56,7 +57,7 @@ export default function ErrorBoundary({
 
         <Link
           href="/"
-          className="btn-ghost h-11 px-6 text-sm inline-flex items-center gap-2"
+          className="btn-ghost h-11 px-6 text-sm inline-flex items-center justify-center gap-2"
         >
           <IconArrowLeft size={16} />
           Return Home
@@ -66,7 +67,7 @@ export default function ErrorBoundary({
           href={waHelpUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-11 items-center gap-2 rounded-full border border-[#25D366]/40 bg-[#25D366]/5 px-5 font-heading font-semibold text-xs text-[#25D366] hover:bg-[#25D366] hover:text-white transition-all active:scale-95"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#25D366]/40 bg-[#25D366]/8 px-5 font-heading font-semibold text-xs text-[#15803D] dark:text-[#4ADE80] hover:bg-[#25D366] hover:text-white transition-all active:scale-95"
         >
           <IconBrandWhatsapp size={16} />
           Contact Support on WhatsApp

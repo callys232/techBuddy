@@ -61,7 +61,7 @@ function FAQItem({ q, a, link }: typeof FAQS[0]) {
 export function FAQSection() {
   return (
     <section className="relative overflow-hidden py-[var(--section-y)]">
-      <div className="mx-auto max-w-6xl px-[var(--container-px)]">
+      <div className="shell">
         <div className="grid lg:grid-cols-[340px_1fr] gap-16 items-start">
 
           {/* Left — sticky */}

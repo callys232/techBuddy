@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   IconBrandWhatsapp,
   IconCreditCard,
@@ -212,84 +213,94 @@ export function PainToSolutionRouter() {
         })}
       </div>
 
-      {/* Pain → Solution Breakdown */}
-      <div className="mt-4 space-y-3">
-        {/* The Pain */}
-        <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.04] px-3.5 py-2.5 flex items-start gap-2.5">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-500 mt-0.5">
-            <IconX size={12} />
-          </span>
-          <div className="text-xs leading-relaxed">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-500 block mb-0.5">
-              The Pain
-            </span>
-            <span className="text-[var(--ink)]/85">{current.pain}</span>
-          </div>
-        </div>
-
-        {/* The Solution */}
-        <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.04] p-3.5 sm:p-4">
-          <div className="flex items-start justify-between gap-2 mb-1.5">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Our Solution
-            </span>
-            <span className="font-mono text-[11px] font-semibold text-[var(--ink)] bg-[var(--surface)] border border-[var(--border)] rounded-full px-2.5 py-0.5">
-              {current.service.startingFrom}
-            </span>
-          </div>
-
-          <h2 className="font-heading text-base sm:text-lg font-bold text-[var(--ink)] leading-snug">
-            {current.solutionTitle}
-          </h2>
-          <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] mt-1 leading-relaxed">
-            {current.solutionDesc}
-          </p>
-
-          <ul className="mt-3 space-y-1.5">
-            {current.outcomes.map((o) => (
-              <li key={o} className="flex items-start gap-2 text-xs text-[var(--ink)]/85">
-                <IconCheck size={14} className="text-emerald-500 shrink-0 mt-0.5" />
-                <span>{o}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Dual Action Bar: Free Self-Serve Tool OR Done-For-You */}
-      <div className="mt-4 pt-3.5 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <Link
-          href={current.freeTool.href}
-          className="btn-primary h-10 px-4 text-xs justify-between"
+      {/* Pain → Solution Breakdown with smooth cross-fade */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current.id}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
         >
-          <span className="inline-flex items-center gap-1.5 truncate">
-            <IconSparkles size={14} className="shrink-0" />
-            <span className="truncate">{current.freeTool.label}</span>
-          </span>
-          <span className="font-mono text-[10px] opacity-80 shrink-0">
-            {current.freeTool.time}
-          </span>
-        </Link>
+          <div className="mt-4 space-y-3">
+            {/* The Pain */}
+            <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.04] px-3.5 py-2.5 flex items-start gap-2.5">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-500 mt-0.5">
+                <IconX size={12} />
+              </span>
+              <div className="text-xs leading-relaxed">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-500 block mb-0.5">
+                  The Pain
+                </span>
+                <span className="text-[var(--ink)]/85">{current.pain}</span>
+              </div>
+            </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <Link
-            href={current.service.href}
-            className="btn-ghost h-10 px-3 text-xs truncate"
-          >
-            <span>Service</span>
-            <IconArrowRight size={13} />
-          </Link>
-          <a
-            href={`https://wa.me/${WA}?text=${encodeURIComponent(current.waMessage)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#25D366] text-white text-xs font-semibold px-3 hover:opacity-90 active:scale-95 transition-all"
-          >
-            <IconBrandWhatsapp size={15} />
-            <span>WhatsApp</span>
-          </a>
-        </div>
-      </div>
+            {/* The Solution */}
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.04] p-3.5 sm:p-4">
+              <div className="flex items-start justify-between gap-2 mb-1.5">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  Our Solution
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-[var(--ink)] bg-[var(--surface)] border border-[var(--border)] rounded-full px-2.5 py-0.5">
+                  {current.service.startingFrom}
+                </span>
+              </div>
+
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[var(--ink)] leading-snug">
+                {current.solutionTitle}
+              </h2>
+              <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] mt-1 leading-relaxed">
+                {current.solutionDesc}
+              </p>
+
+              <ul className="mt-3 space-y-1.5">
+                {current.outcomes.map((o) => (
+                  <li key={o} className="flex items-start gap-2 text-xs text-[var(--ink)]/85">
+                    <IconCheck size={14} className="text-emerald-500 shrink-0 mt-0.5" />
+                    <span>{o}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Dual Action Bar: Free Self-Serve Tool OR Done-For-You */}
+          <div className="mt-4 pt-3.5 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <Link
+              href={current.freeTool.href}
+              className="btn-primary h-10 px-4 text-xs justify-between"
+            >
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <IconSparkles size={14} className="shrink-0" />
+                <span className="truncate">{current.freeTool.label}</span>
+              </span>
+              <span className="font-mono text-[10px] opacity-80 shrink-0">
+                {current.freeTool.time}
+              </span>
+            </Link>
+
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href={current.service.href}
+                className="btn-ghost h-10 px-3 text-xs truncate"
+              >
+                <span>Service</span>
+                <IconArrowRight size={13} />
+              </Link>
+              <a
+                href={`https://wa.me/${WA}?text=${encodeURIComponent(current.waMessage)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#25D366] text-white text-xs font-semibold px-3 hover:opacity-90 active:scale-95 transition-all"
+              >
+                <IconBrandWhatsapp size={15} />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

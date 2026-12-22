@@ -88,7 +88,7 @@ const services: ServiceItem[] = [
 export function ServicesGrid() {
   return (
     <section className="relative py-[var(--section-y)]">
-      <div className="mx-auto max-w-7xl px-[var(--container-px)]">
+      <div className="shell">
         <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="eyebrow mb-4">Pain Point → Solution</p>
