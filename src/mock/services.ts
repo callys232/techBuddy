@@ -12,6 +12,7 @@ export type ServiceIcon =
 
 export interface ServiceItem {
   icon: ServiceIcon;
+  pain?: string;
   title: string;
   desc: string;
   outcome: string;
@@ -42,11 +43,11 @@ export interface PricingTier {
 }
 
 export const SERVICE_TABS: ServiceTab[] = [
-  { id: "all",        label: "All Services" },
-  { id: "product",    label: "Web & Mobile" },
-  { id: "automation", label: "WhatsApp, AI & Fintech" },
-  { id: "infra",      label: "Cloud & Security" },
-  { id: "growth",     label: "Growth & Support" },
+  { id: "all",        label: "All Problems" },
+  { id: "automation", label: "WhatsApp, AI & Payments" },
+  { id: "product",    label: "Build Web & Mobile" },
+  { id: "infra",      label: "Fix, Secure & Scale" },
+  { id: "growth",     label: "Grow & Maintain" },
 ];
 
 /** Maps each fine-grained service category to its simplified browsing tab */
@@ -85,6 +86,7 @@ export const ALL_SERVICE_SLUGS: string[] = [
 export const ALL_SERVICES: ServiceItem[] = [
   {
     icon: "code",
+    pain: "Outgrown spreadsheets or an outdated website?",
     title: "Web Development",
     desc: "Custom web application development for customer portals, marketplaces, e-commerce, SaaS, and internal operations.",
     outcome: "Turn a manual or fragmented process into one fast, dependable web product",
@@ -96,6 +98,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "device-mobile",
+    pain: "Customers struggling on mobile browsers?",
     title: "Mobile Apps",
     desc: "iOS and Android app development with React Native or Flutter, designed for low-data environments and everyday devices.",
     outcome: "Give customers a mobile experience they can trust wherever they are",
@@ -107,6 +110,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "server",
+    pain: "Every deployment feels risky or causes downtime?",
     title: "DevOps & CI/CD",
     desc: "DevOps consulting, CI/CD automation, containers, monitoring, infrastructure as code, and disaster recovery.",
     outcome: "Release confidently without every deployment becoming an emergency",
@@ -118,6 +122,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "shield",
+    pain: "Worried about breaches or NDPR penalties?",
     title: "Security & Pentesting",
     desc: "Web and API penetration testing, OWASP assessments, security hardening, and NDPR compliance reviews.",
     outcome: "Know exactly where your vulnerabilities are before attackers do",
@@ -129,6 +134,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "cloud",
+    pain: "App slowing down when traffic spikes?",
     title: "Cloud & Scaling",
     desc: "Cloud architecture, CDN optimisation, load testing, observability, cost control, and infrastructure scaling.",
     outcome: "Prepare your platform for growth before traffic exposes the weak points",
@@ -140,6 +146,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "credit-card",
+    pain: "Tired of chasing transfer screenshots & failed payouts?",
     title: "Fintech & Payments",
     desc: "Secure Paystack and Flutterwave integrations with automated payment links and instant transfer verification—no more chasing payment screenshots.",
     outcome: "Make it easier for customers to pay—and easier for your team to reconcile",
@@ -151,6 +158,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "search",
+    pain: "Product feels slow or buggy and you don't know why?",
     title: "Tech Audit",
     desc: "A practical review of performance, security, technical SEO, accessibility, architecture, and code quality.",
     outcome: "Find the issues slowing growth before they become a costly rebuild",
@@ -162,6 +170,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "settings",
+    pain: "No dedicated engineers keeping your live app healthy?",
     title: "Maintenance Plans",
     desc: "Ongoing software maintenance, monitoring, security updates, bug fixes, and carefully scoped feature improvements.",
     outcome: "Keep your product healthy while your team focuses on customers and growth",
@@ -173,6 +182,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "code",
+    pain: "Team wasting hours on repetitive manual work?",
     title: "AI & LLM Integration",
     desc: "Practical AI integration for support, document processing, internal knowledge, recommendations, and workflow automation.",
     outcome: "Automate repetitive work without forcing AI into places it does not belong",
@@ -184,6 +194,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "device-mobile",
+    pain: "Losing sales because you can't reply on WhatsApp 24/7?",
     title: "WhatsApp Business API",
     desc: "WhatsApp Business API workflows with automated payment links and instant transfer verification (Paystack & Flutterwave)—no more chasing screenshots.",
     outcome: "Help customers get things done inside the app they already use every day",
@@ -195,6 +206,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "code",
+    pain: "Users getting confused and dropping off your screens?",
     title: "UI/UX Design",
     desc: "Research-led UI/UX design, user journeys, wireframes, interactive Figma prototypes, and scalable design systems.",
     outcome: "Make complex workflows feel clear from the first screen",
@@ -206,6 +218,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "search",
+    pain: "Making decisions blind across scattered spreadsheets?",
     title: "Data & Analytics",
     desc: "Analytics dashboards, product tracking, business intelligence integrations, reporting, and reliable data pipelines.",
     outcome: "Replace scattered spreadsheets with a clear view of what the business is doing",
@@ -217,6 +230,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "search",
+    pain: "Customers can't find your business on Google?",
     title: "SEO & Growth",
     desc: "Technical SEO, search-led content strategy, Core Web Vitals, structured data, and conversion-focused landing pages.",
     outcome: "Help high-intent prospects find you when they are already looking for a solution",
@@ -228,6 +242,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   },
   {
     icon: "settings",
+    pain: "Internal team stuck on modern tooling or architecture?",
     title: "Training & Tech Transfer",
     desc: "Hands-on engineering workshops covering React, system design, DevOps, application security, and your team's stack.",
     outcome: "Build the skills your team needs to solve the next problem without outside help",

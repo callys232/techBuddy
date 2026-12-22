@@ -19,13 +19,13 @@ export interface FreeTool {
 }
 
 export const TOOL_CATEGORIES: { id: "all" | "popular" | ToolCategory; label: string }[] = [
-  { id: "all",         label: "All Tools" },
-  { id: "popular",     label: "Most Popular" },
-  { id: "bots",        label: "Bots & Automation" },
-  { id: "calculators", label: "Calculators & Planning" },
-  { id: "business",    label: "Business & Career" },
-  { id: "security",    label: "Audits & Security" },
-  { id: "premium",     label: "Premium AI" },
+  { id: "all",         label: "All Solutions" },
+  { id: "popular",     label: "Most Used" },
+  { id: "bots",        label: "Automate WhatsApp & Bots" },
+  { id: "calculators", label: "Plan Cost, Timeline & Stack" },
+  { id: "business",    label: "Invoices, Resumes & QR" },
+  { id: "security",    label: "Fix Speed, Downtime & NDPR" },
+  { id: "premium",     label: "Premium AI Reports" },
 ];
 
 export const FREE_TOOLS: FreeTool[] = [

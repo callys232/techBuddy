@@ -28,7 +28,7 @@ export function MobileResultBar({
   };
 
   return (
-    <div className="lg:hidden sticky top-[118px] z-20 -mx-1 mb-6 rounded-2xl border border-[var(--brand)]/30 bg-[var(--surface)]/95 backdrop-blur px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+    <div className="lg:hidden sticky top-3 z-20 -mx-1 mb-6 rounded-2xl border border-[var(--brand)]/30 bg-[var(--surface)]/95 backdrop-blur px-4 py-3 shadow-lg flex items-center justify-between gap-3">
       <div className="min-w-0">
         <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--brand)] font-semibold">
           {label}

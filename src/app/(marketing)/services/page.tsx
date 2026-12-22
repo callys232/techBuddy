@@ -28,13 +28,14 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <div className="min-h-screen bg-[var(--page)]">
-      <section className="relative overflow-hidden px-[var(--container-px)] py-[var(--section-y)] text-center">
+      <section className="relative overflow-hidden px-[var(--container-px)] pt-10 pb-8 sm:pt-14 sm:pb-10 text-center">
         <PageVectors variant="flow" intensity={0.35} />
+        <p className="eyebrow justify-center mb-3">Pain Point → Solution</p>
         <h1 className="h-display">
-          One expert team from product idea to production
+          Start with the bottleneck. We&apos;ll build the fix.
         </h1>
-        <p className="mt-6 text-lg text-[var(--ink-muted)] max-w-2xl mx-auto">
-          Launch a focused product, replace a fragile workflow, or improve an existing system. We help determine what should be built, explain the tradeoffs, and remain accountable through release.
+        <p className="mt-4 text-sm sm:text-base text-[var(--ink-muted)] max-w-2xl mx-auto">
+          Pick the problem slowing your team or customers down—missed WhatsApp leads, manual transfer checks, slow software, or an unbuilt app. Transparent starting prices, clear milestones.
         </p>
       </section>
 

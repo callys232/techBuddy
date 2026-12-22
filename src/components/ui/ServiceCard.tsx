@@ -37,6 +37,7 @@ const SUITE_TINT = {
 
 interface ServiceCardProps {
   icon: keyof typeof ICONS;
+  pain?: string;
   title: string;
   desc: string;
   outcome: string;
@@ -49,6 +50,7 @@ interface ServiceCardProps {
 
 export function ServiceCard({
   icon,
+  pain,
   title,
   desc,
   outcome,
@@ -89,8 +91,13 @@ export function ServiceCard({
         </span>
       </div>
 
-      {/* Title + description */}
+      {/* Pain → Solution Title + Description */}
       <div>
+        {pain && (
+          <p className="text-xs font-semibold text-rose-500/90 dark:text-rose-400 mb-1 leading-snug">
+            {pain}
+          </p>
+        )}
         <h3 className="font-heading text-base sm:text-lg font-bold text-[var(--ink)] mb-1.5 group-hover:text-[var(--brand)] transition-colors">
           {title}
         </h3>

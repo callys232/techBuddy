@@ -3,36 +3,31 @@ import { Hero } from "@/components/sections/Hero";
 import { StatsBar } from "@/components/sections/StatsBar";
 import { WorkflowTransformation } from "@/components/sections/WorkflowTransformation";
 import { ServicesGrid } from "@/components/sections/ServicesGrid";
-import { QuickAuditWidget } from "@/components/sections/QuickAuditWidget";
-import { AppShowcase } from "@/components/sections/AppShowcase";
-import { TechBuddyArcade } from "@/components/sections/TechBuddyArcade";
 import { ToolsTeaser } from "@/components/sections/ToolsTeaser";
-import { HomeCostEstimator } from "@/components/sections/HomeCostEstimator";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { FAQS } from "@/mock/faqs";
-import { LeadMagnet } from "@/components/ui/LeadMagnet";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 import { CTAStrip } from "@/components/sections/CTAStrip";
 import { AmbientCursorGlow } from "@/components/ui/AmbientCursorGlow";
 import { OG_IMAGE } from "@/lib/og";
 
 export const metadata: Metadata = {
-  title: "Software That Makes Growing Businesses Easier to Run",
+  title: "Stop Losing Customers to Manual Work & Slow Tech | TechBuddy",
   description:
-    "TechBuddy plans and builds web and mobile software that replaces manual work, improves customer experience, and gives growing businesses a reliable path to launch.",
+    "Start with your business pain point—missed WhatsApp leads, payment verification, manual workflows, or an unbuilt app. Try our free tools or let TechBuddy build the solution.",
   keywords: [
     "digital product studio", "software agency",
     "mobile app development", "fintech developer",
-    "tech startup MVP", "NDPR compliant software",
+    "whatsapp bot builder", "Paystack Flutterwave integration",
     "software development company Nigeria", "Lagos software developer",
     "AI development Nigeria", "fintech app development",
   ],
   openGraph: {
     images: [OG_IMAGE],
-    title: "Software for Growing Businesses | TechBuddy",
+    title: "From Business Pain Point to Working Software | TechBuddy",
     description:
-      "A direct software partner for businesses replacing manual work or launching a better digital product.",
+      "Pick the bottleneck slowing your business down—test a free tool in 30 seconds or let our engineers ship the full solution.",
   },
 };
 
@@ -51,18 +46,20 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <AmbientCursorGlow />
+      {/* 1. Start with the user's pain point → instant matched solution */}
       <Hero />
+      {/* 2. Quick credibility strip */}
       <StatsBar />
+      {/* 3. Before (manual grind) vs. After (automated solution) */}
       <RevealSection delay={0.05}><WorkflowTransformation /></RevealSection>
+      {/* 4. Done-for-you solutions grouped by the bottleneck they remove */}
       <RevealSection delay={0.05}><ServicesGrid /></RevealSection>
-      <RevealSection delay={0.05}><QuickAuditWidget /></RevealSection>
-      <RevealSection delay={0.05}><AppShowcase /></RevealSection>
-      <RevealSection delay={0.05}><TechBuddyArcade /></RevealSection>
+      {/* 5. Self-serve free tools — solve your first problem in 30 seconds */}
       <RevealSection delay={0.05}><ToolsTeaser /></RevealSection>
-      <RevealSection delay={0.05}><HomeCostEstimator /></RevealSection>
+      {/* 6. Proof from real clients */}
       <RevealSection delay={0.05}><TestimonialsSection /></RevealSection>
+      {/* 7. Straight answers & clear finish line */}
       <RevealSection delay={0.05}><FAQSection /></RevealSection>
-      <RevealSection delay={0.05}><div className="shell my-12"><LeadMagnet /></div></RevealSection>
       <RevealSection delay={0.05}><CTAStrip /></RevealSection>
     </>
   );

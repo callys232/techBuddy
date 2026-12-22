@@ -16,18 +16,18 @@ export function ToolsTeaser() {
         {/* Header + real product screenshot */}
         <div className="mb-14 grid lg:grid-cols-2 gap-10 items-center">
           <div>
-            <span className="eyebrow">Useful before you hire us</span>
+            <span className="eyebrow">Fix it yourself first</span>
             <h2 className="mt-2 h-section">
-              Make the first decision with better information
+              Solve your first problem free — in under 2 minutes
             </h2>
-            <p className="mt-3 text-[var(--ink)]/50 text-sm max-w-md leading-relaxed">
-              Estimate a software project, define an MVP, compare technology choices, check NDPR readiness, or audit an existing website. Use the tools freely, then talk to us when you need an expert pair of hands.
+            <p className="mt-3 text-[var(--ink-muted)] text-sm max-w-md leading-relaxed">
+              Design a WhatsApp auto-reply menu, compare Paystack vs Flutterwave fees, estimate your app budget, or generate an invoice or resume. No sign-up required—talk to us only when you want our team to build it.
             </p>
             <Link
               href="/tools"
               className="mt-6 hidden sm:inline-flex text-sm font-semibold text-[var(--brand)] hover:underline"
             >
-              All tools →
+              Browse all free tools →
             </Link>
           </div>
 

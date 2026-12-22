@@ -33,13 +33,13 @@ export default function ToolsPage() {
         <PageVectors variant="center" intensity={0.45} />
         <div className="relative z-10 max-w-2xl mx-auto">
           <p className="eyebrow justify-center mb-3">
-            {FREE_COUNT} Free Tools · Instant Access
+            {FREE_COUNT} Free Self-Serve Solutions · No Sign-Up
           </p>
           <h1 className="h-display mb-4">
-            Simple Tools You Can Use Right Now
+            Pick a Problem. Solve It Free in Minutes.
           </h1>
           <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-            Pick a tool below and start immediately. No sign-up or credit card needed for free tools — just your email or phone if you want a copy sent to you.
+            Whether you&apos;re comparing Paystack vs Flutterwave fees, designing a WhatsApp sales bot, budgeting an app, or creating an invoice—start right now with zero sign-up.
           </p>
         </div>
       </section>

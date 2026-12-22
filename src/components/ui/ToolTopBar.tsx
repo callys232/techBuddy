@@ -40,7 +40,7 @@ export function ToolTopBar() {
   )}`;
 
   return (
-    <div className="border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur sticky top-[68px] z-30">
+    <div className="border-b border-[var(--border)] bg-[var(--surface)]/90">
       <div className="max-w-6xl mx-auto px-[var(--container-px)] h-12 flex items-center justify-between gap-2">
         {/* Left: Back to all tools */}
         <Link
