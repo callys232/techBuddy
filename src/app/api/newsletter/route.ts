@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { newsletterSchema } from "@/lib/validations/contact";
 import { createServerClient } from "@/lib/supabase/client";
 import { getResendClient } from "@/lib/email/resend";
 
 export async function POST(req: Request) {
+  const allowed = await checkRateLimit("newsletter", getClientIp(req), 5);
+  if (!allowed) {
+    return NextResponse.json({ error: "Too many requests — try again in a minute." }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
     const data = newsletterSchema.parse(body);
@@ -11,9 +17,8 @@ export async function POST(req: Request) {
     const supabase = createServerClient();
     const { error } = await supabase
       .from("newsletter_subs")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .upsert(
-        { email: data.email, tags: data.tags ?? [], status: "active" } as any,
+        { email: data.email, tags: data.tags ?? [], status: "active" },
         { onConflict: "email" },
       );
     if (error) throw error;
@@ -23,9 +28,9 @@ export async function POST(req: Request) {
     if (resend) {
       await resend.emails
         .send({
-          from: "TechAgency Africa <noreply@techbuddy.ng>",
+          from: "TechBuddy Africa <noreply@techbuddy.ng>",
           to: data.email,
-          subject: "Welcome to the TechAgency newsletter",
+          subject: "Welcome to the TechBuddy newsletter",
           html: `
           <p>Welcome aboard 👋</p>
           <p>You'll hear from us roughly twice a month with:</p>
@@ -37,7 +42,7 @@ export async function POST(req: Request) {
           </ul>
           <p>No spam. Unsubscribe any time by replying "unsubscribe" to any email.</p>
           <p>In the meantime, explore our <a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng"}/blog">blog</a> or get a <a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng"}/quote">free project quote</a>.</p>
-          <p>— TechAgency Africa</p>
+          <p>— TechBuddy Africa</p>
         `,
         })
         .catch(() => null);

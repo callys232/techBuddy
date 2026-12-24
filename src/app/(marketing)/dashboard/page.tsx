@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[var(--page)]">
-      <section className="px-[var(--container-px)] py-[var(--section-y)]">
+      <section className="px-[var(--container-px)] pt-28 sm:pt-32 pb-[var(--section-y)]">
         <div className="max-w-3xl mx-auto">
           <p className="eyebrow mb-4">Your account</p>
-          <h1 className="font-heading text-[var(--text-display)] font-extrabold text-[var(--ink)] leading-[1.05] mb-8">
+          <h1 className="font-heading text-[length:var(--text-display)] font-extrabold text-[var(--ink)] leading-[1.05] mb-8">
             Dashboard
           </h1>
           <DashboardContent />

@@ -100,7 +100,7 @@ export function WhatsappBotBuilder() {
   };
 
   return (
-    <div className="grid lg:grid-cols-[1.2fr_1fr] gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 items-start [&>*]:min-w-0">
       {/* ── Builder form ─────────────────────────────────────────────────── */}
       <div className="space-y-6">
         <div className="card p-6">

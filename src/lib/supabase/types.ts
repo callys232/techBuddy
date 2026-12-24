@@ -15,6 +15,7 @@ export interface Database {
           features: string[];
           contact_method: string;
           source: string | null;
+          attribution: Record<string, unknown> | null;
           created_at: string;
         };
         Insert: {
@@ -29,6 +30,7 @@ export interface Database {
           features: string[];
           contact_method: string;
           source?: string | null;
+          attribution?: Record<string, unknown> | null;
         };
         Update: {
           name?: string;
@@ -306,12 +308,14 @@ export interface Database {
           email: string;
           delta: number;
           reason: string;
+          ref: string | null;
           created_at: string;
         };
         Insert: {
           email: string;
           delta: number;
           reason: string;
+          ref?: string | null;
         };
         Update: {
           email?: string;
@@ -358,6 +362,7 @@ export interface Database {
           selections: Record<string, unknown>;
           result: Record<string, unknown>;
           subscribed: boolean;
+          attribution: Record<string, unknown> | null;
           created_at: string;
         };
         Insert: {
@@ -367,6 +372,7 @@ export interface Database {
           selections: Record<string, unknown>;
           result: Record<string, unknown>;
           subscribed: boolean;
+          attribution?: Record<string, unknown> | null;
         };
         Update: {
           tool?: string;
@@ -380,7 +386,16 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      award_points: {
+        Args: { p_email: string; p_amount: number; p_reason: string; p_ref?: string | null };
+        Returns: number;
+      };
+      spend_points: {
+        Args: { p_email: string; p_amount: number; p_reason: string };
+        Returns: number;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

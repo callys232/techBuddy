@@ -41,13 +41,21 @@ export async function POST(req: Request) {
 
   const raw = await req.text();
   const signature = req.headers.get("x-nowpayments-sig");
-  const payload = JSON.parse(raw) as NowPaymentsIpn;
+  let payload: NowPaymentsIpn;
+  try {
+    payload = JSON.parse(raw) as NowPaymentsIpn;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
   if (!signature || !verifySignature(payload, signature)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const email = payload.order_id?.split(":")[1]?.toLowerCase().trim();
+  const [prefix, rawEmail] = payload.order_id?.split(":") ?? [];
+  // Top-up IPNs carry a "topup:" order_id and are handled by their own route.
+  if (prefix !== "resume-premium") return NextResponse.json({ ok: true });
+  const email = rawEmail?.toLowerCase().trim();
   if (!email) return NextResponse.json({ ok: true }); // nothing to attribute this to
 
   if (payload.payment_status === "finished" || payload.payment_status === "confirmed") {

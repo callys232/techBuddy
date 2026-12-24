@@ -40,22 +40,33 @@ export function BlogContent() {
           (p) => p.category.toLowerCase().replace(/\s+/g, "-") === activeTab
         );
 
+  // The first article in the list leads, full width; the rest follow.
+  const [lead, ...rest] = filtered;
+
   return (
     <div className="flex flex-col lg:flex-row gap-10">
       <div className="flex-1">
         <TabGroup tabs={BLOG_TABS} activeTab={activeTab} onChange={setActiveTab} />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {filtered.map((post) => (
+        {lead && (
+          <div className="mt-8">
+            <BlogCard {...lead} featured />
+          </div>
+        )}
+        <div className="mt-4 sm:mt-6 grid gap-3 sm:gap-6 sm:grid-cols-2">
+          {rest.map((post) => (
             <BlogCard key={post.slug} {...post} />
           ))}
         </div>
+        {filtered.length === 0 && (
+          <p className="mt-10 text-[15px] text-[var(--ink-muted)]">No articles in this category yet.</p>
+        )}
       </div>
 
-      <aside className="w-full lg:w-72 space-y-8">
-        <div className="glass rounded-[var(--radius-card)] p-6">
-          <h3 className="font-display text-lg font-bold text-[var(--ink)] mb-3">Newsletter</h3>
-          <p className="text-sm text-[var(--ink)]/60 mb-4">
-            Weekly digest: Nigerian tech news + original articles.
+      <aside className="w-full lg:w-72 lg:sticky lg:top-28 self-start">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h3 className="font-display text-xl text-[var(--ink)] mb-2">Get new articles by email</h3>
+          <p className="text-[14px] text-[var(--ink-muted)] leading-relaxed mb-4">
+            New guides when we publish them. No spam, unsubscribe any time.
           </p>
           {subStatus === "success" ? (
             <p className="text-sm font-semibold text-[var(--brand)]">You&apos;re subscribed!</p>
@@ -67,15 +78,15 @@ export function BlogContent() {
                 value={subEmail}
                 onChange={(e) => setSubEmail(e.target.value)}
                 placeholder="your@email.com"
-                className="w-full rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--page)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none"
               />
               {subStatus === "error" && (
-                <p className="mt-1 text-xs text-red-400">Something went wrong. Try again.</p>
+                <p className="mt-2 text-[13px] text-[var(--bad)]">Something went wrong. Try again.</p>
               )}
               <button
                 type="submit"
                 disabled={subStatus === "loading"}
-                className="mt-3 w-full rounded-lg bg-[var(--brand)] py-2 text-sm font-semibold text-[var(--page)] hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="btn-primary mt-3 h-12 w-full text-sm disabled:opacity-50"
               >
                 {subStatus === "loading" ? "Subscribing..." : "Subscribe"}
               </button>

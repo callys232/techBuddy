@@ -116,7 +116,7 @@ function BusinessPlanGeneratorInner({ email }: { email: string }) {
   };
 
   return (
-    <div className="grid lg:grid-cols-[1fr_1.1fr] gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-6 items-start [&>*]:min-w-0">
       {/* ── Form ─────────────────────────────────────────────────────────── */}
       <div className="card p-6 space-y-4">
         <p className="text-xs text-[var(--ink-faint)]">Generating as <strong className="text-[var(--ink-muted)]">{email}</strong></p>

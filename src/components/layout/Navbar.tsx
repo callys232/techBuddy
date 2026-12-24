@@ -22,6 +22,7 @@ import {
   IconTools,
   IconTag,
   IconUserCircle,
+  IconInfoCircle,
 } from "@tabler/icons-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { NAV_LINKS } from "@/mock/navigation";
@@ -43,13 +44,15 @@ const NAV_ICONS: Record<
   "/talent": IconUsers,
   "/invest": IconTrendingUp,
   "/contact": IconMail,
+  "/about": IconInfoCircle,
 };
 
 const NAV_DESC: Record<string, string> = {
-  "/services": "Web, mobile, DevOps, AI & more",
-  "/pricing": "Transparent Naira pricing, no hidden fees",
-  "/portfolio": "Products we've shipped",
-  "/tools": "Resume maker, estimator, stack picker & audit",
+  "/services": "Websites, apps, payments, automation",
+  "/pricing": "Know the price before we start",
+  "/portfolio": "How we approach real problems",
+  "/tools": "Cost estimator, fee calculator, audits & more",
+  "/about": "Who we are and how we work",
   "/news": "Tech news from Africa & around the world",
   "/templates": "Launch-ready starters",
   "/blog": "Insights for builders",
@@ -164,8 +167,7 @@ export function Navbar() {
 
           {/* Get a quote CTA */}
           <Link href="/quote" className="btn-primary hidden sm:inline-flex h-9 px-4 text-[13px]">
-            <IconSparkles size={13} />
-            Get a quote
+            Get a free quote
           </Link>
 
           {/* Mobile hamburger */}
@@ -257,11 +259,15 @@ export function Navbar() {
                 <IconBrandWhatsapp size={16} />
                 WhatsApp
               </a>
-              <Link href="/quote" className="btn-primary h-11 text-[13px]">
-                <IconSparkles size={14} />
-                Get a quote
+              <Link href="/contact" className="btn-ghost h-11 text-[13px]">
+                <IconMail size={16} />
+                Contact
               </Link>
             </div>
+            <Link href="/quote" className="btn-primary mt-2.5 h-12 w-full text-[14px]">
+              <IconSparkles size={14} />
+              Get a free quote
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

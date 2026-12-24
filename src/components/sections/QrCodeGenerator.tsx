@@ -107,7 +107,7 @@ export function QrCodeGenerator() {
   };
 
   return (
-    <div className="grid lg:grid-cols-[1.2fr_1fr] gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 items-start [&>*]:min-w-0">
       {/* ── Form ─────────────────────────────────────────────────────────── */}
       <div className="card p-6">
         <p className="eyebrow mb-3">What are you encoding?</p>
@@ -198,7 +198,7 @@ export function QrCodeGenerator() {
       </div>
 
       {/* ── Preview ──────────────────────────────────────────────────────── */}
-      <div className="card p-8 flex flex-col items-center lg:sticky lg:top-24">
+      <div className="card p-5 sm:p-8 flex flex-col items-center lg:sticky lg:top-24">
         <div className="rounded-xl border border-[var(--border)] p-4 bg-white mb-6">
           <canvas ref={canvasRef} width={288} height={288} className={empty ? "opacity-20" : ""} />
         </div>

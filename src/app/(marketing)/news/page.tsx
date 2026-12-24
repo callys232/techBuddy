@@ -1,53 +1,63 @@
 import type { Metadata } from "next";
+import { HeroTexture } from "@/components/layout/HeroTexture";
+import Link from "next/link";
+import { IconArrowRight } from "@tabler/icons-react";
 import { NewsFeed } from "@/components/sections/NewsFeed";
-import { PageVectors } from "@/components/bg/PageVectors";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
-  title: "Tech News — Global & African",
+  title: "Tech news — African and global headlines in one feed",
   description:
-    "Live tech news aggregated from TechCrunch, BBC Technology, The Next Web, Techpoint Africa, and Disrupt Africa. Stay ahead of what's shaping the African tech ecosystem.",
+    "Live headlines from TechCrunch, BBC Technology, The Next Web, Techpoint Africa and Disrupt Africa, updated every 30 minutes. Filter by fintech, AI, startups and more.",
   keywords: [
-    "african tech news",
-    "nigeria tech news",
-    "techcrunch africa",
-    "techpoint africa",
-    "disrupt africa",
-    "fintech news africa",
-    "AI news africa",
+    "african tech news", "nigeria tech news", "techpoint africa",
+    "disrupt africa", "fintech news africa", "AI news africa",
   ],
   openGraph: {
-    title: "Tech News — Global & African | TechAgency",
-    description:
-      "Live-aggregated tech headlines covering Africa, fintech, AI, and global technology — curated for builders and founders.",
+    title: "Tech news — African and global | TechBuddy",
+    description: "African and global tech headlines in one feed, updated every 30 minutes.",
   },
 };
 
 export default function NewsPage() {
   return (
-    <div className="min-h-screen bg-[var(--page)]">
-      {/* Page header */}
-      <section className="relative overflow-hidden px-[var(--container-px)] py-[var(--section-y)] text-center">
-        <PageVectors variant="scattered" intensity={0.28} />
-        <div className="relative z-10 max-w-2xl mx-auto">
-          <span className="font-mono text-xs text-[var(--brand)] uppercase tracking-widest">
-            Live from around the world
-          </span>
-          <h1 className="mt-3 h-display">
-            News that moves<br />builders, everywhere
-          </h1>
-          <p className="mt-5 text-[var(--ink)]/55 text-base max-w-lg mx-auto leading-relaxed">
-            Headlines from TechCrunch, BBC, The Next Web, Techpoint Africa, and Disrupt Africa — updated every 30 minutes.
+    <div className="bg-[var(--page)]">
+      {/* A feed page: short header, straight to the content */}
+      <section className="relative isolate overflow-hidden pt-28 pb-8 sm:pt-36 sm:pb-12">
+        <HeroTexture shapes="sun" />
+        <div className="shell max-w-3xl">
+          <p className="eyebrow mb-4">Live · updated every 30 minutes</p>
+          <h1 className="h-display">Today in tech, from Lagos to San Francisco.</h1>
+          <p className="lead mt-4">
+            Headlines from TechCrunch, BBC, The Next Web, Techpoint Africa and Disrupt Africa, in one place.
           </p>
         </div>
       </section>
 
-      {/* Feed */}
       <RevealSection>
-      <section className="px-[var(--container-px)] pb-[var(--section-y)]">
-        <NewsFeed />
-      </section>
+        <section className="pb-[var(--section-y)]">
+          <div className="shell">
+            <NewsFeed />
+          </div>
+        </section>
       </RevealSection>
+
+      <section className="pb-[var(--section-y)]">
+        <div className="shell">
+          <Link
+            href="/blog"
+            className="group flex items-center justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7 hover:border-[var(--brand)]/50 transition-colors"
+          >
+            <span>
+              <span className="block font-display text-xl text-[var(--ink)]">Prefer depth over headlines?</span>
+              <span className="mt-1 block text-[14px] text-[var(--ink-muted)]">
+                Our guides on MVPs, payments, compliance and reliability.
+              </span>
+            </span>
+            <IconArrowRight size={20} className="shrink-0 text-[var(--brand)] transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

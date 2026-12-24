@@ -5,7 +5,7 @@ import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "NDPR Compliance Statement",
-  description: "TechAgency's compliance with the Nigeria Data Protection Regulation (NDPR) and Nigeria Data Protection Act 2023.",
+  description: "TechBuddy's compliance with the Nigeria Data Protection Regulation (NDPR) and Nigeria Data Protection Act 2023.",
 };
 
 const LAST_UPDATED = "1 June 2026";
@@ -23,7 +23,7 @@ export default function NdprPage() {
 
           <div className="rounded-xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-5">
             <p className="text-sm text-[var(--ink)]/80">
-              This statement covers TechAgency Africa&apos;s compliance with the <strong className="text-[var(--ink)]">Nigeria Data Protection Regulation 2019 (NDPR)</strong> and the <strong className="text-[var(--ink)]">Nigeria Data Protection Act 2023 (NDPA)</strong>, which together form the primary data protection framework for Nigeria. We also build NDPR/NDPA compliance into every product we ship for clients.
+              This statement covers TechBuddy Africa&apos;s compliance with the <strong className="text-[var(--ink)]">Nigeria Data Protection Regulation 2019 (NDPR)</strong> and the <strong className="text-[var(--ink)]">Nigeria Data Protection Act 2023 (NDPA)</strong>, which together form the primary data protection framework for Nigeria. We also build NDPR/NDPA compliance into every product we ship for clients.
             </p>
           </div>
 
@@ -37,7 +37,7 @@ export default function NdprPage() {
                 },
                 {
                   title: "Consent management",
-                  body: "Where we rely on consent, it is freely given, specific, informed, and unambiguous. We record consent timestamps and policy versions. Consent can be withdrawn at any time via email to privacy@techagency.africa.",
+                  body: "Where we rely on consent, it is freely given, specific, informed, and unambiguous. We record consent timestamps and policy versions. Consent can be withdrawn at any time via email to privacy@techbuddy.ng.",
                 },
                 {
                   title: "Data minimisation",
@@ -105,7 +105,7 @@ export default function NdprPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">Complaints</h2>
             <p>
-              If you believe we have not handled your data in accordance with the NDPA, please contact us first at <strong className="text-[var(--ink)]">privacy@techagency.africa</strong>. You also have the right to lodge a complaint directly with the Nigeria Data Protection Commission (NDPC) at <strong className="text-[var(--ink)]">ndpc.gov.ng</strong>.
+              If you believe we have not handled your data in accordance with the NDPA, please contact us first at <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong>. You also have the right to lodge a complaint directly with the Nigeria Data Protection Commission (NDPC) at <strong className="text-[var(--ink)]">ndpc.gov.ng</strong>.
             </p>
           </section>
           </RevealSection>
@@ -114,8 +114,8 @@ export default function NdprPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">Contact</h2>
             <p>
-              Data Protection Officer: <strong className="text-[var(--ink)]">privacy@techagency.africa</strong><br />
-              TechAgency Africa · Lagos, Nigeria
+              Data Protection Officer: <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong><br />
+              TechBuddy Africa · Lagos, Nigeria
             </p>
           </section>
           </RevealSection>

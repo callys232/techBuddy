@@ -85,7 +85,7 @@ export function InvoiceGenerator() {
   };
 
   return (
-    <div className="grid lg:grid-cols-[1fr_1fr] gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-6 items-start [&>*]:min-w-0">
       {/* ── Form ─────────────────────────────────────────────────────────── */}
       <div className="card p-6 space-y-6">
         <div>
@@ -135,28 +135,28 @@ export function InvoiceGenerator() {
           </div>
           <div className="space-y-2">
             {data.items.map((item) => (
-              <div key={item.id} className="flex gap-2 items-start">
+              <div key={item.id} className="flex flex-wrap sm:flex-nowrap gap-2 items-start pb-3 sm:pb-0 border-b border-[var(--border)]/60 sm:border-0 last:border-0">
                 <input
                   value={item.description}
                   onChange={(e) => updateItem(item.id, { description: e.target.value })}
                   placeholder="Description"
-                  className="flex-1 bg-[var(--page)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] py-2 px-3 focus:outline-none focus:border-[var(--brand)]"
+                  className="basis-full sm:basis-auto flex-1 min-w-0 bg-[var(--page)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] py-2 px-3 focus:outline-none focus:border-[var(--brand)]"
                 />
                 <input
                   type="number"
                   min={0}
                   value={item.quantity}
                   onChange={(e) => updateItem(item.id, { quantity: Number(e.target.value) || 0 })}
-                  className="w-16 bg-[var(--page)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] py-2 px-2 focus:outline-none focus:border-[var(--brand)]"
+                  className="w-20 sm:w-16 bg-[var(--page)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] py-2 px-2 focus:outline-none focus:border-[var(--brand)]"
                 />
                 <input
                   type="number"
                   min={0}
                   value={item.unitPrice}
                   onChange={(e) => updateItem(item.id, { unitPrice: Number(e.target.value) || 0 })}
-                  className="w-24 bg-[var(--page)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] py-2 px-2 focus:outline-none focus:border-[var(--brand)]"
+                  className="flex-1 min-w-0 sm:flex-none sm:w-24 bg-[var(--page)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] py-2 px-2 focus:outline-none focus:border-[var(--brand)]"
                 />
-                <button onClick={() => removeItem(item.id)} className="h-9 w-9 shrink-0 flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--bad)] transition-colors" aria-label="Remove item">
+                <button onClick={() => removeItem(item.id)} className="h-10 w-10 sm:h-9 sm:w-9 shrink-0 flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--bad)] transition-colors" aria-label="Remove item">
                   <IconTrash size={14} />
                 </button>
               </div>

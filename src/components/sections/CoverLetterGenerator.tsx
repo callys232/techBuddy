@@ -101,7 +101,7 @@ export function CoverLetterGenerator() {
   };
 
   return (
-    <div className="grid lg:grid-cols-[1fr_1.1fr] gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-6 items-start [&>*]:min-w-0">
       {/* ── Form ─────────────────────────────────────────────────────────── */}
       <div className="card p-6 space-y-4">
         <div className="grid grid-cols-2 gap-3">
@@ -131,7 +131,7 @@ export function CoverLetterGenerator() {
               <button
                 key={t.id}
                 onClick={() => setTone(t.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`rounded-full border px-3.5 py-2.5 sm:py-1.5 text-[13px] font-medium transition-colors ${
                   tone === t.id ? "border-[var(--brand)] bg-[var(--brand)]/8 text-[var(--brand)]" : "border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--brand)]/40"
                 }`}
               >

@@ -40,21 +40,19 @@ export async function getPointsBalance(email: string): Promise<number> {
   }
 }
 
-/** Records the transaction and bumps the cached balance. Not a single atomic
- *  DB transaction (Supabase JS client doesn't expose multi-statement
- *  transactions), so balance is a best-effort cache — points_transactions is
- *  the source of truth if it ever needs reconciling. */
-export async function awardPoints(email: string, amount: number, reason: string): Promise<number> {
+/** Credits points atomically (see award_points in migration 007). Pass `ref`
+ *  for anything triggered by an external event (payment webhooks): a repeat
+ *  delivery with the same ref is a no-op instead of a double credit. */
+export async function awardPoints(email: string, amount: number, reason: string, ref?: string): Promise<number> {
   const supabase = createServerClient();
-  const normalized = normalize(email);
-
-  await supabase.from("points_transactions").insert({ email: normalized, delta: amount, reason });
-
-  const current = await getPointsBalance(normalized);
-  const next = current + amount;
-  await supabase.from("points_balances").upsert({ email: normalized, balance: next }, { onConflict: "email" });
-
-  return next;
+  const { data, error } = await supabase.rpc("award_points", {
+    p_email: normalize(email),
+    p_amount: amount,
+    p_reason: reason,
+    p_ref: ref ?? null,
+  });
+  if (error) throw new Error(`Could not award points: ${error.message}`);
+  return data ?? 0;
 }
 
 /** Counts how many times `reason` was awarded to this email since UTC midnight — used for daily caps. */
@@ -102,17 +100,19 @@ export async function fulfillReward(email: string, rewardId: RewardId): Promise<
   );
 }
 
-/** Throws if the balance can't cover the spend — caller decides how to surface that. */
+/** Debits points atomically — the balance check and the write are a single
+ *  UPDATE ... WHERE balance >= amount, so concurrent spends can't overdraw.
+ *  Throws "Not enough points" if the balance can't cover it. */
 export async function spendPoints(email: string, amount: number, reason: string): Promise<number> {
-  const normalized = normalize(email);
-  const current = await getPointsBalance(normalized);
-  if (current < amount) throw new Error("Not enough points");
-
   const supabase = createServerClient();
-  await supabase.from("points_transactions").insert({ email: normalized, delta: -amount, reason });
-
-  const next = current - amount;
-  await supabase.from("points_balances").upsert({ email: normalized, balance: next }, { onConflict: "email" });
-
-  return next;
+  const { data, error } = await supabase.rpc("spend_points", {
+    p_email: normalize(email),
+    p_amount: amount,
+    p_reason: reason,
+  });
+  if (error) {
+    if (error.message.includes("insufficient_points")) throw new Error("Not enough points");
+    throw new Error(`Could not spend points: ${error.message}`);
+  }
+  return data ?? 0;
 }

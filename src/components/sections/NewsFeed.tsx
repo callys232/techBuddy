@@ -99,28 +99,28 @@ function NewsCard({ article }: { article: NormalizedArticle }) {
       <div className="flex flex-col flex-1 p-4">
         {/* Source badge */}
         <div className="flex items-center justify-between mb-3">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--brand)] border border-[var(--brand)]/30 bg-[var(--brand)]/8 rounded-full px-2.5 py-0.5">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--brand)] border border-[var(--brand)]/30 bg-[var(--brand)]/8 rounded-full px-2.5 py-0.5">
             <SourceIcon />
             {article.sourceName}
           </span>
-          <span className="text-[11px] text-[var(--ink)]/40">{relativeTime(article.publishedAt)}</span>
+          <span className="text-[12px] text-[var(--ink-faint)]">{relativeTime(article.publishedAt)}</span>
         </div>
 
         {/* Title */}
-        <p className="font-bold text-sm text-[var(--ink)] leading-snug line-clamp-2 mb-2 group-hover:text-[var(--brand)] transition-colors">
+        <p className="font-bold text-[15px] sm:text-sm text-[var(--ink)] leading-snug line-clamp-3 sm:line-clamp-2 mb-2 group-hover:text-[var(--brand)] transition-colors">
           {article.title}
         </p>
 
         {/* Summary */}
         {article.summary && (
-          <p className="text-xs text-[var(--ink)]/55 leading-relaxed line-clamp-3 flex-1">
+          <p className="text-[14px] sm:text-[13px] text-[var(--ink-muted)] leading-relaxed line-clamp-2 sm:line-clamp-3 flex-1">
             {article.summary}
           </p>
         )}
 
         {/* Footer */}
         <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--ink)]/35">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
             {article.category}
           </span>
           <ExternalLinkIcon />
@@ -228,14 +228,14 @@ export function NewsFeed() {
   return (
     <div>
       {/* Filter bar */}
-      <div className="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Filter news by category">
+      <div className="swipe-row swipe-chips flex flex-wrap gap-2 mb-6 sm:mb-8" role="tablist" aria-label="Filter news by category">
         {FILTERS.map((f) => (
           <button
             key={f.label}
             role="tab"
             aria-selected={activeFilter === f.label}
             onClick={() => handleFilterChange(f.label)}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold font-mono uppercase tracking-widest transition-all duration-150 border ${
+            className={`shrink-0 whitespace-nowrap min-h-10 px-4 rounded-full text-[13px] font-semibold transition-all duration-150 border ${
               activeFilter === f.label
                 ? "bg-[var(--brand)] text-[var(--page)] border-[var(--brand)]"
                 : "bg-transparent text-[var(--ink)]/60 border-[var(--border)] hover:border-[var(--brand)] hover:text-[var(--brand)]"
@@ -286,7 +286,7 @@ export function NewsFeed() {
             <div className="mt-10 text-center">
               <button
                 onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="inline-flex items-center gap-2 px-8 py-3 rounded-full border border-[var(--border)] bg-[var(--surface)] text-sm font-semibold text-[var(--ink)]/70 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
+                className="inline-flex w-full sm:w-auto justify-center items-center gap-2 px-8 py-3.5 rounded-full border border-[var(--border)] bg-[var(--surface)] text-sm font-semibold text-[var(--ink-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
               >
                 Load more articles
               </button>

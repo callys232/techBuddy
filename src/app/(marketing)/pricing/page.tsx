@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { HeroTexture } from "@/components/layout/HeroTexture";
 import Link from "next/link";
+import { ArtStrip } from "@/components/art/GeoArt";
 import { IconCheck, IconSparkles } from "@tabler/icons-react";
-import { PageVectors } from "@/components/bg/PageVectors";
 import { ConnectorsGrid } from "@/components/sections/ConnectorsGrid";
 import { CurrencyBanner } from "@/components/ui/CurrencyBanner";
 import { ComparisonTable, type ComparisonRow } from "@/components/ui/ComparisonTable";
@@ -10,9 +11,10 @@ import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 import { PRICING_TIERS } from "@/mock/services";
 import { getUserLocation } from "@/lib/geo";
 import { RevealSection } from "@/components/ui/ScrollReveal";
+import { ScopingWeek } from "@/components/home/ScopingWeek";
 
 export const metadata: Metadata = {
-  title: "Pricing — What It Costs to Build with TechAgency",
+  title: "Pricing — What It Costs to Build with TechBuddy",
   description:
     "Transparent pricing for web apps, mobile products, AI integration, fintech, and maintenance — quoted in Naira, USD or GBP. No hidden fees.",
 };
@@ -106,12 +108,14 @@ const ADD_ONS = [
 ];
 
 const COMPARISON_ROWS: ComparisonRow[] = [
-  { capability: "Fixed Naira quote before work starts",       values: ["yes", "partial", "no"] },
-  { capability: "Direct access to the engineer, not a broker", values: ["yes", "yes", "no"] },
-  { capability: "NDPR/NDPA compliance built into delivery",    values: ["yes", "no", "partial"] },
-  { capability: "Post-launch support included",                values: ["yes", "no", "partial"] },
-  { capability: "Payment integration expertise (Paystack/Flutterwave)", values: ["yes", "partial", "yes"] },
-  { capability: "One team across web, mobile, DevOps and AI",  values: ["yes", "no", "partial"] },
+  { capability: "A fixed price in writing before work starts",      values: ["yes", "partial", "partial"] },
+  { capability: "Changes priced and approved before they're built",  values: ["yes", "no", "partial"] },
+  { capability: "You talk to the engineer, not an account manager",  values: ["yes", "yes", "no"] },
+  { capability: "A live demo you can check every week",              values: ["yes", "partial", "partial"] },
+  { capability: "You own the code and accounts at handover",         values: ["yes", "partial", "yes"] },
+  { capability: "Support after launch included",                     values: ["yes", "no", "partial"] },
+  { capability: "Reply within a working day, in your time zone",     values: ["yes", "partial", "no"] },
+  { capability: "One team across web, mobile, payments and AI",      values: ["yes", "no", "yes"] },
 ];
 
 export default async function PricingPage() {
@@ -121,19 +125,20 @@ export default async function PricingPage() {
     <div className="min-h-screen bg-[var(--page)]">
 
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-[var(--section-y)] pb-16 text-center">
-        <PageVectors variant="center" intensity={0.38} />
-        <div className="relative z-10 mx-auto max-w-3xl px-[var(--container-px)]">
+      <section className="relative isolate overflow-hidden pt-32 pb-16 lg:pt-40 text-center">
+        <HeroTexture />
+        <div className="shell max-w-3xl">
           <div className="flex justify-center">
             <CurrencyBanner location={location} />
           </div>
           <p className="eyebrow justify-center mb-6">Transparent pricing</p>
           <h1 className="h-display mb-4">
-            What Does It Cost<br /><span className="text-[var(--brand)]">to Build With Us?</span>
+            Know the price before we write a line of code.
           </h1>
           <p className="text-[var(--ink-muted)] text-lg leading-relaxed mb-8">
-            Every project is different, but these ranges cover the vast majority of what we build.
-            Prices are shown in Nigerian Naira — we quote in USD, GBP or your local currency for clients outside Nigeria. No hidden fees, no surprises.
+            These ranges cover most of what we build. Your exact price is fixed in
+            writing after a free call, and you pay per milestone as work is delivered.
+            Outside Nigeria? We quote in USD, GBP or your local currency.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/tools/cost-estimator" className="btn-primary h-11 px-7 text-sm">
@@ -145,15 +150,16 @@ export default async function PricingPage() {
             </Link>
           </div>
         </div>
+        <ArtStrip className="shell mt-14 max-w-5xl" />
       </section>
 
       {/* ── One-off project pricing ───────────────────────────────────── */}
       <RevealSection>
       <section className="py-16">
-        <div className="mx-auto max-w-7xl px-[var(--container-px)]">
+        <div className="shell">
           <p className="eyebrow mb-5">Project builds</p>
           <h2 className="h-section mb-2">
-            One-off builds, <span className="text-[var(--brand)]">delivered in full.</span>
+            Building something new
           </h2>
           <p className="text-sm text-[var(--ink-faint)] mb-10">Pick a scope. We handle discovery to launch.</p>
 
@@ -193,13 +199,38 @@ export default async function PricingPage() {
       </section>
       </RevealSection>
 
+      {/* ── Low-risk first step ─────────────────────────────────────── */}
+      <ScopingWeek compact />
+
+      {/* ── How we compare ──────────────────────────────────────────── */}
+      <RevealSection delay={0.05}>
+      <section className="py-16">
+        <div className="shell">
+          <p className="eyebrow mb-5">Comparison</p>
+          <h2 className="h-section mb-2">
+            How we compare.
+          </h2>
+          <p className="text-sm text-[var(--ink-muted)] mb-10 max-w-xl">
+            You could hire a freelancer or a big agency instead. Here&apos;s what actually differs.
+          </p>
+          <div className="card p-2 sm:p-4">
+            <ComparisonTable
+              columns={["TechBuddy", "Freelancer", "Big agency"]}
+              highlightColumn={0}
+              rows={COMPARISON_ROWS}
+            />
+          </div>
+        </div>
+      </section>
+      </RevealSection>
+
       {/* ── Retainer / maintenance ────────────────────────────────────── */}
       <RevealSection delay={0.05}>
       <section className="py-16 bg-[var(--surface)]">
-        <div className="mx-auto max-w-7xl px-[var(--container-px)]">
+        <div className="shell">
           <p className="eyebrow mb-5">Monthly plans</p>
           <h2 className="h-section mb-2">
-            Keep it <span className="text-[var(--brand)]">running and growing.</span>
+            Keeping it running after launch
           </h2>
           <p className="text-sm text-[var(--ink-faint)] mb-10">Maintenance and active development after launch.</p>
 
@@ -215,10 +246,10 @@ export default async function PricingPage() {
       {/* ── Add-ons ──────────────────────────────────────────────────── */}
       <RevealSection delay={0.05}>
       <section className="py-16">
-        <div className="mx-auto max-w-7xl px-[var(--container-px)]">
+        <div className="shell">
           <p className="eyebrow mb-5">Add-ons</p>
           <h2 className="h-section mb-2">
-            Common <span className="text-[var(--brand)]">add-ons.</span>
+            Common add-ons
           </h2>
           <p className="text-sm text-[var(--ink-faint)] mb-8">Typically added to a base project build.</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -236,28 +267,6 @@ export default async function PricingPage() {
       </section>
       </RevealSection>
 
-      {/* ── How we compare ──────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="py-16">
-        <div className="shell">
-          <p className="eyebrow mb-5">Comparison</p>
-          <h2 className="h-section mb-2">
-            How we compare.
-          </h2>
-          <p className="text-sm text-[var(--ink-muted)] mb-10 max-w-xl">
-            Most builds run through a freelancer or a big agency. Here&apos;s what actually differs.
-          </p>
-          <div className="card p-2 sm:p-4">
-            <ComparisonTable
-              columns={["TechAgency", "Freelancer", "Big agency"]}
-              highlightColumn={0}
-              rows={COMPARISON_ROWS}
-            />
-          </div>
-        </div>
-      </section>
-      </RevealSection>
-
       {/* ── Third-party connectors ──────────────────────────────────── */}
       <RevealSection delay={0.05}>
       <ConnectorsGrid />
@@ -265,7 +274,7 @@ export default async function PricingPage() {
 
       {/* ── Note + CTA ───────────────────────────────────────────────── */}
       <RevealSection delay={0.05}>
-      <section className="relative overflow-hidden py-16 text-center">
+      <section className="relative isolate overflow-hidden py-16 text-center">
         <div className="relative z-10 mx-auto max-w-3xl px-[var(--container-px)]">
           <p className="text-sm text-[var(--ink-faint)] leading-relaxed mb-8">
             All ranges are based on standard project scope. Complex integrations, large teams, NDPR compliance work, or very tight timelines will adjust the final number. We&apos;ll tell you exactly why before you sign anything.

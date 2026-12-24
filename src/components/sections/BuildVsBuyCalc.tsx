@@ -1,18 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { SharedBanner } from "@/components/tools/SharedBanner";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { IconCheck, IconAlertCircle, IconArrowRight, IconX } from "@tabler/icons-react";
+import { IconCheck } from "@tabler/icons-react";
 import { BVB_CATEGORIES, BVB_QUESTIONS, computeBvB, type BvBCategory } from "@/mock/build-vs-buy";
-import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
-import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
+import { ResultActions } from "@/components/tools/ResultActions";
+import { quoteHref } from "@/lib/toolShare";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 
 const fmt = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
 
-const TOTAL_STEPS = BVB_QUESTIONS.length + 1; /* questions + email gate */
+const TOTAL_STEPS = BVB_QUESTIONS.length;
+
 
 function RecapChips({ answers }: { answers: Record<string, string> }) {
   const chips = BVB_QUESTIONS.slice(1)
@@ -35,51 +35,40 @@ function RecapChips({ answers }: { answers: Record<string, string> }) {
   );
 }
 
-export function BuildVsBuyCalc() {
+export function BuildVsBuyCalc({ shared = null }: { shared?: Record<string, string> | null }) {
+  const sharedCat = shared ? BVB_CATEGORIES.find((c) => c.id === shared.category) ?? null : null;
   const [step,      setStep]     = useState(0);
-  const [answers,   setAnswers]  = useState<Record<string, string>>({});
-  const [selCat,    setSelCat]   = useState<BvBCategory | null>(null);
-  const [result,    setResult]   = useState<ReturnType<typeof computeBvB> | null>(null);
-  const [email,     setEmail]    = useState("");
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [emailError, setEmailError]   = useState<string | null>(null);
-  const [industry,  setIndustry] = useState<Category>("");
-  const emailRef = useRef<HTMLInputElement>(null);
-  const isEmailValid = !validateEmail(email);
+  const [answers,   setAnswers]  = useState<Record<string, string>>(() => shared ?? {});
+  const [selCat,    setSelCat]   = useState<BvBCategory | null>(sharedCat);
+  const [result,    setResult]   = useState<ReturnType<typeof computeBvB> | null>(() => (shared && sharedCat ? computeBvB(shared, sharedCat) : null));
 
-  const isEmailStep = step === BVB_QUESTIONS.length;
-  const currentQ    = !isEmailStep ? BVB_QUESTIONS[step] : null;
+  const currentQ = BVB_QUESTIONS[step];
+  const isLast   = step === BVB_QUESTIONS.length - 1;
 
   const select = (key: string, val: string) =>
     setAnswers((prev) => ({ ...prev, [key]: val }));
 
   const next = () => {
-    if (isEmailStep) {
-      const err = validateEmail(email);
-      setEmailTouched(true); setEmailError(err);
-      if (err) { emailRef.current?.focus(); return; }
-
-      if (!selCat) return;
-      const computed = computeBvB(answers, selCat);
-      captureToolLead({
-        tool: "build-vs-buy", source: "email-capture", email,
-        selections: { ...answers, category: selCat.label, industry },
-        result: { verdict: computed.verdict, totalBuildCost: computed.totalBuildCost, totalSaaSCost: computed.totalSaaSCost },
-      });
-      setResult(computed);
-    } else if (currentQ?.type === "category-grid") {
+    if (currentQ?.type === "category-grid") {
       if (!selCat) return;
       select("category", selCat.id);
       setStep((s) => s + 1);
+      return;
+    }
+    if (!answers[currentQ.id]) return;
+    if (isLast) {
+      if (!selCat) return;
+      setResult(computeBvB(answers, selCat));
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      if (!answers[currentQ!.id]) return;
       setStep((s) => Math.min(TOTAL_STEPS - 1, s + 1));
     }
   };
 
   const back  = () => setStep((s) => Math.max(0, s - 1));
-  const reset = () => { setStep(0); setAnswers({}); setSelCat(null); setResult(null); setEmail(""); setEmailTouched(false); setEmailError(null); };
-  const canAdvance = isEmailStep ? isEmailValid : currentQ?.type === "category-grid" ? !!selCat : !!answers[currentQ?.id ?? ""];
+  const [viewingShared, setViewingShared] = useState(!!shared);
+  const reset = () => { setViewingShared(false); setStep(0); setAnswers({}); setSelCat(null); setResult(null); };
+  const canAdvance = currentQ?.type === "category-grid" ? !!selCat : !!answers[currentQ?.id ?? ""];
 
   /* ── Results ─────────────────────────────────────────────────────────── */
   if (result && selCat) {
@@ -94,6 +83,7 @@ export function BuildVsBuyCalc() {
 
     return (
       <div className="max-w-3xl mx-auto space-y-6">
+        {viewingShared && <SharedBanner onStart={reset} />}
         {/* Verdict card */}
         <div className="glass rounded-[var(--radius-card)] border border-[var(--border)] p-8">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--brand)] mb-4">Our recommendation</p>
@@ -152,76 +142,23 @@ export function BuildVsBuyCalc() {
           </div>
         </div>
 
-        {/* CTA */}
-        <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-          <p className="font-heading font-bold text-[var(--ink)] mb-1">
-            {verdict === "buy" ? "Want us to set up the right SaaS tools for your stack?" : "Ready to build it properly?"}
-          </p>
-          <p className="text-sm text-[var(--ink)]/45 mb-5">
-            Full analysis sent to <strong>{email}</strong>.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link href={`/quote?service=${encodeURIComponent(selCat.label)}`}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-opacity">
-              {verdict === "buy" ? "Get setup help →" : "Get a build quote"} <IconArrowRight size={14} />
-            </Link>
-            <button type="button" onClick={reset}
-              className="inline-flex h-11 items-center px-5 text-sm text-[var(--ink)]/30 hover:text-[var(--ink)] transition-colors">
-              Start over
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── Email gate ────────────────────────────────────────────────────────── */
-  if (isEmailStep) {
-    return (
-      <div className="max-w-xl mx-auto">
-        <div className="w-full bg-[var(--border)] rounded-full h-1.5 mb-8">
-          <div className="bg-[var(--brand)] h-1.5 rounded-full w-[92%]" />
-        </div>
-        <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-3">Almost done</p>
-        <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">
-          Where should we send your analysis?
-        </h2>
-        <p className="text-sm text-[var(--ink)]/45 mb-8 leading-relaxed">
-          You&apos;ll get the full 3-year cost comparison, break-even analysis, and a clear recommendation to share with your team.
-        </p>
-        <div className="space-y-4">
-          <div>
-            <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-              Email address <span className="text-[var(--brand)]">*</span>
-            </label>
-            <input
-              ref={emailRef} type="email" value={email} autoFocus
-              onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateEmail(e.target.value)); }}
-              onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-              placeholder="you@company.ng"
-              className={[
-                "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)] placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
-                emailTouched && emailError ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-                  : isEmailValid && emailTouched ? "border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  : "border-[var(--border)] focus:border-[var(--brand)] focus:ring-[var(--brand)]/20",
-              ].join(" ")}
-            />
-            {emailTouched && emailError && (
-              <span className="flex items-center gap-1 text-[11px] text-rose-400 mt-1.5">
-                <IconAlertCircle size={11} />{emailError}
-              </span>
-            )}
-            <p className="text-xs text-[var(--ink)]/30 mt-2">Added to our newsletter — unsubscribe anytime.</p>
-          </div>
-          <CategoryPicker value={industry} onChange={setIndustry} />
-          <div className="flex items-center gap-3 pt-1">
-            <button type="button" onClick={next}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-all active:scale-95">
-              Show my analysis →
-            </button>
-            <button type="button" onClick={back} className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] transition-colors">← Back</button>
-          </div>
-        </div>
+        <ResultActions
+          tool="build-vs-buy"
+          answers={answers}
+          shareText={`Build or buy ${selCat.label}? Over ${years} years: build ${fmt(totalBuildCost)} vs buy ${fmt(totalSaaSCost)}. Run your numbers:`}
+          summary={{ category: selCat.label, verdict: verdictLabels[verdict], buildCost: totalBuildCost, buyCost: totalSaaSCost, breakEvenMonths }}
+          selections={{ ...answers, category: selCat.label }}
+          primary={
+            verdict === "buy"
+              ? { label: `Get ${cheapestSaaS.name} set up properly`, hint: "We connect and configure ready-made tools so they fit how you work.", href: quoteHref({ from: "Build vs Buy", note: `${selCat.label}: recommendation is to buy (${cheapestSaaS.name}). Needs setup help.` }) }
+              : { label: "Get a fixed quote for the custom build", hint: "Free call, then a written price before any work starts.", href: quoteHref({ from: "Build vs Buy", note: `${selCat.label}: ${verdictLabels[verdict]}. 3-year build ${fmt(totalBuildCost)} vs buy ${fmt(totalSaaSCost)}.`, budget: Math.max(500_000, totalBuildCost / Math.max(1, years) ) }) }
+          }
+          next={[
+            { label: "Price the build in detail", hint: "Cost Estimator", href: "/tools/cost-estimator" },
+            { label: "Pick the right tech stack", hint: "Stack Picker", href: "/tools/stack-picker" },
+          ]}
+          onReset={reset}
+        />
       </div>
     );
   }
@@ -233,7 +170,7 @@ export function BuildVsBuyCalc() {
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-2">
         <span className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.2em]">
-          {step === 0 ? "Step 1 of 7" : `Step ${step + 1} of ${BVB_QUESTIONS.length + 1}`}
+          {`Step ${step + 1} of ${BVB_QUESTIONS.length}`}
         </span>
       </div>
       <div className="w-full bg-[var(--border)] rounded-full h-1.5 mb-8">
@@ -306,7 +243,7 @@ export function BuildVsBuyCalc() {
           className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all">← Back</button>
         <button type="button" onClick={next} disabled={!canAdvance}
           className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-heading font-semibold text-sm text-[var(--page)] hover:opacity-90 disabled:opacity-30 transition-all active:scale-95">
-          {step === BVB_QUESTIONS.length - 1 ? "Continue →" : "Continue →"}
+          {isLast ? "See my answer →" : "Continue →"}
         </button>
       </div>
     </div>

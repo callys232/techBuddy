@@ -1,24 +1,29 @@
-/* Design tokens — "Established, not startup."
-   Warm off-white / true-black surfaces, one rationed accent (the blue from
-   the TechBuddy logo), three ink tiers instead of arbitrary grays. */
+/* Design tokens — "Dark tech premium".
+   Near-black surfaces with a cyan accent (from the TechBuddy logo) and a
+   violet second accent used only in gradients and glows. Dark is the default
+   (class="dark" on <html>); :root holds the optional light theme. */
 
 :root {
   /* ── Surfaces ──────────────────────────────────────────────────── */
-  --page:    #FBF9F8; /* warm off-white page background */
-  --surface: #FFFFFF; /* raised cards — pure white reads clean against the warm page */
+  --page:      #F5F7FA;
+  --surface:   #FFFFFF;
+  --surface-2: #EEF2F7; /* inset panels, mock UI chrome */
 
   /* ── Ink tiers ─────────────────────────────────────────────────── */
-  --ink:       #1C1917; /* primary text */
-  --ink-muted: #6B6560; /* secondary text */
-  --ink-faint: #A39C95; /* tertiary text / placeholders */
+  --ink:       #0A0F1A;
+  --ink-muted: #4B5768;
+  --ink-faint: #8693A5;
 
   /* ── Hairline border ───────────────────────────────────────────── */
-  --border: rgba(28, 25, 23, 0.11);
+  --border:        rgba(10, 15, 26, 0.10);
+  --border-strong: rgba(10, 15, 26, 0.18);
 
-  /* ── Brand accent — rationed. Logo mark, CTA fills, checkmarks,
-     eyebrow dots, stat numerals, suite glyphs. Never body text or washes. ── */
-  --brand:     #1E3A8A; /* logo navy — dark enough for text-level contrast on white */
-  --brand-ink: #FFFFFF; /* text/icon color drawn on top of a --brand fill */
+  /* ── Accents ───────────────────────────────────────────────────── */
+  --brand:     #0284C7;
+  --brand-ink: #FFFFFF;
+  --accent-2:  #6366F1;
+  --glow:      rgba(2, 132, 199, 0.25);
+  --grid-line: rgba(10, 15, 26, 0.06);
 
   /* ── Status — reserved separately from brand ──────────────────── */
   --good: #16A34A;
@@ -85,17 +90,22 @@
 /* ── Dark mode — true black, not a straight invert. The accent is defined
    as its own brighter value here, not computed from the light one. ── */
 .dark {
-  --page:    #000000;
-  --surface: #0C0C0D;
+  --page:      #05070B;
+  --surface:   #0B0F17;
+  --surface-2: #111824;
 
-  --ink:       #F5F3F1;
-  --ink-muted: #A8A29B;
-  --ink-faint: #6B6560;
+  --ink:       #EEF2F7;
+  --ink-muted: #96A3B6;
+  --ink-faint: #5E6B7E;
 
-  --border: rgba(245, 243, 241, 0.11);
+  --border:        rgba(148, 163, 184, 0.13);
+  --border-strong: rgba(148, 163, 184, 0.24);
 
-  --brand:     #38BDF8; /* logo sky-blue — shifted brighter to clear true black without glowing */
-  --brand-ink: #051425;
+  --brand:     #38BDF8; /* logo sky-blue */
+  --brand-ink: #03121D;
+  --accent-2:  #818CF8;
+  --glow:      rgba(56, 189, 248, 0.35);
+  --grid-line: rgba(148, 163, 184, 0.07);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.7);
 }

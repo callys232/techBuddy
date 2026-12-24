@@ -12,7 +12,8 @@ interface PaystackEvent {
     subscription_code?: string;
     status?: string;
     next_payment_date?: string;
-    plan?: { name?: string };
+    plan?: { name?: string; plan_code?: string } | string | null;
+    metadata?: { product?: string } | null;
   };
 }
 
@@ -27,17 +28,35 @@ export async function POST(req: Request) {
   const signature = req.headers.get("x-paystack-signature");
   const expected = crypto.createHmac("sha512", PAYSTACK_SECRET).update(raw).digest("hex");
 
-  if (!signature || signature !== expected) {
+  const sigBuf = Buffer.from(signature ?? "", "hex");
+  const expectedBuf = Buffer.from(expected, "hex");
+  if (!signature || sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const event = JSON.parse(raw) as PaystackEvent;
+  let event: PaystackEvent;
+  try {
+    event = JSON.parse(raw) as PaystackEvent;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const email = (event.data.customer?.email ?? event.data.email ?? "").toLowerCase().trim();
   if (!email) return NextResponse.json({ ok: true }); // nothing to attribute this to
 
   const supabase = createServerClient();
 
   try {
+    // charge.success fires for EVERY Paystack charge — including one-off
+    // template purchases from /api/payments/initiate. Only a charge tied to the
+    // Resume Premium plan may grant a subscription; previously any template
+    // purchase silently activated Premium with no end date (= forever).
+    const plan = typeof event.data.plan === "object" ? event.data.plan : null;
+    const isPremiumCharge =
+      event.data.metadata?.product === "resume-premium" || !!plan?.plan_code;
+    if (event.event === "charge.success" && !isPremiumCharge) {
+      return NextResponse.json({ ok: true });
+    }
+
     switch (event.event) {
       case "charge.success":
       case "subscription.create":
@@ -45,7 +64,7 @@ export async function POST(req: Request) {
           {
             email,
             status: "active",
-            plan: event.data.plan?.name ?? "Resume Premium",
+            plan: plan?.name ?? "Resume Premium",
             paystack_customer_code: event.data.customer?.customer_code ?? null,
             paystack_subscription_code: event.data.subscription_code ?? null,
             current_period_end: event.data.next_payment_date ?? null,

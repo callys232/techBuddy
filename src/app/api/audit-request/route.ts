@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/client";
 import { getResendClient } from "@/lib/email/resend";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { escapeHtml, safeHref } from "@/lib/html";
+import { validateEmail } from "@/lib/validate";
 
 const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
 
@@ -13,6 +16,15 @@ export async function POST(req: Request) {
       { error: "name, email and url are required" },
       { status: 400 },
     );
+  }
+
+  if (validateEmail(String(email)) || !safeHref(url)) {
+    return NextResponse.json({ error: "A valid email and http(s) URL are required" }, { status: 400 });
+  }
+
+  const allowed = await checkRateLimit("audit-request", getClientIp(req), 3);
+  if (!allowed) {
+    return NextResponse.json({ error: "Too many requests — try again in a minute." }, { status: 429 });
   }
 
   /* Column is website_url in the migration schema */
@@ -31,6 +43,11 @@ export async function POST(req: Request) {
     // Supabase not configured yet, or insert failed — non-fatal, emails still send below
   }
 
+  const n = escapeHtml(name);
+  const e = escapeHtml(email);
+  const u = escapeHtml(url);
+  const types: string[] = Array.isArray(auditTypes) ? auditTypes.map(escapeHtml).slice(0, 20) : [];
+
   const resend = getResendClient();
   if (resend) {
     await Promise.all([
@@ -39,10 +56,10 @@ export async function POST(req: Request) {
         to: email,
         subject: "Your free tech audit request — we're on it",
         html: `
-          <p>Hi ${name},</p>
-          <p>We received your audit request for <strong>${url}</strong>.</p>
+          <p>Hi ${n},</p>
+          <p>We received your audit request for <strong>${u}</strong>.</p>
           <p>Our engineers will review the following:</p>
-          <ul>${(auditTypes ?? []).map((t: string) => `<li>${t}</li>`).join("")}</ul>
+          <ul>${types.map((t) => `<li>${t}</li>`).join("")}</ul>
           <p>Expect your audit report within <strong>48 hours</strong>.</p>
           <p>— TechBuddy Team</p>
         `,
@@ -50,10 +67,10 @@ export async function POST(req: Request) {
       resend.emails.send({
         from: "TechBuddy Audits <noreply@techbuddy.ng>",
         to: TEAM_EMAIL,
-        subject: `New audit request from ${name}`,
+        subject: `New audit request from ${String(name).slice(0, 80)}`,
         html: `
-          <p><strong>${name}</strong> (${email}) requested an audit for: <a href="${url}">${url}</a></p>
-          <p>Audit types: ${(auditTypes ?? []).join(", ")}</p>
+          <p><strong>${n}</strong> (${e}) requested an audit for: <a href="${u}">${u}</a></p>
+          <p>Audit types: ${types.join(", ")}</p>
           <p>Respond within 48 hours.</p>
         `,
       }),

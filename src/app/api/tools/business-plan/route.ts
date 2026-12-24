@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL, isRefusal, replyText, REFUSAL_MESSAGE } from "@/lib/ai/claude";
 import { isEmailSubscribed } from "@/lib/subscription";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { getVerifiedEmail } from "@/lib/auth";
@@ -58,13 +59,17 @@ Team: ${input.team || "Not specified"}`;
 
   try {
     const message = await client.messages.create({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 1800,
+      model: AI_MODEL,
+      max_tokens: 3800,
+      output_config: { effort: "medium" },
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: userPrompt }],
     });
+    if (isRefusal(message)) {
+      return NextResponse.json({ error: REFUSAL_MESSAGE }, { status: 422 });
+    }
 
-    const text = message.content[0]?.type === "text" ? message.content[0].text : "{}";
+    const text = (replyText(message) || "{}");
     const cleaned = text.trim().replace(/^```json\s*|```$/g, "");
     const plan = JSON.parse(cleaned);
 

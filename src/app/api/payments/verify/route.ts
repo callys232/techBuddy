@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getResendClient } from "@/lib/email/resend";
+import { escapeHtml } from "@/lib/html";
 
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY ?? "";
 const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
   }
 
   const res = await fetch(
-    `https://api.paystack.co/transaction/verify/${reference}`,
+    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
     {
       headers: { Authorization: `Bearer ${PAYSTACK_SECRET}` },
     },
@@ -27,8 +28,9 @@ export async function GET(req: NextRequest) {
   }
 
   const { email, metadata } = data.data;
-  const templateName: string = metadata?.template_name ?? "your template";
-  const buyerName: string = metadata?.buyer_name ?? "there";
+  const rawTemplateName: string = metadata?.template_name ?? "your template";
+  const templateName = escapeHtml(rawTemplateName);
+  const buyerName = escapeHtml(metadata?.buyer_name ?? "there");
 
   const resend = getResendClient();
   if (resend) {
@@ -59,6 +61,6 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.redirect(
-    `${BASE_URL}/templates/success?name=${encodeURIComponent(templateName)}&email=${encodeURIComponent(email)}`,
+    `${BASE_URL}/templates/success?name=${encodeURIComponent(rawTemplateName)}&email=${encodeURIComponent(email)}`,
   );
 }

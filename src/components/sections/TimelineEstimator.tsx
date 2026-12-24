@@ -2,13 +2,12 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { IconCheck, IconClock, IconArrowRight, IconCalendar, IconAlertCircle, IconBrandWhatsapp } from "@tabler/icons-react";
-import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
-import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
+import { IconCheck, IconCalendar, IconAlertCircle } from "@tabler/icons-react";
+import { ResultActions } from "@/components/tools/ResultActions";
+import { SharedBanner } from "@/components/tools/SharedBanner";
+import { quoteHref } from "@/lib/toolShare";
+import { computeTimeline, EMPTY_TIMELINE, type TimelineSelections } from "@/mock/timeline";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 import {
   TIMELINE_PROJECT_TYPES,
   TIMELINE_FEATURES,
@@ -19,21 +18,8 @@ import {
 
 /* ── Types ──────────────────────────────────────────────────────────────────── */
 
-interface Selections {
-  projectTypes: string[]; /* multi-select */
-  features:     string[];
-  readiness:    string;
-  feedback:     string;
-  integrations: string[];
-}
-
-const EMPTY: Selections = {
-  projectTypes: [],
-  features:     [],
-  readiness:    "",
-  feedback:     "",
-  integrations: [],
-};
+type Selections = TimelineSelections;
+const EMPTY = EMPTY_TIMELINE;
 
 /* ── Recap chips — shows previous answers above the current step ────────── */
 
@@ -63,21 +49,15 @@ function RecapChips({ step, sel }: { step: number; sel: Selections }) {
   );
 }
 
-const STEPS = ["Project type", "Features", "Design readiness", "Feedback speed", "Integrations", "Your email", "Your timeline"];
+const STEPS = ["Project type", "Features", "Design readiness", "Feedback speed", "Integrations", "Your timeline"];
+const RESULT_STEP = 5;
 
 /* ── Helpers ────────────────────────────────────────────────────────────────── */
-
-function addWeeks(date: Date, weeks: number) {
-  const d = new Date(date);
-  d.setDate(d.getDate() + Math.round(weeks * 7));
-  return d;
-}
 
 function formatDate(d: Date) {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
-function clamp(v: number, min: number, max: number) { return Math.min(max, Math.max(min, v)); }
 
 /* ── Phase Bar ──────────────────────────────────────────────────────────────── */
 
@@ -129,17 +109,10 @@ function PhaseBar({
 
 /* ── Main component ─────────────────────────────────────────────────────────── */
 
-export function TimelineEstimator() {
-  const [step, setStep]       = useState(0);
-  const [sel,  setSel]        = useState<Selections>(EMPTY);
-
-  /* Email — required at step 5 before results reveal */
-  const [email,        setEmail]        = useState("");
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [emailError,   setEmailError]   = useState<string | null>(null);
-  const [category,     setCategory]     = useState<Category>("");
-  const [captured,     setCaptured]     = useState(false);
-  const [capBusy,      setCapBusy]      = useState(false);
+export function TimelineEstimator({ shared = null, initial = null }: { shared?: Selections | null; initial?: Partial<Selections> | null }) {
+  const [step, setStep]       = useState(shared ? RESULT_STEP : 0);
+  const [sel,  setSel]        = useState<Selections>(() => shared ?? { ...EMPTY, ...(initial ?? {}) });
+  const [viewingShared, setViewingShared] = useState(!!shared);
 
   const set = <K extends keyof Selections>(k: K, v: Selections[K]) =>
     setSel((s) => ({ ...s, [k]: v }));
@@ -160,60 +133,7 @@ export function TimelineEstimator() {
       : [...sel.integrations, id]);
 
   /* ── Compute timeline from selections ───────── */
-  const result = useMemo(() => {
-    const selectedTypes = TIMELINE_PROJECT_TYPES.filter((t) => sel.projectTypes.includes(t.id));
-    if (!selectedTypes.length) return null;
-
-    /* Use the most complex selected type as the base (highest dev phase max) */
-    const pt = selectedTypes.reduce((max, t) =>
-      t.phases.dev[1] > max.phases.dev[1] ? t : max, selectedTypes[0]);
-
-    /* Each additional selected type adds 35% of its dev time to the primary */
-    const multiTypeExtra = selectedTypes
-      .filter((t) => t.id !== pt.id)
-      .reduce((sum, t) => sum + t.phases.dev[1] * 0.35, 0);
-
-    /* Feature weeks */
-    const featureWeeks = TIMELINE_FEATURES
-      .filter((f) => sel.features.includes(f.id))
-      .reduce((s, f) => s + f.weeks, 0);
-
-    /* Modifier deltas */
-    const readinessDelta = TIMELINE_READINESS.find((r) => r.id === sel.readiness)?.weeksDelta ?? 0;
-    const feedbackDelta  = TIMELINE_FEEDBACK.find((f) => f.id === sel.feedback)?.weeksDelta ?? 0;
-    /* Sum across all selected integrations (multi-select, [] = standard/zero) */
-    const integDelta     = TIMELINE_INTEGRATIONS
-      .filter((i) => sel.integrations.includes(i.id))
-      .reduce((s, i) => s + i.weeksDelta, 0);
-    const totalDelta     = readinessDelta + feedbackDelta + integDelta;
-
-    /* Phases with feature weeks distributed proportionally (bulk goes to dev) */
-    const devExtra = featureWeeks * 0.8;
-    const qaExtra  = featureWeeks * 0.2;
-
-    const phases = [
-      { name: "Discovery",   min: pt.phases.discovery[0],           max: pt.phases.discovery[1] },
-      { name: "Design",      min: clamp(pt.phases.design[0]   + (readinessDelta < 0 ? readinessDelta : 0), 0, 99),
-                             max: clamp(pt.phases.design[1]   + Math.max(0, readinessDelta), 0, 99) },
-      { name: "Development", min: pt.phases.dev[0] + devExtra + multiTypeExtra, max: pt.phases.dev[1] + devExtra + multiTypeExtra },
-      { name: "QA & Test",   min: pt.phases.qa[0]  + qaExtra,       max: pt.phases.qa[1]  + qaExtra  },
-      { name: "Launch",      min: pt.phases.launch[0],              max: pt.phases.launch[1] },
-    ].map((p) => ({ ...p, min: Math.max(0.5, Math.round(p.min * 2) / 2), max: Math.max(0.5, Math.round(p.max * 2) / 2) }));
-
-    /* Adjust dev phase for feedback/integration delta */
-    phases[2].min = Math.max(0.5, phases[2].min + Math.max(0, totalDelta) * 0.6);
-    phases[2].max = Math.max(0.5, phases[2].max + Math.max(0, totalDelta));
-
-    const totalMin = phases.reduce((s, p) => s + p.min, 0);
-    const totalMax = phases.reduce((s, p) => s + p.max, 0);
-
-    const today = new Date();
-    const normalLaunch = addWeeks(today, totalMax);
-    const fastLaunch   = addWeeks(today, Math.round(totalMin * 0.85));
-    const relaxedLaunch = addWeeks(today, totalMax * 1.15);
-
-    return { phases, totalMin: Math.round(totalMin), totalMax: Math.round(totalMax), normalLaunch, fastLaunch, relaxedLaunch };
-  }, [sel]);
+  const result = useMemo(() => computeTimeline(sel), [sel]);
 
   /* ── Steps ────────────────────────────────────────────────────── */
 
@@ -221,44 +141,24 @@ export function TimelineEstimator() {
     if (step === 0) return sel.projectTypes.length > 0;
     if (step === 2) return !!sel.readiness;
     if (step === 3) return !!sel.feedback;
-    if (step === 4) return true; /* integrations are multi-select — 0 = standard, always valid */
-    if (step === 5) {
-      const err = validateEmail(email);
-      if (err) { setEmailTouched(true); setEmailError(err); return false; }
-      return true;
-    }
     return true;
   };
 
-  const isEmailValid = !validateEmail(email);
-
   const next = () => {
     if (!stepValid()) return;
-    /* When advancing past email step, fire the lead capture */
-    if (step === 5 && result) {
-      captureToolLead({
-        tool: "timeline-estimator", source: "email-capture",
-        email,
-        selections: {
-          projectTypes: TIMELINE_PROJECT_TYPES.filter((t) => sel.projectTypes.includes(t.id)).map((t) => t.label),
-          features:     TIMELINE_FEATURES.filter((f) => sel.features.includes(f.id)).map((f) => f.label),
-          readiness:    TIMELINE_READINESS.find((r) => r.id === sel.readiness)?.label ?? sel.readiness,
-          feedback:     TIMELINE_FEEDBACK.find((f) => f.id === sel.feedback)?.label ?? sel.feedback,
-          integrations: TIMELINE_INTEGRATIONS.filter((i) => sel.integrations.includes(i.id)).map((i) => i.label),
-          category,
-        },
-        result: {
-          totalMin: result.totalMin, totalMax: result.totalMax,
-          normalLaunch: result.normalLaunch.toLocaleDateString("en-GB"),
-          phases: result.phases,
-        },
-      });
-      setCaptured(true);
-    }
-    setStep((s) => Math.min(6, s + 1));
+    setStep((s) => Math.min(RESULT_STEP, s + 1));
+    if (step === RESULT_STEP - 1) window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const back = () => setStep((s) => Math.max(0, s - 1));
-  const reset = () => { setSel(EMPTY); setStep(0); };
+  const reset = () => { setSel(EMPTY); setStep(0); setViewingShared(false); };
+
+  const readable = () => ({
+    projectTypes: TIMELINE_PROJECT_TYPES.filter((t) => sel.projectTypes.includes(t.id)).map((t) => t.label),
+    features:     TIMELINE_FEATURES.filter((f) => sel.features.includes(f.id)).map((f) => f.label),
+    readiness:    TIMELINE_READINESS.find((r) => r.id === sel.readiness)?.label ?? sel.readiness,
+    feedback:     TIMELINE_FEEDBACK.find((f) => f.id === sel.feedback)?.label ?? sel.feedback,
+    integrations: TIMELINE_INTEGRATIONS.filter((i) => sel.integrations.includes(i.id)).map((i) => i.label),
+  });
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -586,58 +486,10 @@ export function TimelineEstimator() {
             </div>
           )}
 
-          {/* ── Step 5: Email gate ───────────────────────────────────── */}
-          {step === 5 && (
-            <div className="max-w-md">
-              <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">
-                Almost there — where should we send your timeline?
-              </h2>
-              <p className="text-sm text-[var(--ink)]/45 mb-8 leading-relaxed">
-                We&apos;ll email you a full copy of your estimate, phase breakdown, and possible launch dates. Free, no spam.
-              </p>
-
-              <div>
-                <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-                  Email address <span className="text-[var(--brand)]">*</span>
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (emailTouched) setEmailError(validateEmail(e.target.value));
-                  }}
-                  onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-                  placeholder="you@company.ng"
-                  autoFocus
-                  className={[
-                    "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)]",
-                    "placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
-                    emailTouched && emailError
-                      ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-                      : isEmailValid && emailTouched
-                      ? "border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/20"
-                      : "border-[var(--border)] focus:border-[var(--brand)] focus:ring-[var(--brand)]/20",
-                  ].join(" ")}
-                />
-                {emailTouched && emailError && (
-                  <span className="flex items-center gap-1 text-[11px] text-rose-400 mt-1.5">
-                    <IconAlertCircle size={11} className="shrink-0" />{emailError}
-                  </span>
-                )}
-                <p className="text-xs text-[var(--ink)]/30 mt-2">
-                  We&apos;ll also add you to our newsletter — unsubscribe anytime.
-                </p>
-                <div className="mt-4 pt-3 border-t border-[var(--border)]">
-                  <CategoryPicker value={category} onChange={setCategory} />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── Step 6: Results ──────────────────────────────────────── */}
-          {step === 6 && result && (
+          {/* ── Results ──────────────────────────────────────────────── */}
+          {step === RESULT_STEP && result && (
             <div className="space-y-8">
+              {viewingShared && <SharedBanner onStart={reset} />}
               {/* Headline */}
               <div>
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)] mb-2">Your estimate</p>
@@ -698,76 +550,23 @@ export function TimelineEstimator() {
                 </div>
               </div>
 
-              {/* Email confirmation — already collected at step 5 */}
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-400">
-                <IconCheck size={14} className="shrink-0" />
-                <span>A full copy of this timeline is being sent to <strong>{email}</strong></span>
-              </div>
-
-              {/* CTA row */}
-              <div className="flex flex-wrap gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    captureToolLead({
-                      tool:    "timeline-estimator",
-                      source:  "quote-click",
-                      email:   email || undefined,
-                      selections: {
-                        projectTypes: TIMELINE_PROJECT_TYPES.filter((t) => sel.projectTypes.includes(t.id)).map((t) => t.label),
-                        features:    TIMELINE_FEATURES.filter((f) => sel.features.includes(f.id)).map((f) => f.label),
-                        readiness:   TIMELINE_READINESS.find((r) => r.id === sel.readiness)?.label ?? sel.readiness,
-                        feedback:    TIMELINE_FEEDBACK.find((f) => f.id === sel.feedback)?.label ?? sel.feedback,
-                        integrations: TIMELINE_INTEGRATIONS.filter((i) => sel.integrations.includes(i.id)).map((i) => i.label),
-                      },
-                      result: { totalMin: result.totalMin, totalMax: result.totalMax, normalLaunch: result.normalLaunch.toLocaleDateString("en-GB") },
-                    });
-                    window.location.href = `/quote?timeline=${result.totalMin}-${result.totalMax}`;
-                  }}
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-heading font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-opacity"
-                >
-                  Get a firm quote with this scope <IconArrowRight size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    captureToolLead({
-                      tool:    "timeline-estimator",
-                      source:  "whatsapp-click",
-                      email:   email || undefined,
-                      selections: {
-                        projectTypes: TIMELINE_PROJECT_TYPES.filter((t) => sel.projectTypes.includes(t.id)).map((t) => t.label),
-                        features:    TIMELINE_FEATURES.filter((f) => sel.features.includes(f.id)).map((f) => f.label),
-                      },
-                      result: { totalMin: result.totalMin, totalMax: result.totalMax },
-                    });
-                    const msg = [
-                      `Hi TechAgency! I just used the timeline estimator:`,
-                      `Project: ${TIMELINE_PROJECT_TYPES.filter((t) => sel.projectTypes.includes(t.id)).map((t) => t.label).join(" + ")}`,
-                      `Timeline: ${result.totalMin}–${result.totalMax} weeks`,
-                      `Launch: ${result.normalLaunch.toLocaleDateString("en-GB")}`,
-                      `I'd like to get a proper quote.`,
-                    ].join("\n");
-                    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
-                  }}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-6 font-heading font-semibold text-sm text-[var(--ink)]/60 hover:border-[#25D366] hover:text-[#25D366] transition-colors"
-                >
-                  <IconBrandWhatsapp size={14} /> Chat on WhatsApp
-                </button>
-                <Link
-                  href="/tools/cost-estimator"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-6 font-heading font-semibold text-sm text-[var(--ink)]/60 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
-                >
-                  <IconClock size={14} /> See cost estimate
-                </Link>
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="inline-flex h-11 items-center px-5 text-sm text-[var(--ink)]/30 hover:text-[var(--ink)] transition-colors"
-                >
-                  Start over
-                </button>
-              </div>
+              <ResultActions
+                tool="timeline-estimator"
+                answers={sel}
+                shareText={`My build timeline: ${result.totalMin}–${result.totalMax} weeks. Plan yours:`}
+                summary={{ totalMin: result.totalMin, totalMax: result.totalMax, normalLaunch: result.normalLaunch.toLocaleDateString("en-GB") }}
+                selections={readable()}
+                primary={{
+                  label: "Lock in dates with a fixed quote",
+                  hint: "Milestone dates go into the contract, and you see progress every week.",
+                  href: quoteHref({ from: "Timeline Estimator", note: `${readable().projectTypes.join(" + ")}; ${sel.features.length} features; estimate ${result.totalMin}-${result.totalMax} weeks.`, features: readable().features }),
+                }}
+                next={[
+                  { label: "What will it cost?", hint: "Cost Estimator, with your answers", href: `/tools/cost-estimator?type=${sel.projectTypes[0] ?? "webapp"}&features=${sel.features.join(",")}&from=timeline-estimator` },
+                  { label: "Pick the right tech stack", hint: "Stack Picker", href: "/tools/stack-picker" },
+                ]}
+                onReset={reset}
+              />
 
               {/* Disclaimer */}
               <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">
@@ -780,7 +579,7 @@ export function TimelineEstimator() {
       </AnimatePresence>
 
       {/* Nav buttons */}
-      {step < 6 && (
+      {step < RESULT_STEP && (
         <div className="flex items-center justify-between mt-10 pt-6 border-t border-[var(--border)]">
           <button
             type="button"
@@ -795,10 +594,8 @@ export function TimelineEstimator() {
             onClick={next}
             className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-heading font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-all active:scale-95"
           >
-            {step === 5 ? (
+            {step === 4 ? (
               <><IconCalendar size={14} /> Show my timeline</>
-            ) : step === 4 ? (
-              "Next →"
             ) : step === 1 ? (
               sel.features.length === 0 ? "Skip features →" : `Continue with ${sel.features.length} feature${sel.features.length > 1 ? "s" : ""} →`
             ) : "Continue →"}

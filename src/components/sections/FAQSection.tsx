@@ -60,22 +60,18 @@ function FAQItem({ q, a, link }: typeof FAQS[0]) {
 
 export function FAQSection() {
   return (
-    <section className="relative overflow-hidden py-[var(--section-y)]">
-      <div className="mx-auto max-w-6xl px-[var(--container-px)]">
-        <div className="grid lg:grid-cols-[340px,1fr] gap-16 items-start">
+    <section className="py-[var(--section-y)]">
+      <div className="shell">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20 items-start">
 
-          {/* Left — sticky */}
           <div className="lg:sticky lg:top-28">
-            <p className="eyebrow mb-5">Common questions</p>
-            <h2 className="mt-5 font-heading font-extrabold text-[var(--ink)] leading-tight mb-4 tracking-[-0.02em]
-                           text-[clamp(1.75rem,3vw,2.4rem)]">
-              You probably have{" "}
-              <span className="text-[var(--brand)]">questions.</span>
-            </h2>
-            <p className="text-[var(--ink-muted)] text-[14px] leading-relaxed mb-7">
-              We&apos;ve answered the ones that come up in almost every first conversation. If yours isn&apos;t here, just ask.
+            <p className="eyebrow mb-4">Common questions</p>
+            <h2 className="h-display">The things everyone asks first.</h2>
+            <p className="lead mt-5 mb-8">
+              Straight answers to the questions that come up in almost every
+              first conversation. If yours isn&apos;t here, just ask.
             </p>
-            <Link href="/contact" className="btn-primary px-7 py-3.5 text-[13px]">
+            <Link href="/contact" className="btn-ghost h-11 px-6 text-[13px]">
               Ask us directly
             </Link>
           </div>

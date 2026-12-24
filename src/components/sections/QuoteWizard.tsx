@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttribution } from "@/lib/attribution";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { StepWizard } from "@/components/ui/StepWizard";
@@ -37,9 +38,19 @@ interface FormData {
   company: string;
   source: string;
   contactMethod: string;
+  details: string;
 }
 
-export function QuoteWizard() {
+export interface QuotePrefill {
+  budget?: number;
+  features?: string[];
+  /** Which tool sent them here, e.g. "Cost Estimator". */
+  from?: string;
+  /** A one-line summary of their tool result. */
+  note?: string;
+}
+
+export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -48,9 +59,9 @@ export function QuoteWizard() {
   const [form, setForm] = useState<FormData>({
     pains: [],
     template: "",
-    budget: BUDGET_DEFAULT,
+    budget: prefill?.budget ? Math.min(BUDGET_MAX, Math.max(BUDGET_MIN, Math.round(prefill.budget / BUDGET_STEP) * BUDGET_STEP)) : BUDGET_DEFAULT,
     timeline: TIMELINE_OPTIONS[1],
-    features: [],
+    features: prefill?.features ?? [],
     colors: [],
     name: "",
     email: "",
@@ -58,6 +69,7 @@ export function QuoteWizard() {
     company: "",
     source: "",
     contactMethod: CONTACT_METHODS[1],
+    details: "",
   });
 
   const togglePain = (chip: string) =>
@@ -95,7 +107,18 @@ export function QuoteWizard() {
       const res = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        // Free-text notes and the tool result ride along in pain points, so
+        // they reach the team without a database change.
+        body: JSON.stringify({
+          ...form,
+          pains: [
+            ...form.pains,
+            ...(form.details.trim() ? [`In their words: ${form.details.trim().slice(0, 1000)}`] : []),
+            ...(prefill?.note ? [`From ${prefill.from ?? "a free tool"}: ${prefill.note}`] : []),
+          ],
+          details: undefined,
+          attribution: getAttribution(),
+        }),
       });
       if (!res.ok) throw new Error("Failed");
       router.push("/quote/confirm");
@@ -107,7 +130,14 @@ export function QuoteWizard() {
 
   return (
     <>
-      <div className="glass rounded-2xl border border-[var(--border)] p-8">
+      {prefill?.note && (
+        <div className="mb-4 rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 px-5 py-4">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--brand)]">From your {prefill.from ?? "tool"} result</p>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ink-muted)]">{prefill.note}</p>
+          <p className="mt-1.5 text-[12.5px] text-[var(--ink-faint)]">We&apos;ll include this with your request, so you don&apos;t need to repeat it.</p>
+        </div>
+      )}
+      <div className="glass rounded-2xl border border-[var(--border)] p-5 sm:p-8">
         <StepWizard steps={WIZARD_STEPS} currentStep={step} onStepChange={setStep}>
           {/* Step 0 — Pain Points */}
           {step === 0 && (
@@ -125,7 +155,7 @@ export function QuoteWizard() {
                     type="button"
                     onClick={() => togglePain(chip)}
                     className={[
-                      "rounded-full border px-4 py-1.5 text-sm font-medium transition-all active:scale-95",
+                      "rounded-full border px-4 py-2.5 sm:py-1.5 text-sm font-medium transition-all active:scale-95",
                       form.pains.includes(chip)
                         ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
                         : "border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)]/50",
@@ -137,6 +167,9 @@ export function QuoteWizard() {
               </div>
               <textarea
                 rows={3}
+                value={form.details}
+                onChange={(e) => setForm((f) => ({ ...f, details: e.target.value }))}
+                maxLength={1000}
                 placeholder="Or describe it in your own words..."
                 className="w-full rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors resize-none"
               />
@@ -225,7 +258,7 @@ export function QuoteWizard() {
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, timeline: t }))}
                       className={[
-                        "rounded-full border px-4 py-1.5 text-sm font-medium transition-all",
+                        "rounded-full border px-4 py-2.5 sm:py-1.5 text-sm font-medium transition-all",
                         form.timeline === t
                           ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
                           : "border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)]/50",
@@ -246,7 +279,7 @@ export function QuoteWizard() {
                       type="button"
                       onClick={() => toggleFeature(feat)}
                       className={[
-                        "rounded-full border px-4 py-1.5 text-sm font-medium transition-all",
+                        "rounded-full border px-4 py-2.5 sm:py-1.5 text-sm font-medium transition-all",
                         form.features.includes(feat)
                           ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
                           : "border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)]/50",
@@ -348,7 +381,7 @@ export function QuoteWizard() {
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, contactMethod: m }))}
                       className={[
-                        "rounded-full border px-4 py-1.5 text-sm font-medium capitalize transition-all",
+                        "rounded-full border px-4 py-2.5 sm:py-1.5 text-sm font-medium capitalize transition-all",
                         form.contactMethod === m
                           ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
                           : "border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)]/50",

@@ -5,7 +5,7 @@ import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
-  description: "What cookies TechAgency uses, why, and how to control them.",
+  description: "What cookies TechBuddy uses, why, and how to control them.",
 };
 
 const LAST_UPDATED = "1 June 2026";
@@ -92,7 +92,7 @@ export default function CookiesPage() {
             <ul className="mt-2 space-y-1.5 list-disc list-inside text-[var(--ink)]/65">
               <li>Use your browser&apos;s "Do Not Track" setting (we honour this signal)</li>
               <li>Install a browser ad blocker that blocks analytics scripts</li>
-              <li>Email <strong className="text-[var(--ink)]">privacy@techagency.africa</strong> to request removal of your analytics data</li>
+              <li>Email <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong> to request removal of your analytics data</li>
             </ul>
           </section>
           </RevealSection>
@@ -110,7 +110,7 @@ export default function CookiesPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">Contact</h2>
             <p>
-              Questions about our cookie use? Email <strong className="text-[var(--ink)]">privacy@techagency.africa</strong>.
+              Questions about our cookie use? Email <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong>.
             </p>
           </section>
           </RevealSection>

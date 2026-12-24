@@ -1,4 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL } from "@/lib/ai/claude";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? "" });
 
@@ -85,21 +87,50 @@ export interface ChatMessage {
   content: string;
 }
 
+/* Abuse limits — this route is unauthenticated and every call is billed.
+ * The scoping flow is ~6 user turns, so 30 messages is generous headroom. */
+const MAX_MESSAGES = 30;
+const MAX_CHARS_PER_MESSAGE = 4_000;
+const REQUESTS_PER_MINUTE = 15;
+
+/** Accepts only well-formed text turns. The client controls the whole history,
+ *  so without this anyone could post megabytes of context per request. */
+function sanitizeMessages(input: unknown): Anthropic.MessageParam[] | null {
+  if (!Array.isArray(input) || input.length === 0 || input.length > MAX_MESSAGES) return null;
+  const out: Anthropic.MessageParam[] = [];
+  for (const m of input) {
+    if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") return null;
+    const content = m.content.trim();
+    if (!content || content.length > MAX_CHARS_PER_MESSAGE) return null;
+    out.push({ role: m.role, content });
+  }
+  // The API requires the conversation to start and end on a user turn here.
+  while (out.length && out[0].role !== "user") out.shift();
+  if (!out.length || out[out.length - 1].role !== "user") return null;
+  return out;
+}
+
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) {
     return new Response("AI not configured", { status: 503 });
   }
 
-  const body = await req.json().catch(() => null);
-  const messages: ChatMessage[] = body?.messages ?? [];
+  const allowed = await checkRateLimit("agent-chat", getClientIp(req), REQUESTS_PER_MINUTE);
+  if (!allowed) {
+    return new Response("Too many messages — give it a minute.", { status: 429 });
+  }
 
-  if (!messages.length) {
-    return new Response("messages required", { status: 400 });
+  const body = await req.json().catch(() => null);
+  const messages = sanitizeMessages(body?.messages);
+
+  if (!messages) {
+    return new Response("Invalid or oversized conversation", { status: 400 });
   }
 
   const stream = client.messages.stream({
-    model:      "claude-haiku-4-5-20251001",
-    max_tokens: 1024,
+    model:      AI_MODEL,
+    max_tokens: 2048, // thinking counts toward this, so leave room
+    output_config: { effort: "medium" },
     system:     SYSTEM_PROMPT,
     messages,
   });
@@ -114,11 +145,18 @@ export async function POST(req: Request) {
             event.delta.type === "text_delta"
           ) {
             controller.enqueue(enc.encode(event.delta.text));
+          } else if (event.type === "message_delta" && event.delta.stop_reason === "refusal") {
+            controller.enqueue(enc.encode("\n\nI can't help with that one here. For anything else about your project, message us on WhatsApp."));
           }
         }
+      } catch {
+        controller.enqueue(enc.encode("\n\nSorry — I lost my connection. Please try again, or message us on WhatsApp."));
       } finally {
         controller.close();
       }
+    },
+    cancel() {
+      stream.abort(); // visitor closed the widget — stop paying for tokens
     },
   });
 

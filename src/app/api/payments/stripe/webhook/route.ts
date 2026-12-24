@@ -32,6 +32,8 @@ function verifySignature(payload: string, header: string): boolean {
   const timestamp = parts.t;
   const signature = parts.v1;
   if (!timestamp || !signature) return false;
+  // Stripe's default tolerance — rejects replays of an old captured payload.
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
 
   const expected = crypto.createHmac("sha256", WEBHOOK_SECRET).update(`${timestamp}.${payload}`).digest("hex");
   const sigBuf = Buffer.from(signature, "hex");

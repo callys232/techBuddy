@@ -10,17 +10,17 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
 });
 
-/* Light is the default for new visitors — it does not follow the OS
-   prefers-color-scheme. Dark only activates on an explicit saved choice.
+/* Dark is the default for new visitors — it does not follow the OS
+   prefers-color-scheme. Light only activates on an explicit saved choice.
    The actual pre-paint class application lives in the inline script in
    layout.tsx (avoids a light→dark flash); this just syncs React state to
    whatever the script already set on <html>. */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     const isDark = document.documentElement.classList.contains("dark");

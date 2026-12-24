@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { IconTrendingUp } from "@tabler/icons-react";
 import { Popup } from "./Popup";
+import { GeneratedCover, hasRealImage } from "./GeneratedCover";
 import type { Project } from "@/mock/portfolio";
 
 type AppCardProps = Omit<Project, "category">;
@@ -32,30 +33,31 @@ export function AppCard({
           caseStudy ? "cursor-pointer" : "",
         ].join(" ")}
       >
-        <div className="relative aspect-video w-full overflow-hidden">
-          <Image
-            src={image}
-            alt={name}
-            fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          {illustrative && (
-            <div className="absolute top-3 left-3 rounded-full bg-[var(--ink)]/80 backdrop-blur-sm px-2.5 py-1">
-              <span className="font-mono text-[9px] uppercase tracking-wide text-white/90 leading-none">Concept project</span>
-            </div>
+        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--border)]">
+          {hasRealImage(image) ? (
+            <Image
+              src={image}
+              alt={name}
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <GeneratedCover title={name} label={tags.join(" · ")} className="transition-transform duration-500 group-hover:scale-105" />
           )}
-          {/* Result badge overlay */}
-          {highlight && (
-            <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-[var(--surface)]/90 backdrop-blur-sm border border-[var(--border)] px-2.5 py-1">
-              <IconTrendingUp size={11} className="text-[var(--brand)] shrink-0" />
-              <span className="font-mono text-[10px] text-[var(--ink)]/70 leading-none">{highlight}</span>
-            </div>
-          )}
+          <span className="absolute top-3 left-3 rounded-full bg-[var(--surface)]/90 backdrop-blur-sm border border-[var(--border)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+            {illustrative ? "Concept" : "Client project"}
+          </span>
         </div>
-        <div className="p-4">
-          <h3 className="font-heading text-base font-bold text-[var(--ink)] mb-1">{name}</h3>
+        <div className="p-5">
+          <h3 className="font-display text-lg text-[var(--ink)] mb-1.5">{name}</h3>
           {description && (
-            <p className="text-xs text-[var(--ink-muted)] leading-relaxed mb-3 line-clamp-2">{description}</p>
+            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed mb-3 line-clamp-2">{description}</p>
+          )}
+          {highlight && (
+            <p className="mb-4 flex items-start gap-1.5 text-[12px] text-[var(--ink-faint)]">
+              <IconTrendingUp size={13} className="mt-0.5 shrink-0 text-[var(--brand)]" />
+              <span>{highlight}</span>
+            </p>
           )}
           <div className="flex flex-wrap gap-2 mb-4">
             {tags.map((t) => (
@@ -94,14 +96,14 @@ export function AppCard({
             {illustrative && (
               <div className="rounded-lg bg-[var(--warn)]/8 border border-[var(--warn)]/25 px-4 py-2.5">
                 <p className="text-xs text-[var(--ink)]">
-                  <strong>Concept project</strong> — this illustrates how we&apos;d approach this kind of build. It&apos;s not a completed client engagement, and the numbers below are a target, not a measured result.
+                  <strong>Concept project</strong> — this illustrates how we&apos;d approach this kind of build. It&apos;s not a completed client engagement, and the goal below is what the design aims for, not a measured result.
                 </p>
               </div>
             )}
 
             {/* Client & result */}
             <div className="rounded-xl bg-[var(--brand)]/5 border border-[var(--brand)]/20 p-4 space-y-1">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--brand)]">{illustrative ? "Target outcome" : "Key outcome"}</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--brand)]">{illustrative ? "Design goal" : "Key outcome"}</p>
               <p className="font-heading text-base font-bold text-[var(--ink)]">{result}</p>
               {client && <p className="text-xs text-[var(--ink-faint)]">{client}</p>}
             </div>

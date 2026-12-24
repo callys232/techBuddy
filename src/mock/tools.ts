@@ -81,14 +81,6 @@ export const FREE_TOOLS: FreeTool[] = [
     href: "/tools/resume-maker",
   },
   {
-    slug: "sport-predictor",
-    icon: "⚽",
-    title: "Sport Predictor",
-    desc: "Pick a live fixture from the Premier League, La Liga, Serie A, Bundesliga, Champions League or NBA — get a free win-probability analysis and form guide.",
-    badge: "New",
-    href: "/tools/sport-predictor",
-  },
-  {
     slug: "qr-code-generator",
     icon: "🔲",
     title: "QR Code Generator",

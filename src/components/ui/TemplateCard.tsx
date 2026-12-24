@@ -44,11 +44,11 @@ export function TemplateCard({ image, name, type, priceRange, features, onSelect
             ))}
           </ul>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setPreview(true)} className="btn-ghost h-9 px-4 text-xs">
+            <button type="button" onClick={() => setPreview(true)} className="btn-ghost h-11 sm:h-9 px-4 text-[13px] sm:text-xs">
               Preview
             </button>
-            <button type="button" onClick={onSelect} className="btn-primary flex-1 h-9 text-xs">
-              Get quote
+            <button type="button" onClick={onSelect} className="btn-primary flex-1 h-11 sm:h-9 text-[13px] sm:text-xs">
+              Use this design
             </button>
           </div>
         </div>
@@ -61,7 +61,7 @@ export function TemplateCard({ image, name, type, priceRange, features, onSelect
           </div>
           <div className="text-center pt-2">
             <button type="button" onClick={() => { setPreview(false); onSelect(); }} className="btn-primary h-11 px-8">
-              Get quote for this template
+              Use this design
             </button>
           </div>
         </div>
@@ -116,15 +116,15 @@ export function ExternalTemplateCard({
             ))}
           </ul>
           <div className="flex gap-2">
-            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost h-9 px-3 text-xs">
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost h-11 sm:h-9 px-3 text-[13px] sm:text-xs">
               <IconExternalLink size={12} />
               Source
             </a>
-            <button type="button" onClick={() => setPreview(true)} className="btn-ghost h-9 px-4 text-xs">
+            <button type="button" onClick={() => setPreview(true)} className="btn-ghost h-11 sm:h-9 px-4 text-[13px] sm:text-xs">
               Preview
             </button>
-            <button type="button" onClick={onSelect} className="btn-primary flex-1 h-9 text-xs">
-              Customize
+            <button type="button" onClick={onSelect} className="btn-primary flex-1 h-11 sm:h-9 text-[13px] sm:text-xs">
+              Use this design
             </button>
           </div>
         </div>
@@ -140,7 +140,7 @@ export function ExternalTemplateCard({
           </div>
           <div className="flex gap-3 justify-center pt-1">
             <button type="button" onClick={() => { setPreview(false); onSelect(); }} className="btn-primary h-11 px-8">
-              Customize with us
+              Use this design
             </button>
             <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost h-11 px-6">
               View original <IconExternalLink size={14} />

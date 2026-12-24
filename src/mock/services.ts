@@ -277,7 +277,7 @@ export const PRICING_TIERS: PricingTier[] = [
       "Priority WhatsApp support",
       "Monthly SEO + performance audit",
       "Quarterly security assessment",
-      "Dedicated account manager",
+      "A named lead engineer you talk to directly",
     ],
     recommended: true,
     ctaText: "Most popular",

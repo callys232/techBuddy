@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ALL_POSTS } from "@/mock/blog";
 import { ALL_SERVICE_SLUGS } from "@/mock/services";
+import { FREE_TOOLS } from "@/mock/tools";
 
 const BASE = "https://techbuddy.ng";
 
@@ -22,25 +23,10 @@ const routes: Array<{ path: string; freq: Freq; priority: number }> = [
   { path: "/contact",                  freq: "yearly",  priority: 0.6 },
   { path: "/quote",                    freq: "monthly", priority: 0.6 },
 
-  // Free tools — high-intent acquisition pages
+  // Free tools — high-intent acquisition pages. Individual tool URLs are
+  // generated from FREE_TOOLS below so a new tool can't be left out again
+  // (four were missing when this list was hand-maintained).
   { path: "/tools",                    freq: "monthly", priority: 0.8 },
-  { path: "/tools/resume-maker",       freq: "monthly", priority: 0.8 },
-  { path: "/tools/sport-predictor",    freq: "weekly",  priority: 0.7 },
-  { path: "/tools/free-audit",         freq: "monthly", priority: 0.7 },
-  { path: "/tools/cost-estimator",     freq: "monthly", priority: 0.6 },
-  { path: "/tools/mvp-scope",          freq: "monthly", priority: 0.6 },
-  { path: "/tools/stack-picker",       freq: "monthly", priority: 0.6 },
-  { path: "/tools/timeline-estimator", freq: "monthly", priority: 0.6 },
-  { path: "/tools/build-vs-buy",       freq: "monthly", priority: 0.6 },
-  { path: "/tools/ndpr-checker",       freq: "monthly", priority: 0.6 },
-  { path: "/tools/pmf-score",          freq: "monthly", priority: 0.6 },
-  { path: "/tools/qr-code-generator",       freq: "monthly", priority: 0.7 },
-  { path: "/tools/invoice-generator",       freq: "monthly", priority: 0.7 },
-  { path: "/tools/name-generator",          freq: "monthly", priority: 0.7 },
-  { path: "/tools/cover-letter-generator",  freq: "monthly", priority: 0.7 },
-  { path: "/tools/business-plan-generator", freq: "monthly", priority: 0.6 },
-  { path: "/tools/premium-audit",           freq: "monthly", priority: 0.6 },
-  { path: "/tools/whatsapp-bot-builder",    freq: "monthly", priority: 0.6 },
 
   // Legal
   { path: "/privacy",                  freq: "yearly",  priority: 0.3 },
@@ -73,5 +59,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...staticEntries, ...serviceEntries, ...blogEntries];
+  const toolEntries = FREE_TOOLS.map((tool) => ({
+    url: `${BASE}${tool.href}`,
+    lastModified: now,
+    changeFrequency: "monthly" as Freq,
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...toolEntries, ...serviceEntries, ...blogEntries];
 }
