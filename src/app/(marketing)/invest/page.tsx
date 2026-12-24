@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CtaBand } from "@/components/layout/CtaBand";
 import Link from "next/link";
 import { IconArrowRight, IconCheck, IconX } from "@tabler/icons-react";
 import { PageHero } from "@/components/layout/PageHero";
@@ -47,7 +48,7 @@ export default function InvestPage() {
         art={{ motif: "growth", palette: "electric" }}
         eyebrow="Invest & co-build"
         title={<>A strong idea, <span className="text-[var(--brand)]">without the cash to build it?</span></>}
-        lead="For a small number of founders each year, we build in exchange for equity or a share of revenue instead of the full fee up front. We're selective, so here's exactly what we look for."
+        lead="For a few founders a year, we build for equity or a revenue share instead of the full fee up front."
         primary={{ label: "Check if you're a fit", href: "#fit" }}
         secondary={{ label: "Apply now", href: "/invest/apply" }}
       />
@@ -72,6 +73,17 @@ export default function InvestPage() {
                   </p>
                 </article>
               ))}
+            </div>
+            <div className="mt-10 sm:mt-14">
+              <CtaBand
+                bare
+                palette="sun"
+                motif="growth"
+                title="One of these fits? Apply today."
+                line="About 10 minutes. It goes straight to the people who decide."
+                primary={{ label: "Start your application", href: "/invest/apply" }}
+                secondary={{ label: "Check if you qualify", href: "#fit" }}
+              />
             </div>
           </div>
         </section>
@@ -126,8 +138,7 @@ export default function InvestPage() {
               <p className="eyebrow mb-4">How it works</p>
               <h2 className="h-section">From brief to signed terms.</h2>
               <p className="mt-4 text-[16px] leading-relaxed text-[var(--ink-muted)]">
-                This application is separate from our normal quote process. It goes straight to the
-                people who decide on partnerships.
+                Separate from our normal quotes, and read by the people who decide.
               </p>
               <Link href="/invest/apply" className="btn-primary mt-8 h-12 w-full sm:w-auto px-7 text-[15px]">
                 Start your application <IconArrowRight size={15} />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CtaBand } from "@/components/layout/CtaBand";
 import { ArtStrip } from "@/components/art/GeoArt";
 import { PricingCard } from "@/components/ui/PricingCard";
 import { ServicesContent } from "@/components/sections/ServicesContent";
@@ -35,15 +35,7 @@ export default function ServicesPage() {
             Pick the problem. We&apos;ll handle every layer of the fix.
           </h1>
           <p className="lead mt-6 max-w-2xl mx-auto">
-            Every service starts with a free call and ends with you owning the
-            result. Prices below are starting points — you get an exact,
-            fixed quote before any work begins.
-          </p>
-          <p className="mt-5 text-[14px] text-[var(--ink-muted)]">
-            Not sure which you need?{" "}
-            <Link href="/#idea" className="link-underline font-semibold">Start from your situation</Link>
-            {" "}or{" "}
-            <Link href="/quote" className="link-underline font-semibold">describe it in a quote request</Link>.
+            Starting prices below. You get a fixed quote before any work begins.
           </p>
           <ArtStrip className="mx-auto mt-12 max-w-5xl" />
         </div>
@@ -54,6 +46,15 @@ export default function ServicesPage() {
         <ServicesContent />
       </section>
       </RevealSection>
+
+      <CtaBand
+        palette="jam"
+        motif="quarters"
+        title="Not sure which you need?"
+        line="Describe the problem. We'll tell you what fits."
+        primary={{ label: "Describe your problem", href: "/quote" }}
+        secondary={{ label: "Start from your situation", href: "/#idea" }}
+      />
 
       <RevealSection delay={0.05}>
       <section className="px-[var(--container-px)] py-[var(--section-y)]">

@@ -22,10 +22,8 @@ export default function PortfolioPage() {
           <p className="eyebrow mb-6">Our work</p>
           <h1 className="h-display">See how we&apos;d approach a problem like yours.</h1>
           <p className="lead mt-6 max-w-2xl">
-            These are concept builds — worked examples of how we design for
-            payments, patchy connections and busy teams. They&apos;re not client
-            engagements, and the outcomes are what each design targets, not
-            measured results.
+            Concept builds, not client work. Outcomes shown are design targets,
+            not measured results.
           </p>
         </div>
       </section>

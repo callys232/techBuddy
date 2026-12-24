@@ -24,9 +24,7 @@ export function HomeCostEstimator() {
             <p className="eyebrow mb-4">No call needed</p>
             <h2 className="h-display">Roughly what will it cost?</h2>
             <p className="lead mt-5 max-w-md">
-              Most agencies make you book a call before they&apos;ll mention a
-              number. Pick your project type, features and timeline and get a
-              Naira range in about a minute — no sign-up, no commitment.
+              A Naira range in about a minute. No call, no sign-up.
             </p>
             <button
               type="button"

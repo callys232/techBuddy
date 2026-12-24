@@ -23,9 +23,8 @@ export function HomeFinalCTA() {
               Tell us what&apos;s <span className="text-glow">slowing you down.</span>
             </h2>
             <p className="mt-5 text-[17px] leading-relaxed text-[var(--ink-muted)]">
-              Describe the problem in a few lines. Within a working day you&apos;ll
-              get an honest answer: what we&apos;d build, roughly what it costs,
-              and whether we&apos;re the right fit. No sales pitch.
+              A few lines is enough. You&apos;ll get an honest answer within a
+              working day: what we&apos;d build and roughly what it costs.
             </p>
             <div className="mt-9 flex flex-col sm:flex-row gap-3">
               <Link

@@ -13,10 +13,6 @@ export function HomeProcess() {
             <p className="eyebrow mb-4">How it works</p>
             <h2 className="h-display">No surprises, from first call to launch.</h2>
           </div>
-          <p className="lead max-w-md">
-            You always know what&apos;s being built, what it costs and when it
-            lands — because you see it every week.
-          </p>
         </div>
 
         {/* Phones: a vertical timeline. Larger screens: four cards. */}

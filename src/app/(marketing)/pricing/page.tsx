@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CtaBand } from "@/components/layout/CtaBand";
 import { HeroTexture } from "@/components/layout/HeroTexture";
 import Link from "next/link";
 import { ArtStrip } from "@/components/art/GeoArt";
@@ -274,21 +275,14 @@ export default async function PricingPage() {
 
       {/* ── Note + CTA ───────────────────────────────────────────────── */}
       <RevealSection delay={0.05}>
-      <section className="relative isolate overflow-hidden py-16 text-center">
-        <div className="relative z-10 mx-auto max-w-3xl px-[var(--container-px)]">
-          <p className="text-sm text-[var(--ink-faint)] leading-relaxed mb-8">
-            All ranges are based on standard project scope. Complex integrations, large teams, NDPR compliance work, or very tight timelines will adjust the final number. We&apos;ll tell you exactly why before you sign anything.
-          </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Link href="/quote" className="btn-primary h-12 px-8">
-              Get your specific quote
-            </Link>
-            <Link href="/tools/cost-estimator" className="btn-ghost h-12 px-8">
-              Use the estimator
-            </Link>
-          </div>
-        </div>
-      </section>
+      <CtaBand
+        palette="electric"
+        motif="pay"
+        title="Want your exact number?"
+        line="Ranges move with scope. You get a fixed price, and the reasons, before you sign."
+        primary={{ label: "Get your fixed quote", href: "/quote" }}
+        secondary={{ label: "Try the estimator", href: "/tools/cost-estimator" }}
+      />
       </RevealSection>
     </div>
   );

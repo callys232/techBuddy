@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CtaBand } from "@/components/layout/CtaBand";
 import Link from "next/link";
 import { IconBriefcase, IconCode, IconArrowRight } from "@tabler/icons-react";
 import { PageHero } from "@/components/layout/PageHero";
@@ -46,7 +47,7 @@ export default function TalentPage() {
         art={{ motif: "orbit", palette: "forest" }}
         eyebrow="Talent"
         title={<>Extra engineers for your team, <span className="text-[var(--brand)]">without the hiring gamble.</span></>}
-        lead="Tell us the role. We suggest engineers we've vetted ourselves, and TechBuddy stays accountable for the work. Engineer looking for projects? Apply to join the network."
+        lead="Tell us the role. We suggest engineers we've vetted, and we stay accountable for the work."
         primary={{ label: "Hire engineers", href: "#hire" }}
         secondary={{ label: "I'm an engineer", href: "#join" }}
       />
@@ -166,12 +167,21 @@ export default function TalentPage() {
         />
       </RevealSection>
 
+      <CtaBand
+        palette="violet"
+        motif="stack"
+        title="Need an engineer this month?"
+        line="Tell us the role. We reply within a working day."
+        primary={{ label: "Tell us who you need", href: "#hire" }}
+        secondary={{ whatsapp: "Hi TechBuddy! I'd like to hire an engineer." }}
+      />
+
       {/* ── Free career tools ───────────────────────────────────────── */}
       <section className="py-[var(--section-y)]">
         <div className="shell">
           <p className="eyebrow mb-4">Free for job-seekers</p>
           <h2 className="h-section max-w-2xl">Tools for your job search.</h2>
-          <p className="lead mt-3 max-w-2xl">Free to use, no watermarks, whether or not you join the network.</p>
+          <p className="lead mt-3 max-w-2xl">Free, no watermarks.</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {CAREER_TOOLS.map((t) => (
               <Link

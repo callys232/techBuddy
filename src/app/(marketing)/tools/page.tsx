@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
+import { CtaBand } from "@/components/layout/CtaBand";
 import { HeroTexture } from "@/components/layout/HeroTexture";
 import Link from "next/link";
 import { TOOL_PAGES } from "@/content/toolPages";
@@ -90,8 +92,7 @@ export default function ToolsPage() {
           <p className="eyebrow mb-6">Free tools</p>
           <h1 className="h-display">Useful tools, whether or not you ever hire us.</h1>
           <p className="lead mt-6 max-w-2xl">
-            {FREE_TOOLS.filter((t) => TOOL_PAGES[t.slug]?.audience !== "career").length} tools for founders and small businesses. Most are
-            free with no sign-up; a few premium ones go deeper with AI.
+            {FREE_TOOLS.filter((t) => TOOL_PAGES[t.slug]?.audience !== "career").length} tools for founders and small businesses. No sign-up.
           </p>
           <nav aria-label="Tool categories" className="mt-8 flex flex-wrap gap-2">
             {groups.map((g) => (
@@ -108,8 +109,8 @@ export default function ToolsPage() {
       </section>
 
       {groups.map((g, i) => (
+        <Fragment key={g.title}>
         <section
-          key={g.title}
           id={g.title.toLowerCase().replace(/[^a-z]+/g, "-")}
           className={[
             "scroll-mt-24 py-16",
@@ -133,6 +134,17 @@ export default function ToolsPage() {
             </div>
           </div>
         </section>
+        {i === 0 && (
+          <CtaBand
+            palette="violet"
+            motif="pay"
+            title="Want a fixed price, not a range?"
+            line="Send what the tools told you. We'll turn it into a quote."
+            primary={{ label: "Get a fixed quote", href: "/quote?from=Free%20tools" }}
+            secondary={{ whatsapp: "Hi TechBuddy! I used your free tools and want a quote." }}
+          />
+        )}
+        </Fragment>
       ))}
 
       <section className="py-16">
@@ -140,9 +152,7 @@ export default function ToolsPage() {
           <div className="card p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
               <h2 className="font-display text-xl text-[var(--ink)]">Unlock premium tools with points</h2>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">
-                Earn points by using free tools or top up — then spend them on premium unlocks. No subscription.
-              </p>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">Earn points as you use free tools. No subscription.</p>
             </div>
             <Link href="/store" className="btn-ghost h-11 px-6 text-[13px] shrink-0">
               Visit the store <IconArrowRight size={14} />

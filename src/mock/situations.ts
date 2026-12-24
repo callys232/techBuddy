@@ -143,34 +143,34 @@ export const PROCESS_STEPS = [
 export const PROMISES = [
   {
     title: "A fixed price, in writing",
-    body: "You get a written scope and a fixed price before any work starts. If we underestimated the work, that's on us, not you.",
+    body: "Agreed before work starts. If we underestimate, that's on us.",
   },
   {
     title: "Changes priced before, never after",
-    body: "Want something new mid-build? We price it and you approve it before we touch it. No surprise invoices at the end.",
+    body: "You approve the cost of anything new before we touch it.",
   },
   {
     title: "See progress every week",
-    body: "A live link from week one that you can open on your phone, so you never wait months to find out what you're paying for.",
+    body: "A live link from week one that you can open on your phone.",
   },
   {
     title: "Pay as work is delivered",
-    body: "Milestone-based payments. You pay for finished work, not promises.",
+    body: "You pay for finished milestones, not promises.",
   },
   {
     title: "You own everything",
-    body: "Code, repositories, hosting accounts and documentation are yours at handover. No lock-in.",
+    body: "Code, accounts and documentation are yours. No lock-in.",
   },
   {
     title: "Support after launch",
-    body: "Every project includes a post-launch support period, with maintenance plans if you want us to stay on.",
+    body: "A support period comes with every project.",
   },
   {
     title: "A reply within 24 hours",
-    body: "We're in Lagos, on your time zone. Message us on WhatsApp or the form and a real person replies within a working day.",
+    body: "A real person in Lagos replies within a working day.",
   },
   {
     title: "Straight talk on fit",
-    body: "If we're not the right team for your project, we'll say so in our first reply and point you somewhere better.",
+    body: "If we're not right for you, we'll say so and point you elsewhere.",
   },
 ];

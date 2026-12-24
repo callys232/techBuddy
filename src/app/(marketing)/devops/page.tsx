@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CtaBand } from "@/components/layout/CtaBand";
 import Link from "next/link";
 import {
   IconAlertTriangle,
@@ -30,22 +31,22 @@ const SYMPTOMS = [
   {
     icon: IconAlertTriangle,
     title: "It goes down, and you hear from customers first",
-    fix: "Monitoring and alerts that reach us before your customers notice, plus automatic restarts for the common failures.",
+    fix: "Alerts reach us before customers notice. Common failures restart themselves.",
   },
   {
     icon: IconRocket,
     title: "Every update is a gamble",
-    fix: "Automated tests and one-click releases with instant rollback, so shipping on a Friday stops being scary.",
+    fix: "Automated tests and one-click releases with instant rollback.",
   },
   {
     icon: IconCloudDollar,
     title: "The cloud bill keeps climbing",
-    fix: "We find what you're paying for and not using, right-size it, and set alerts before the bill surprises you.",
+    fix: "We cut what you don't use and alert you before the bill jumps.",
   },
   {
     icon: IconShieldCheck,
     title: "If the server died tonight, you'd lose data",
-    fix: "Daily backups you've actually tested restoring, and a written plan for getting back online.",
+    fix: "Tested daily backups and a written plan to get back online.",
   },
 ];
 
@@ -64,7 +65,7 @@ export default function DevOpsPage() {
         art={{ motif: "automate", palette: "sky" }}
         eyebrow="Reliability & hosting"
         title={<>Keep your app online, <span className="text-[var(--brand)]">without babysitting it.</span></>}
-        lead="Outages, nervous releases and a growing cloud bill all have the same fix: a setup that watches itself. We build it, explain it, and hand it over."
+        lead="A setup that watches itself, so outages and surprise bills stop. We build it and hand it over."
         primary={{ label: "Request a free health check", href: "#health-check" }}
         secondary={{ label: "See full service details", href: "/services/devops" }}
         points={["Setup from ₦300k", "Works with your current host", "You keep every account"]}
@@ -88,6 +89,17 @@ export default function DevOpsPage() {
                 </article>
               ))}
             </div>
+            <div className="mt-10 sm:mt-14">
+              <CtaBand
+                bare
+                palette="sky"
+                motif="rescue"
+                title="Site down right now?"
+                line="Message us. A real person replies, fast."
+                primary={{ whatsapp: "Hi TechBuddy, our site/app is down and we need help.", label: "WhatsApp us now" }}
+                secondary={{ label: "Book a health check", href: "#health-check" }}
+              />
+            </div>
           </div>
         </section>
       </RevealSection>
@@ -100,8 +112,7 @@ export default function DevOpsPage() {
               <p className="eyebrow mb-4">What you get</p>
               <h2 className="h-section">A setup you understand, not a black box.</h2>
               <p className="mt-4 text-[16px] leading-relaxed text-[var(--ink-muted)]">
-                Most projects take one to three weeks. After that you can run it yourself, keep us
-                on a maintenance plan, or hand it to your own team.
+                One to three weeks. Then run it yourself or keep us on a plan.
               </p>
               <div className="mt-7 flex flex-wrap gap-2">
                 {DEVOPS_STACK.map((t) => (

@@ -68,8 +68,7 @@ export function FAQSection() {
             <p className="eyebrow mb-4">Common questions</p>
             <h2 className="h-display">The things everyone asks first.</h2>
             <p className="lead mt-5 mb-8">
-              Straight answers to the questions that come up in almost every
-              first conversation. If yours isn&apos;t here, just ask.
+              Yours not here? Just ask.
             </p>
             <Link href="/contact" className="btn-ghost h-11 px-6 text-[13px]">
               Ask us directly

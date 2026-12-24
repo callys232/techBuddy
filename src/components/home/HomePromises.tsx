@@ -1,4 +1,5 @@
 import { IconShieldCheck } from "@tabler/icons-react";
+import { CtaBand } from "@/components/layout/CtaBand";
 import { PROMISES } from "@/mock/situations";
 
 const TINTS = ["#2B4BFF", "#00D68F", "#FF3D8B", "#FF9F1A", "#8B5CFF", "#38BDF8", "#FFD23F", "#FF6FB5"];
@@ -14,8 +15,8 @@ export function HomePromises() {
           <p className="eyebrow mb-4">Why it&apos;s low-risk</p>
           <h2 className="h-display">What you can hold us to.</h2>
           <p className="lead mt-5">
-            We know trusting someone with your idea is a big step. That&apos;s
-            why these promises go into every contract, in writing.
+            Trusting someone with your idea is a big step. So every promise
+            goes into your contract, in writing.
           </p>
         </div>
 
@@ -35,6 +36,17 @@ export function HomePromises() {
             </div>
           ))}
         </div>
+      </div>
+      <div className="shell mt-12 sm:mt-16">
+        <CtaBand
+          bare
+          palette="forest"
+          motif="quarters"
+          title="Get every promise in writing."
+          line="Start with a Scoping Week: a fixed price before any code."
+          primary={{ label: "Book a Scoping Week", href: "/quote?from=Scoping%20Week" }}
+          secondary={{ label: "See pricing", href: "/pricing" }}
+        />
       </div>
     </section>
   );

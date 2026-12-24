@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { FREE_TOOLS } from "@/mock/tools";
+import { TOOL_PAGES } from "@/content/toolPages";
+import { GeoArt, PALETTE_TINT } from "@/components/art/GeoArt";
 
 /** The tools a business owner reaches for before hiring anyone — chosen for
  *  the homepage visitor, not the catalogue order. */
@@ -25,35 +27,40 @@ export function ToolsTeaser() {
           <div className="max-w-2xl">
             <p className="eyebrow mb-4">Free tools</p>
             <h2 className="h-display">Useful even if you never hire us.</h2>
-            <p className="lead mt-5">
-              Work out costs, compare payment fees, scope your MVP or check
-              what&apos;s wrong with your site — free, and most need no sign-up.
-            </p>
+            <p className="lead mt-5">Free, and no sign-up.</p>
           </div>
           <Link href="/tools" className="btn-ghost h-11 px-6 text-[13px] self-start lg:self-auto order-last lg:order-none">
             See all {FREE_TOOLS.length} tools <IconArrowRight size={14} />
           </Link>
         </div>
 
-        {/* Phones: a compact tappable list. Larger screens: cards. */}
-        <div className="overflow-hidden rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)] sm:overflow-visible sm:rounded-none sm:border-0 sm:divide-y-0 sm:grid sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map((tool) => (
-            <Link
-              key={tool.slug}
-              href={tool.href}
-              className="flex items-center gap-4 px-4 py-4 bg-[var(--page)] active:bg-[var(--surface)] sm:rounded-2xl sm:border sm:border-[var(--border)] sm:p-6 sm:flex-col sm:items-stretch sm:gap-0 sm:transition-all sm:hover:-translate-y-0.5 sm:hover:border-[var(--brand)]/40"
-            >
-              <span className="icon-tile" aria-hidden>{tool.icon}</span>
-              <span className="flex-1 min-w-0 sm:flex sm:flex-col">
-                <span className="block sm:mt-4 font-display text-[17px] sm:text-lg text-[var(--ink)]">{tool.title}</span>
-                <span className="mt-0.5 sm:mt-2 text-[13px] sm:text-[14px] text-[var(--ink-muted)] leading-relaxed line-clamp-1 sm:line-clamp-none sm:flex-1">{tool.desc}</span>
-                <span className="hidden sm:inline-flex mt-5 items-center gap-1.5 text-[13px] font-semibold text-[var(--brand)]">
-                  Try it free <IconArrowRight size={13} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+          {tools.map((tool) => {
+            const page = TOOL_PAGES[tool.slug];
+            const art = page?.art ?? { motif: "orbit" as const, palette: "electric" as const };
+            return (
+              <Link
+                key={tool.slug}
+                href={tool.href}
+                className="wash group flex items-center gap-4 p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4 transition-transform sm:hover:-translate-y-0.5"
+                style={{ ["--tint" as string]: PALETTE_TINT[art.palette] }}
+              >
+                <GeoArt
+                  motif={art.motif}
+                  palette={art.palette}
+                  className="art-frame h-16 w-20 shrink-0 sm:aspect-[16/8] sm:h-auto sm:w-full"
+                />
+                <span className="min-w-0 flex-1 sm:px-2 sm:pb-2 sm:pt-4">
+                  <span className="block font-display text-[17px] sm:text-lg text-[var(--ink)]">{tool.title}</span>
+                  <span className="mt-0.5 block text-[13px] sm:text-[14px] text-[var(--ink-muted)] line-clamp-1">{page?.title ?? tool.desc}</span>
+                  <span className="tint-text hidden sm:inline-flex mt-4 items-center gap-1.5 text-[13px] font-semibold">
+                    Try it free <IconArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </span>
-              </span>
-              <IconArrowRight size={17} className="sm:hidden shrink-0 text-[var(--ink-faint)]" />
-            </Link>
-          ))}
+                <IconArrowRight size={17} className="sm:hidden shrink-0 text-[var(--ink-faint)]" />
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

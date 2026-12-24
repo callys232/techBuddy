@@ -5,6 +5,7 @@ import { IconCheck, IconX, IconArrowRight } from "@tabler/icons-react";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 import { HomeProcess } from "@/components/home/HomeProcess";
 import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
+import { CtaBand } from "@/components/layout/CtaBand";
 import { FounderSection } from "@/components/home/HomeProof";
 
 export const metadata: Metadata = {
@@ -31,19 +32,19 @@ const NOT_FIT = [
 const BELIEFS = [
   {
     title: "Your problem comes before our tech",
-    body: "We'll happily tell you when a spreadsheet, an existing tool or a smaller build is the better answer. Software is only worth it if it pays for itself.",
+    body: "If a spreadsheet or an existing tool does the job, we'll say so.",
   },
   {
     title: "Built for how your customers actually live",
-    body: "Patchy connections, cheap phones, bank transfers and WhatsApp aren't edge cases — they're the brief. We design for them first.",
+    body: "Patchy data, budget phones and WhatsApp are the brief, not edge cases.",
   },
   {
     title: "Plain language, always",
-    body: "You'll never need to decode jargon to understand what you're paying for. If we can't explain it simply, we haven't thought it through.",
+    body: "No jargon. If we can't explain it simply, we haven't thought it through.",
   },
   {
     title: "Launch, then keep improving",
-    body: "A focused product in customers' hands beats a perfect one still in development. We ship early and keep improving it with you.",
+    body: "A focused product in customers' hands beats a perfect one in development.",
   },
 ];
 
@@ -67,14 +68,9 @@ export default function AboutPage() {
             leap of faith.
           </h1>
           <p className="lead mt-7 max-w-2xl">
-            We started TechBuddy in Lagos after watching too many founders and
-            business owners get burned: quotes that tripled, developers who
-            disappeared, and products that never quite worked for real customers.
-          </p>
-          <p className="lead mt-4 max-w-2xl">
-            So we built the studio we&apos;d want to hire — one that starts with
-            your problem, agrees the price before writing code, shows you
-            progress every week and hands you the keys at the end.
+            We&apos;re a Lagos studio built for people who&apos;ve been burned
+            before: fixed price up front, progress every week, and the keys are
+            yours at the end.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/quote" className="btn-primary h-12 px-7 text-[14px]">
@@ -118,10 +114,18 @@ export default function AboutPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-[13px] text-[var(--ink-faint)]">
-                Not sure? Ask anyway — if we&apos;re not the right team, we&apos;ll say so and point you somewhere better.
-              </p>
             </div>
+          </div>
+          <div className="mt-10 sm:mt-14">
+            <CtaBand
+              bare
+              palette="jam"
+              motif="chat"
+              title="Sound like a fit? Let's talk."
+              line="Not sure? Ask anyway. We'll tell you straight."
+              primary={{ label: "Get a free quote", href: "/quote" }}
+              secondary={{ whatsapp: "Hi TechBuddy! I'd like to see if we're a fit." }}
+            />
           </div>
         </div>
       </section>
@@ -153,9 +157,7 @@ export default function AboutPage() {
             <p className="eyebrow mb-4">Who does the work</p>
             <h2 className="h-display">A small senior team, scaled to your project.</h2>
             <p className="lead mt-5">
-              Every project is covered by these four disciplines. Small builds
-              stay lean; bigger ones bring in more engineers from our network —
-              you always know who&apos;s on it.
+              Small builds stay lean. Bigger ones add engineers from our network.
             </p>
           </div>
           <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
