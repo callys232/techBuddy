@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { useRememberedInputs, isObj, num, oneOf } from "@/lib/rememberInputs";
 import { useRouter } from "next/navigation";
 import { IconCheck, IconBrandWhatsapp, IconAlertCircle, IconTrendingDown, IconExternalLink, IconRefresh } from "@tabler/icons-react";
 import type { FeeRate } from "@/lib/feeRates";
@@ -9,6 +10,7 @@ import { captureToolLead, submitToolLead } from "@/lib/captureToolLead";
 import { validateEmail } from "@/lib/validate";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 import { waHref } from "@/lib/site";
+import { MobileResultBar } from "@/components/tools/MobileResultBar";
 
 
 function fmt(n: number) {
@@ -32,6 +34,17 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
   const [amount,      setAmount]      = useState(50_000);
   const [cardType,    setCardType]    = useState<"local" | "intl">("local");
   const [txPerMonth,  setTxPerMonth]  = useState(200);
+  useRememberedInputs(
+    "fintech-fees",
+    { amount, cardType, txPerMonth },
+    (s) => { setAmount(s.amount); setCardType(s.cardType); setTxPerMonth(s.txPerMonth); },
+    (raw) => {
+      if (!isObj(raw)) return null;
+      const a = num(raw.amount, 0, 1e12), t = num(raw.txPerMonth, 0, 1e9);
+      const c = oneOf(raw.cardType, ["local", "intl"] as const);
+      return a != null && t != null && c ? { amount: a, cardType: c, txPerMonth: t } : null;
+    },
+  );
   const [email,       setEmail]       = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailError,  setEmailError]  = useState<string | null>(null);
@@ -183,7 +196,8 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
       </div>
 
       {/* ── Right: result card ──────────────────────────────────────────────── */}
-      <div className="card p-6 sticky top-24 space-y-5">
+      <MobileResultBar targetId="tool-result" label={tie ? "Fees" : `Cheapest: ${cheapest.provider.name}`} value={tie ? "About the same" : `${fmt(Math.max(0, monthlySavings))} saved / month`} />
+      <div id="tool-result" className="card p-6 sticky top-24 scroll-mt-24 space-y-5">
         <div>
           <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-4">
             Monthly savings

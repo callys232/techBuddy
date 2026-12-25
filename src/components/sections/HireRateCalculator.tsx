@@ -4,10 +4,12 @@ import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconCheck, IconBrandWhatsapp, IconAlertCircle } from "@tabler/icons-react";
 import { HIRE_ROLES, HIRE_SENIORITY, HIRE_RATE_BANDS } from "@/mock/tools";
+import { useRememberedInputs, isObj, oneOf } from "@/lib/rememberInputs";
 import { captureToolLead, submitToolLead } from "@/lib/captureToolLead";
 import { validateEmail } from "@/lib/validate";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 import { waHref } from "@/lib/site";
+import { MobileResultBar } from "@/components/tools/MobileResultBar";
 
 
 function fmt(n: number) {
@@ -30,6 +32,17 @@ export function HireRateCalculator() {
 
   const [role,      setRole]      = useState(HIRE_ROLES[0].id);
   const [seniority, setSeniority] = useState(HIRE_SENIORITY[1].id);
+  useRememberedInputs(
+    "hire-rate",
+    { role, seniority },
+    (s) => { setRole(s.role); setSeniority(s.seniority); },
+    (raw) => {
+      if (!isObj(raw)) return null;
+      const r = oneOf(raw.role, HIRE_ROLES.map((x) => x.id));
+      const sn = oneOf(raw.seniority, HIRE_SENIORITY.map((x) => x.id));
+      return r && sn ? { role: r, seniority: sn } : null;
+    },
+  );
   const [email,        setEmail]        = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailError,   setEmailError]   = useState<string | null>(null);
@@ -128,7 +141,8 @@ export function HireRateCalculator() {
       </div>
 
       {/* ── Right: result card ──────────────────────────────────────────────── */}
-      <div className="card p-6 sticky top-24 space-y-5">
+      <MobileResultBar targetId="tool-result" label="Typical monthly rate" value={`${fmt(min)} – ${fmt(max)}`} />
+      <div id="tool-result" className="card p-6 sticky top-24 scroll-mt-24 space-y-5">
         <div>
           <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-4">
             Typical monthly rate

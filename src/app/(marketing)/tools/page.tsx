@@ -7,6 +7,7 @@ import { TOOL_PAGES } from "@/content/toolPages";
 import { GeoArt, PALETTE_TINT, type ArtMotif, type ArtPalette } from "@/components/art/GeoArt";
 import { IconArrowRight } from "@tabler/icons-react";
 import { FREE_TOOLS, type FreeTool } from "@/mock/tools";
+import { ToolSearch } from "@/components/tools/ToolSearch";
 import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
 import { HAS_SUPABASE } from "@/lib/supabase/client";
 
@@ -70,6 +71,7 @@ function ToolCard({ tool, fallback }: { tool: FreeTool; fallback: { motif: ArtMo
   return (
     <Link
       href={tool.href}
+      data-tool-search={`${tool.title} ${tool.desc}`.toLowerCase()}
       className="wash group flex items-center gap-4 p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4"
       style={{ ["--tint" as string]: PALETTE_TINT[art.palette] }}
     >
@@ -118,12 +120,13 @@ export default function ToolsPage() {
           <p className="lead mt-6 max-w-2xl">
             {FREE_TOOLS.filter((t) => TOOL_PAGES[t.slug]?.audience !== "career").length} tools for founders and small businesses. No sign-up.
           </p>
-          <nav aria-label="Tool categories" className="mt-8 flex flex-wrap gap-2">
+          <ToolSearch total={groups.reduce((n, g) => n + g.tools.length, 0)} />
+          <nav aria-label="Tool categories" className="mt-4 flex flex-wrap gap-2">
             {groups.map((g) => (
               <a
                 key={g.title}
                 href={`#${g.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
-                className="rounded-full border border-[var(--border)] px-4 py-2 text-[13px] text-[var(--ink-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
+                className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-4 text-[13px] text-[var(--ink-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
               >
                 {g.title}
               </a>
@@ -135,6 +138,7 @@ export default function ToolsPage() {
       {groups.map((g, i) => (
         <Fragment key={g.title}>
         <section
+          data-tool-group
           id={g.title.toLowerCase().replace(/[^a-z]+/g, "-")}
           className={[
             "scroll-mt-24 py-16",
@@ -160,6 +164,7 @@ export default function ToolsPage() {
           </div>
         </section>
         {i === 0 && (
+          <div data-tool-extra>
           <CtaBand
             palette="violet"
             motif="pay"
@@ -169,6 +174,7 @@ export default function ToolsPage() {
             primary={{ label: "Get a fixed quote", href: "/quote?from=Free%20tools" }}
             secondary={{ whatsapp: "Hi TechBuddy! I used your free tools and want a quote." }}
           />
+          </div>
         )}
         </Fragment>
       ))}

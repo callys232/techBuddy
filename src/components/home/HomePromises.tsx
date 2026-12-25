@@ -1,5 +1,4 @@
 import { IconShieldCheck } from "@tabler/icons-react";
-import { CtaBand } from "@/components/layout/CtaBand";
 import { PROMISES } from "@/mock/situations";
 
 const TINTS = ["#2B4BFF", "#00D68F", "#FF3D8B", "#FF9F1A", "#8B5CFF", "#38BDF8", "#FFD23F", "#FF6FB5"];
@@ -36,18 +35,6 @@ export function HomePromises() {
             </div>
           ))}
         </div>
-      </div>
-      <div className="shell mt-12 sm:mt-16">
-        <CtaBand
-          bare
-          palette="forest"
-          motif="quarters"
-          artLabel="Signed promises"
-          title="Get every promise in writing."
-          line="Start with a Scoping Week: a fixed price before any code."
-          primary={{ label: "Book a Scoping Week", href: "/quote?from=Scoping%20Week" }}
-          secondary={{ label: "See pricing", href: "/pricing" }}
-        />
       </div>
     </section>
   );

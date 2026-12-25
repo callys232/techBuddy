@@ -12,6 +12,9 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "sw
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const viewport: Viewport = {
+  // The page (and the chat sheet's 100dvh) shrinks when the phone keyboard opens,
+  // so the message box stays above the keyboard.
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#05070B" },
     { media: "(prefers-color-scheme: light)", color: "#05070B" },

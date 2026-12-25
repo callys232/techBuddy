@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { IconArrowRight } from "@tabler/icons-react";
 import { PROCESS_STEPS } from "@/mock/situations";
 
 const STEP_TINTS = ["#2B4BFF", "#00D68F", "#FF3D8B", "#FF9F1A"];
@@ -40,14 +38,6 @@ export function HomeProcess() {
           ))}
         </ol>
 
-        <div className="mt-10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-4">
-          <Link href="/contact" className="btn-primary h-12 sm:h-11 px-6 text-[14px] sm:text-[13px]">
-            Book a free strategy call <IconArrowRight size={14} />
-          </Link>
-          <Link href="/pricing" className="inline-flex min-h-11 items-center justify-center text-[13px] font-semibold text-[var(--ink-muted)] hover:text-[var(--brand)]">
-            See pricing →
-          </Link>
-        </div>
       </div>
     </section>
   );

@@ -6,6 +6,8 @@ import { checkCompany, fmtNaira, type CompanyInput } from "@/lib/tax/nigeria";
 import { MoneyInput, Stat, Toggle } from "@/components/tools/MoneyInput";
 import { ResultActions } from "@/components/tools/ResultActions";
 import { quoteHref } from "@/lib/toolShare";
+import { useRememberedInputs, isObj } from "@/lib/rememberInputs";
+import { cleanCompanyAnswers } from "@/lib/tax/answers";
 
 const START: CompanyInput = { turnover: 0, fixedAssets: 0, profit: 0, professionalServices: false };
 
@@ -18,6 +20,7 @@ const VERDICT = {
 export function SmallBusinessTaxCheck({ shared }: { shared?: CompanyInput | null }) {
   const [form, setForm] = useState<CompanyInput>(shared ?? START);
   const [checked, setChecked] = useState(!!shared);
+  useRememberedInputs("small-business-tax", form, setForm, (raw) => (isObj(raw) ? cleanCompanyAnswers(raw) : null), !!shared);
   const set = <K extends keyof CompanyInput>(k: K) => (v: CompanyInput[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const r = checkCompany(form);

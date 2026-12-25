@@ -77,8 +77,8 @@ export default async function ContactPage({
           <p className="eyebrow mb-5">Contact</p>
           <h1 className="h-display max-w-3xl">What do you need? We&apos;ll point you to the right place.</h1>
           <p className="lead mt-5 max-w-2xl">
-            Every kind of request has its own short form, so it reaches the right person with the
-            right details. Or skip all that and message us.
+            Send a message below and a person replies within a working day. If your request is one
+            of the common ones further down, its short form gets you a faster, more useful answer.
           </p>
 
           <div className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
@@ -107,13 +107,14 @@ export default async function ContactPage({
         </div>
       </section>
 
-      {/* ── A prefilled request goes first ───────────────────────────── */}
-      {prefill && <GeneralForm id="message" heading={prefill.heading} prefill={prefill} />}
+      {/* ── The message form comes first: it's what most visitors came for ── */}
+      <GeneralForm id="message" heading={prefill ? prefill.heading : "Send us a message"} prefill={prefill} />
 
       {/* ── Router ───────────────────────────────────────────────────── */}
       <section className="pb-[var(--section-y)]">
         <div className="shell">
-          <h2 className="eyebrow mb-5 !font-[family-name:var(--font-body)]">Pick the closest</h2>
+          <h2 className="h-section mb-2">Or pick a specific request</h2>
+          <p className="mb-6 text-[15px] text-[var(--ink-muted)]">Each has a short form that asks the right questions up front.</p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {ROUTES.map(({ icon: Icon, title, body, href, cta }) => (
               <li key={title}>
@@ -147,7 +148,6 @@ export default async function ContactPage({
         </div>
       </section>
 
-      {!prefill && <GeneralForm id="message" heading="Send us a message" />}
     </div>
   );
 }

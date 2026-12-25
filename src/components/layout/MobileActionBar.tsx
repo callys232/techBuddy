@@ -7,8 +7,9 @@ import { IconArrowRight, IconBrandWhatsapp, IconMessageChatbot } from "@tabler/i
 import { waHref } from "@/lib/site";
 
 
-/** Pages where the bar would only get in the way: the visitor is already acting. */
-const HIDDEN_ON = ["/quote", "/contact"];
+/** Pages where the bar would only get in the way: the visitor is already
+ *  acting. Tool pages have their own result bar and next steps. */
+const HIDDEN_ON = ["/quote", "/contact", "/tools/"];
 
 /**
  * Phones only. The two actions that matter, always one thumb-tap away.
@@ -16,13 +17,26 @@ const HIDDEN_ON = ["/quote", "/contact"];
  */
 export function MobileActionBar() {
   const pathname = usePathname();
-  const [shown, setShown] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const shown = scrolled && !typing;
 
   useEffect(() => {
-    const onScroll = () => setShown(window.scrollY > 420);
+    // Appears once the hero's own buttons have scrolled away.
+    const onScroll = () => setScrolled(window.scrollY > 600);
+    // Steps aside while the on-screen keyboard is up.
+    const isField = (t: EventTarget | null) => t instanceof HTMLElement && t.matches("input, textarea, select, [contenteditable]");
+    const onFocusIn = (e: FocusEvent) => { if (isField(e.target)) setTyping(true); };
+    const onFocusOut = (e: FocusEvent) => { if (isField(e.target)) setTyping(false); };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+    };
   }, []);
 
   if (HIDDEN_ON.some((p) => pathname?.startsWith(p))) return null;

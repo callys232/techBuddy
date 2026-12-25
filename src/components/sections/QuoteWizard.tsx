@@ -1,7 +1,7 @@
 "use client";
 
 import { getAttribution } from "@/lib/attribution";
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { StepWizard } from "@/components/ui/StepWizard";
 import { TemplateCard } from "@/components/ui/TemplateCard";
@@ -49,6 +49,18 @@ export interface QuotePrefill {
   from?: string;
   /** A one-line summary of their tool result. */
   note?: string;
+}
+
+const DRAFT_KEY = "tb_quote_draft";
+const noSubscribe = () => () => {};
+const readDraft = (): string | null => { try { return localStorage.getItem(DRAFT_KEY); } catch { return null; } };
+function parseDraft(raw: string | null): { step: number; form: Partial<FormData> } | null {
+  if (!raw) return null;
+  try {
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== "object" || typeof d.step !== "number" || typeof d.form !== "object") return null;
+    return { step: Math.min(Math.max(0, Math.floor(d.step)), WIZARD_STEPS.length - 1), form: d.form };
+  } catch { return null; }
 }
 
 export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null }) {
@@ -126,6 +138,7 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
         setSubmitting(false);
         return;
       }
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
       router.push("/quote/confirm");
     } catch {
       setToast({ type: "error", message: "You seem to be offline. Check your connection and try again." });
@@ -133,8 +146,32 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
     }
   };
 
+  // Keep a draft on this device so a visitor who leaves can pick up again.
+  useEffect(() => {
+    if (step === 0 && !form.pains.length && !form.details && !form.name) return;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, form })); } catch { /* storage full or blocked */ }
+  }, [step, form]);
+  const savedDraft = useSyncExternalStore(noSubscribe, readDraft, () => null);
+  const [draftDismissed, setDraftDismissed] = useState(false);
+  const showResume = !!savedDraft && !draftDismissed && step === 0 && !form.pains.length && !form.details;
+
+  const resume = () => {
+    const d = parseDraft(savedDraft);
+    if (d) { setForm((f) => ({ ...f, ...d.form })); setStep(d.step); }
+    setDraftDismissed(true);
+  };
+
   return (
     <>
+      {showResume && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 px-5 py-4">
+          <p className="text-[14px] text-[var(--ink)]">You started a request earlier. Pick up where you left off?</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={resume} className="btn-primary h-11 px-4 text-[13px]">Continue</button>
+            <button type="button" onClick={() => { localStorage.removeItem(DRAFT_KEY); setDraftDismissed(true); }} className="btn-ghost h-11 px-4 text-[13px]">Start fresh</button>
+          </div>
+        </div>
+      )}
       {prefill?.note && (
         <div className="mb-4 rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 px-5 py-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--brand)]">From your {prefill.from ?? "tool"} result</p>
@@ -170,7 +207,9 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
                   </button>
                 ))}
               </div>
+              <label htmlFor="quote-details" className="sr-only">Describe your challenge in your own words</label>
               <textarea
+                id="quote-details"
                 rows={3}
                 value={form.details}
                 onChange={(e) => setForm((f) => ({ ...f, details: e.target.value }))}

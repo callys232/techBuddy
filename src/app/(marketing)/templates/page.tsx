@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { TemplatesContent } from "@/components/sections/TemplatesContent";
 import { PageHero } from "@/components/layout/PageHero";
 import { EnquirySection } from "@/components/forms/EnquirySection";
@@ -70,9 +69,8 @@ export default async function TemplatesPage({
       <RevealSection>
         <section id="designs" className="scroll-mt-20 pb-[var(--section-y)]">
           <div className="shell">
-            <Suspense fallback={null}>
-              <TemplatesContent />
-            </Suspense>
+            {/* Nothing here suspends, so it renders on the server: the designs are in the HTML. */}
+            <TemplatesContent />
           </div>
         </section>
       </RevealSection>

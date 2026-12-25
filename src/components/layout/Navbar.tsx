@@ -27,6 +27,7 @@ import {
 import { ThemeToggle } from "./ThemeToggle";
 import { NAV_LINKS } from "@/mock/navigation";
 import { waHref } from "@/lib/site";
+import { HAS_SUPABASE } from "@/lib/supabase/client";
 
 /* ── Nav metadata (UI-layer, not in mock) ───────────────────────────────────── */
 
@@ -91,11 +92,14 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
-  /* Lock body scroll when mobile menu is open */
+  /* Lock body scroll while the mobile menu is open; Escape closes it */
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    if (menuOpen) document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
 
@@ -156,17 +160,17 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
 
-          {/* Dashboard */}
-          <Link
+          {/* Dashboard (only when sign-in is switched on) */}
+          {HAS_SUPABASE && <Link
             href="/dashboard"
             aria-label="Your dashboard"
-            className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
+            className="hidden sm:flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
           >
             <IconUserCircle size={17} />
-          </Link>
+          </Link>}
 
           {/* Get a quote CTA */}
-          <Link href="/quote" className="btn-primary hidden sm:inline-flex h-9 px-4 text-[13px]">
+          <Link href="/quote" className="btn-primary hidden sm:inline-flex h-11 px-4 text-[13px]">
             Get a free quote
           </Link>
 
@@ -176,7 +180,7 @@ export function Navbar() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)] hover:border-[var(--brand)] transition-colors"
+            className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)] hover:border-[var(--brand)] transition-colors"
           >
             {menuOpen ? <IconX size={17} /> : <IconMenu2 size={17} />}
           </button>
@@ -190,6 +194,19 @@ export function Navbar() {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            key="menu-backdrop"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMenuOpen(false)}
+            // The header is transformed, so "fixed" here is relative to it: size by height, not bottom.
+            className="lg:hidden fixed inset-x-0 top-[68px] h-[100dvh] -z-10 bg-black/55 backdrop-blur-[2px]"
+          />
+        )}
+        {menuOpen && (
+          <motion.div
+            key="menu-panel"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -245,11 +262,13 @@ export function Navbar() {
             </nav>
 
             {/* Bottom actions */}
-            <div className="mt-4 grid grid-cols-3 gap-2.5">
-              <Link href="/dashboard" className="btn-ghost h-11 text-[13px]">
-                <IconUserCircle size={16} />
-                Account
-              </Link>
+            <div className={`mt-4 grid gap-2.5 ${HAS_SUPABASE ? "grid-cols-3" : "grid-cols-2"}`}>
+              {HAS_SUPABASE && (
+                <Link href="/dashboard" className="btn-ghost h-11 text-[13px]">
+                  <IconUserCircle size={16} />
+                  Account
+                </Link>
+              )}
               <a
                 href={waHref()}
                 target="_blank"

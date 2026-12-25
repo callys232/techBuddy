@@ -4,10 +4,12 @@ import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconCheck, IconBrandWhatsapp, IconAlertCircle } from "@tabler/icons-react";
 import { DOWNTIME_BUSINESS_TYPES } from "@/mock/tools";
+import { useRememberedInputs, isObj, num, oneOf } from "@/lib/rememberInputs";
 import { captureToolLead, submitToolLead } from "@/lib/captureToolLead";
 import { validateEmail } from "@/lib/validate";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 import { waHref } from "@/lib/site";
+import { MobileResultBar } from "@/components/tools/MobileResultBar";
 
 
 function fmt(n: number) {
@@ -33,6 +35,22 @@ export function DowntimeCostCalculator() {
   const [hoursDown,    setHoursDown]    = useState(2);
   const [teamSize,     setTeamSize]     = useState(5);
   const [avgHourlyCost, setAvgHourlyCost] = useState(3_000);
+  useRememberedInputs(
+    "downtime-cost",
+    { businessType, monthlyRevenue, hoursDown, teamSize, avgHourlyCost },
+    (s) => {
+      setBusinessType(s.businessType); setMonthlyRevenue(s.monthlyRevenue); setHoursDown(s.hoursDown);
+      setTeamSize(s.teamSize); setAvgHourlyCost(s.avgHourlyCost);
+    },
+    (raw) => {
+      if (!isObj(raw)) return null;
+      const b = oneOf(raw.businessType, DOWNTIME_BUSINESS_TYPES.map((x) => x.id));
+      const m = num(raw.monthlyRevenue, 0, 1e13), h = num(raw.hoursDown, 0, 10_000);
+      const t = num(raw.teamSize, 0, 1e6), c = num(raw.avgHourlyCost, 0, 1e9);
+      return b && m != null && h != null && t != null && c != null
+        ? { businessType: b, monthlyRevenue: m, hoursDown: h, teamSize: t, avgHourlyCost: c } : null;
+    },
+  );
   const [email,        setEmail]        = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailError,   setEmailError]   = useState<string | null>(null);
@@ -166,7 +184,8 @@ export function DowntimeCostCalculator() {
       </div>
 
       {/* ── Right: result card ──────────────────────────────────────────────── */}
-      <div className="card p-6 sticky top-24 space-y-5">
+      <MobileResultBar targetId="tool-result" label={`Cost of ${hoursDown}h downtime`} value={fmt(total)} />
+      <div id="tool-result" className="card p-6 sticky top-24 scroll-mt-24 space-y-5">
         <div>
           <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-4">
             Cost of this outage

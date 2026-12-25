@@ -2,15 +2,18 @@
 
 import { useState } from "react";
 import { fmtNaira, fmtPct, marginFromPrice, priceForMargin, VAT_RATE } from "@/lib/tax/nigeria";
-import type { MarginAnswers } from "@/lib/tax/answers";
+import { cleanMarginAnswers, type MarginAnswers } from "@/lib/tax/answers";
+import { useRememberedInputs, isObj } from "@/lib/rememberInputs";
 import { MoneyInput, Stat } from "@/components/tools/MoneyInput";
 import { ResultActions } from "@/components/tools/ResultActions";
 import { quoteHref } from "@/lib/toolShare";
+import { MobileResultBar } from "@/components/tools/MobileResultBar";
 
 const START: MarginAnswers = { mode: "price", cost: 7_000, price: 10_000, target: 30 };
 
 export function ProfitMarginCalculator({ shared }: { shared?: MarginAnswers | null }) {
   const [form, setForm] = useState<MarginAnswers>(shared ?? START);
+  useRememberedInputs("profit-margin", form, setForm, (raw) => (isObj(raw) ? cleanMarginAnswers(raw) : null), !!shared);
   const set = <K extends keyof MarginAnswers>(k: K) => (v: MarginAnswers[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const r = form.mode === "price" ? marginFromPrice(form.cost, form.price) : priceForMargin(form.cost, form.target / 100);
@@ -45,7 +48,8 @@ export function ProfitMarginCalculator({ shared }: { shared?: MarginAnswers | nu
         )}
       </div>
 
-      <div className="card space-y-5 p-6 lg:sticky lg:top-24" aria-live="polite">
+      <MobileResultBar targetId="tool-result" label={form.mode === "target" ? "Sell it for" : "Your margin"} value={form.mode === "target" ? fmtNaira(r.price) : ready ? fmtPct(r.margin) : "—"} sub={`Profit ${fmtNaira(r.profit)} per sale`} />
+      <div id="tool-result" className="card scroll-mt-24 space-y-5 p-6 lg:sticky lg:top-24" aria-live="polite">
         {form.mode === "target"
           ? <Stat big label="Sell it for" value={fmtNaira(r.price)} sub={`for a ${form.target}% margin`} />
           : <Stat big label="Your margin" value={ready ? fmtPct(r.margin) : "—"} sub={loss ? "You lose money on every sale." : "of the selling price is profit"} />}

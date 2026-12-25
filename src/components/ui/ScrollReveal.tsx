@@ -48,6 +48,10 @@ export function ScrollReveal({
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Decoration only: anything already on screen (or scrolled past, e.g. after a
+        // back-navigation or an anchor jump) stays as the server sent it, and is never
+        // hidden. Only sections still below the fold get the entrance.
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
         gsap.set(el, { opacity: 0, ...FROM[dir] });
         const tween = gsap.to(el, {
           opacity: 1,
@@ -75,7 +79,7 @@ export function ScrollReveal({
   }, [dir, delay, duration, once]);
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} data-reveal className={className}>
       {children}
     </div>
   );

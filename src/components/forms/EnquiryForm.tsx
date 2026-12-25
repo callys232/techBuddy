@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { IconArrowRight, IconBrandWhatsapp, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import type { ContactInput } from "@/lib/validations/contact";
 import { waHref } from "@/lib/site";
@@ -50,6 +50,8 @@ export function EnquiryForm({
   const [email, setEmail] = useState("");
   const [values, setValues] = useState<Record<string, string | string[]>>(initialValues ?? {});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  // Unique per form: a page can show more than one (e.g. hire and join on /talent).
+  const uid = useId();
   const [errMsg, setErrMsg] = useState("");
   const [missing, setMissing] = useState<string | null>(null);
 
@@ -112,13 +114,13 @@ export function EnquiryForm({
     <form onSubmit={submit} className="space-y-5" noValidate={false}>
       {fields.map((f) => (
         <div key={f.name}>
-          <label htmlFor={`f-${f.name}`} className="mb-2 block text-[14px] font-semibold text-[var(--ink)]">
+          <label htmlFor={`${uid}-${f.name}`} className="mb-2 block text-[14px] font-semibold text-[var(--ink)]">
             {f.label}
             {!f.required && <span className="ml-1.5 font-normal text-[var(--ink-faint)]">(optional)</span>}
           </label>
 
           {f.kind === "choice" ? (
-            <div id={`f-${f.name}`} role="group" aria-label={f.label} className="flex flex-wrap gap-2">
+            <div id={`${uid}-${f.name}`} role="group" aria-label={f.label} className="flex flex-wrap gap-2">
               {f.options.map((o) => {
                 const v = values[f.name];
                 const on = Array.isArray(v) ? v.includes(o) : v === o;
@@ -142,7 +144,7 @@ export function EnquiryForm({
             </div>
           ) : f.kind === "textarea" ? (
             <textarea
-              id={`f-${f.name}`}
+              id={`${uid}-${f.name}`}
               rows={f.rows ?? 4}
               placeholder={f.placeholder}
               value={(values[f.name] as string) ?? ""}
@@ -151,7 +153,7 @@ export function EnquiryForm({
             />
           ) : (
             <input
-              id={`f-${f.name}`}
+              id={`${uid}-${f.name}`}
               type={f.kind}
               inputMode={f.kind === "url" ? "url" : f.kind === "tel" ? "tel" : undefined}
               placeholder={f.placeholder}
@@ -165,12 +167,12 @@ export function EnquiryForm({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="f-name" className="mb-2 block text-[14px] font-semibold text-[var(--ink)]">Your name</label>
-          <input id="f-name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+          <label htmlFor={`${uid}-name`} className="mb-2 block text-[14px] font-semibold text-[var(--ink)]">Your name</label>
+          <input id={`${uid}-name`} required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
         </div>
         <div>
-          <label htmlFor="f-email" className="mb-2 block text-[14px] font-semibold text-[var(--ink)]">Email</label>
-          <input id="f-email" required type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
+          <label htmlFor={`${uid}-email`} className="mb-2 block text-[14px] font-semibold text-[var(--ink)]">Email</label>
+          <input id={`${uid}-email`} required type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
         </div>
       </div>
 

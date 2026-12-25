@@ -76,13 +76,13 @@ export function AppCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="text-sm font-semibold text-[var(--brand)] hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--brand)] hover:underline"
               >
                 Live →
               </a>
             )}
             {caseStudy && (
-              <button type="button" className="text-sm font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">
+              <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">
                 {illustrative ? "See concept →" : "Case study →"}
               </button>
             )}

@@ -226,6 +226,20 @@ export function AgentWidget() {
     return () => window.removeEventListener("open-agent-widget", handler);
   }, []);
 
+  /* Escape closes; on phones the sheet covers the page, so stop it scrolling behind. */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    const prev = document.body.style.overflow;
+    if (mobile) document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   /* Scroll to bottom on new messages */
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -358,11 +372,15 @@ export function AgentWidget() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
-            animate={{ opacity: 1, scale: 1,    y: 0  }}
-            exit={{   opacity: 0, scale: 0.92, y: 16  }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0  }}
+            exit={{   opacity: 0, y: 24  }}
             transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-            className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-20 right-4 z-50 flex flex-col w-[calc(100vw-2rem)] sm:w-[400px] max-h-[min(600px,calc(100dvh-7rem))] glass rounded-[24px] border border-[var(--border)] shadow-[0_24px_60px_rgba(0,0,0,0.4)] overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Project scoping assistant"
+            // Phones: a full-height sheet (dvh shrinks with the keyboard). Desktop: a floating card.
+            className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-[var(--page)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:inset-auto md:bottom-20 md:right-4 md:h-auto md:max-h-[min(600px,calc(100dvh-7rem))] md:w-[400px] md:rounded-[24px] md:border md:border-[var(--border)] md:bg-[color-mix(in_srgb,var(--surface)_85%,transparent)] md:p-0 md:shadow-[0_24px_60px_rgba(0,0,0,0.4)] md:backdrop-blur-md"
           >
             {/* Header */}
             <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--border)] shrink-0">

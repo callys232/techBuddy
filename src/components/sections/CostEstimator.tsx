@@ -9,6 +9,8 @@ import { quoteHref } from "@/lib/toolShare";
 import { costToTimelineParams, type CostSelection } from "@/lib/toolChain";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 import { waHref } from "@/lib/site";
+import { MobileResultBar } from "@/components/tools/MobileResultBar";
+import { useRememberedInputs, isObj, oneOf } from "@/lib/rememberInputs";
 
 
 function fmt(n: number) {
@@ -19,6 +21,21 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
   const [projectType, setProjectType] = useState(initial?.type ?? PROJECT_TYPES[0].id);
   const [features,    setFeatures]    = useState<string[]>(initial?.features ?? []);
   const [timeline,    setTimeline]    = useState(initial?.timeline ?? TIMELINE_MULTIPLIERS[1].id);
+  // A carried-over selection (from another tool) wins over what was saved here.
+  useRememberedInputs(
+    "cost-estimator",
+    { type: projectType, features, timeline },
+    (s) => { setProjectType(s.type); setFeatures(s.features); setTimeline(s.timeline); },
+    (raw) => {
+      if (!isObj(raw)) return null;
+      const t = oneOf(raw.type, PROJECT_TYPES.map((x) => x.id));
+      const tl = oneOf(raw.timeline, TIMELINE_MULTIPLIERS.map((x) => x.id));
+      const ids = FEATURE_ADDONS.map((x) => x.id);
+      const f = Array.isArray(raw.features) ? raw.features.filter((x): x is string => typeof x === "string" && ids.includes(x)) : null;
+      return t && tl && f ? { type: t, features: f, timeline: tl } : null;
+    },
+    !!initial,
+  );
 
   /* ── Computed estimate ──────────────────────────────────────────────────── */
   const base         = PROJECT_TYPES.find((p) => p.id === projectType)?.base ?? 0;
@@ -104,7 +121,7 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
               return (
                 <button key={f.id} type="button" onClick={() => toggleFeature(f.id)}
                   className={[
-                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 sm:py-1.5 text-xs font-medium transition-all active:scale-95",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 min-h-11 sm:min-h-0 py-2.5 sm:py-1.5 text-xs font-medium transition-all active:scale-95",
                     on
                       ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
                       : "border-[var(--border)] text-[var(--ink-faint)] hover:border-[var(--brand)]/40",
@@ -142,7 +159,8 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
       </div>
 
       {/* ── Right: result card ──────────────────────────────────────────────── */}
-      <div className="card p-6 sticky top-24 space-y-5">
+      <MobileResultBar targetId="tool-result" label="Estimated range" value={`${fmt(low)} – ${fmt(high)}`} />
+      <div id="tool-result" className="card p-6 sticky top-24 scroll-mt-24 space-y-5">
 
         {/* Estimate */}
         <div>

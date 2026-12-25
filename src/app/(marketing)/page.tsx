@@ -6,7 +6,6 @@ import { ScopingWeek } from "@/components/home/ScopingWeek";
 import { HomePromises } from "@/components/home/HomePromises";
 import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
 import { FounderSection, ProofSection } from "@/components/home/HomeProof";
-import { HomeCostEstimator } from "@/components/sections/HomeCostEstimator";
 import { ToolsTeaser } from "@/components/sections/ToolsTeaser";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { RevealSection } from "@/components/ui/ScrollReveal";
@@ -47,11 +46,12 @@ export default function HomePage() {
       <HomeHero />
       <HomeSituations />
       <ProofSection />
+      {/* How it works, then what we promise, then the low-risk way to start:
+          one call to action at the end of that story instead of one per section. */}
       <RevealSection><HomeProcess /></RevealSection>
-      <RevealSection delay={0.05}><ScopingWeek /></RevealSection>
-      <RevealSection delay={0.05}><HomeCostEstimator /></RevealSection>
       <HomePromises />
       <FounderSection />
+      <RevealSection delay={0.05}><ScopingWeek /></RevealSection>
       <RevealSection delay={0.05}><ToolsTeaser /></RevealSection>
       <RevealSection delay={0.05}><FAQSection /></RevealSection>
       <HomeFinalCTA />

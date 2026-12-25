@@ -1,4 +1,5 @@
 import { IconCheck } from "@tabler/icons-react";
+import { MobileFold } from "./MobileFold";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 
 interface PricingCardProps {
@@ -34,14 +35,16 @@ export function PricingCard({ tier, price, ngnValue, period, desc, features, rec
         {ngnValue != null && <CurrencyApprox ngn={ngnValue} className="block text-[11px] text-[var(--ink-faint)] mt-0.5" />}
       </div>
       {desc && <p className="text-xs text-[var(--ink-muted)] leading-relaxed mb-5">{desc}</p>}
-      <ul className="flex-1 space-y-2.5 mb-6">
-        {features.map((f) => (
-          <li key={f} className="flex items-start gap-2 text-sm text-[var(--ink)]/80">
-            <IconCheck size={16} className="mt-0.5 shrink-0 text-[var(--brand)]" />
-            {f}
-          </li>
-        ))}
-      </ul>
+      <MobileFold count={features.length} className="flex-1 mb-6">
+        <ul className="space-y-2.5">
+          {features.map((f) => (
+            <li key={f} className="flex items-start gap-2 text-sm text-[var(--ink)]/80">
+              <IconCheck size={16} className="mt-0.5 shrink-0 text-[var(--brand)]" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      </MobileFold>
       <a href="/quote" className={recommended ? "btn-primary h-11 text-sm" : "btn-ghost h-11 text-sm"}>
         {ctaText}
       </a>

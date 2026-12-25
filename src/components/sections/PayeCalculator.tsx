@@ -5,11 +5,15 @@ import { computePaye, fmtNaira, fmtPct, RENT_RELIEF_CAP, type PayeInput } from "
 import { MoneyInput, Stat, Toggle } from "@/components/tools/MoneyInput";
 import { ResultActions } from "@/components/tools/ResultActions";
 import { quoteHref } from "@/lib/toolShare";
+import { useRememberedInputs, isObj } from "@/lib/rememberInputs";
+import { cleanPayeAnswers } from "@/lib/tax/answers";
+import { MobileResultBar } from "@/components/tools/MobileResultBar";
 
 const START: PayeInput = { basic: 250_000, housing: 100_000, transport: 50_000, other: 0, annualRent: 0, pension: true, nhf: false };
 
 export function PayeCalculator({ shared }: { shared?: PayeInput | null }) {
   const [form, setForm] = useState<PayeInput>(shared ?? START);
+  useRememberedInputs("paye", form, setForm, (raw) => (isObj(raw) ? cleanPayeAnswers(raw) : null), !!shared);
   const set = <K extends keyof PayeInput>(k: K) => (v: PayeInput[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const r = computePaye(form);
@@ -47,7 +51,8 @@ export function PayeCalculator({ shared }: { shared?: PayeInput | null }) {
 
       {/* ── Result ─────────────────────────────────────────────── */}
       <div className="space-y-5 lg:sticky lg:top-24">
-        <div className="card space-y-5 p-6" aria-live="polite">
+        <MobileResultBar targetId="tool-result" label="Take-home pay" value={`${fmtNaira(r.monthlyNet)} / month`} sub={`PAYE ${fmtNaira(r.monthlyTax)} a month`} />
+        <div id="tool-result" className="card scroll-mt-24 space-y-5 p-6" aria-live="polite">
           <Stat big label="Take-home pay" value={`${fmtNaira(r.monthlyNet)}`} sub="per month, after tax and deductions" />
           <div className="grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-5">
             <Stat label="PAYE tax" value={fmtNaira(r.monthlyTax)} sub="per month" />

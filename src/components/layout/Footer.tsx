@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterGroup } from "./FooterGroup";
 import {
   IconBrandX,
   IconBrandLinkedin,
@@ -25,9 +26,9 @@ export function Footer() {
   return (
     <footer className="bg-[var(--surface)] border-t border-[var(--border)]">
       <div className="shell py-12 sm:py-16">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_repeat(4,1fr)] lg:gap-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-0 sm:gap-y-10 lg:grid-cols-[1.4fr_repeat(4,1fr)] lg:gap-12">
           {/* Brand + direct contact */}
-          <div className="col-span-2 lg:col-span-1">
+          <div className="col-span-2 mb-6 sm:mb-0 lg:col-span-1">
             <Link href="/" aria-label="TechBuddy home">
               <CatalystTechLogo size="md" />
             </Link>
@@ -79,23 +80,7 @@ export function Footer() {
 
           {/* Link columns */}
           {Object.entries(FOOTER_LINKS).map(([title, links]) => (
-            <nav key={title} aria-label={title}>
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink)] mb-4">
-                {title}
-              </h3>
-              <ul className="lg:space-y-2.5">
-                {links.map(({ label, href }) => (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      className="block py-2.5 lg:inline lg:py-0 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
-                    >
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <FooterGroup key={title} title={title} links={links} />
           ))}
         </div>
 
