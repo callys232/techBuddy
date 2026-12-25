@@ -16,9 +16,9 @@ export function PortfolioContent() {
   return (
     <>
       <TabGroup tabs={PORTFOLIO_TABS} activeTab={activeTab} onChange={setActiveTab} />
-      <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3 space-y-6">
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((project) => (
-          <div key={project.name} className="break-inside-avoid">
+          <div key={project.name}>
             <AppCard {...project} />
           </div>
         ))}

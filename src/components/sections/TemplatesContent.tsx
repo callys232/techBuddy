@@ -55,8 +55,13 @@ export function TemplatesContent() {
     ? externalTemplates
     : externalTemplates.filter((t) => t.type === filterTab);
 
-  const handleSelect = (name: string) =>
-    router.push(`/quote?template=${encodeURIComponent(name)}`);
+  /** Picking a template opens this page's own customisation form, prefilled. */
+  const handleSelect = (name: string) => {
+    router.replace(`/templates?template=${encodeURIComponent(name)}#customise`, { scroll: false });
+    requestAnimationFrame(() =>
+      document.getElementById("customise")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
 
   return (
     <>
@@ -68,7 +73,7 @@ export function TemplatesContent() {
             type="button"
             onClick={() => setSourceTab(t.id)}
             className={[
-              "h-9 px-5 rounded-full text-sm font-semibold transition-all",
+              "h-11 sm:h-9 px-5 rounded-full text-sm font-semibold transition-all",
               sourceTab === t.id
                 ? "bg-[var(--brand)] text-[var(--page)]"
                 : "border border-[var(--border)] text-[var(--ink)]/60 hover:border-[var(--brand)] hover:text-[var(--ink)]",
@@ -81,7 +86,7 @@ export function TemplatesContent() {
 
       {/* ── Context note for external ────────────────────────────────── */}
       {sourceTab === "external" && (
-        <div className="mb-6 glass rounded-xl border border-[var(--border)] px-5 py-3.5 text-sm text-[var(--ink)]/55 leading-relaxed">
+        <div className="mb-6 glass rounded-xl border border-[var(--border)] px-5 py-3.5 text-sm text-[var(--ink-muted)] leading-relaxed">
           <div className="flex items-start justify-between gap-4">
             <p>
               These are curated references from <strong className="text-[var(--ink)]">ThemeForest</strong> and <strong className="text-[var(--ink)]">GitHub</strong> (MIT-licensed). We use them as starting points — we build a fully custom version for your brand, stack and requirements. Prices shown are our customisation fee.
@@ -103,7 +108,7 @@ export function TemplatesContent() {
       <TabGroup tabs={TEMPLATE_TABS} activeTab={filterTab} onChange={setFilterTab} />
 
       {/* ── Grid ─────────────────────────────────────────────────────── */}
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 sm:mt-10 grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {sourceTab === "ours" ? (
           <>
             {filteredOwn.map((t) => (
@@ -114,14 +119,14 @@ export function TemplatesContent() {
               />
             ))}
             {/* Custom build slot */}
-            <div className="flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed border-[var(--border)] p-10 text-center">
-              <p className="font-display text-lg font-bold text-[var(--ink)] mb-2">Build From Scratch</p>
-              <p className="text-sm text-[var(--ink)]/50 mb-6">Custom design for unique requirements.</p>
+            <div className="flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed border-[var(--border)] p-8 sm:p-10 text-center">
+              <p className="font-display text-lg text-[var(--ink)] mb-2">Nothing quite fits?</p>
+              <p className="text-sm text-[var(--ink-muted)] mb-6">We&apos;ll design it from scratch around your business.</p>
               <a
                 href="/quote"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--page)] transition-all"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--page)] transition-all"
               >
-                Start custom build
+                Get a custom quote
               </a>
             </div>
           </>
@@ -140,7 +145,7 @@ export function TemplatesContent() {
 
       {/* ── Disclaimer ───────────────────────────────────────────────── */}
       {sourceTab === "external" && (
-        <p className="mt-8 text-center text-xs text-[var(--ink)]/25 max-w-xl mx-auto leading-relaxed">
+        <p className="mt-8 text-center text-[13px] text-[var(--ink-faint)] max-w-xl mx-auto leading-relaxed">
           ThemeForest items are sold under Envato license — purchase of the original theme is the client&apos;s responsibility. GitHub templates are MIT-licensed. We charge only for our customisation and development work.
         </p>
       )}

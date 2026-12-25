@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { quoteSchema } from "@/lib/validations/quote";
 import { createServerClient } from "@/lib/supabase/client";
 import { sendQuoteAlertToTeam, sendQuoteConfirmationToUser } from "@/lib/email/send";
@@ -6,6 +7,11 @@ import { estimateQuotePrice } from "@/mock/quote";
 import { formatPriceRange } from "@/mock/templates";
 
 export async function POST(req: Request) {
+  const allowed = await checkRateLimit("quote", getClientIp(req), 5);
+  if (!allowed) {
+    return NextResponse.json({ error: "Too many requests — try again in a minute." }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
     const data = quoteSchema.parse(body);
@@ -24,6 +30,7 @@ export async function POST(req: Request) {
       features: data.features,
       contact_method: data.contactMethod,
       source: data.source ?? null,
+      attribution: data.attribution ?? null,
     });
 
     if (error) throw error;

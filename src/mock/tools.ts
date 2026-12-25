@@ -35,8 +35,8 @@ export const FREE_TOOLS: FreeTool[] = [
   {
     slug: "ndpr-checker",
     icon: "🛡️",
-    title: "NDPR Compliance Checker",
-    desc: "Answer 16 questions and get a compliance score, gap analysis, and priority actions — specific to the Nigerian Data Protection Regulation.",
+    title: "Data Protection Checker (NDPA)",
+    desc: "Answer 16 questions and get a compliance score, gap analysis, and priority actions — based on the Nigeria Data Protection Act 2023 and the NDPC's 2025 rules.",
     badge: "Nigeria-specific",
     href: "/tools/ndpr-checker",
   },
@@ -67,8 +67,8 @@ export const FREE_TOOLS: FreeTool[] = [
   {
     slug: "free-audit",
     icon: "🔍",
-    title: "Free Tech Audit",
-    desc: "Submit your site URL and we'll manually audit performance, security, SEO and code quality — free.",
+    title: "Free Website Audit",
+    desc: "Instant check of your site's security, Google search setup, broken links and phone speed, with how to fix each issue. No sign-up.",
     badge: "Free",
     href: "/tools/free-audit",
   },
@@ -79,14 +79,6 @@ export const FREE_TOOLS: FreeTool[] = [
     desc: "Build a professional PDF resume in minutes — Classic, Modern, or Minimal template. Download free with a free account.",
     badge: "New",
     href: "/tools/resume-maker",
-  },
-  {
-    slug: "sport-predictor",
-    icon: "⚽",
-    title: "Sport Predictor",
-    desc: "Pick a live fixture from the Premier League, La Liga, Serie A, Bundesliga, Champions League or NBA — get a free win-probability analysis and form guide.",
-    badge: "New",
-    href: "/tools/sport-predictor",
   },
   {
     slug: "qr-code-generator",
@@ -133,7 +125,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "premium-audit",
     icon: "🚀",
     title: "Premium Audit Report",
-    desc: "An instant, automated deep-dive report on top of the free audit — security headers, SEO signals, performance and a prioritised fix list as a branded PDF.",
+    desc: "The free audit across six of your pages, as a branded PDF with every issue in priority order and how to fix it.",
     badge: "Premium",
     href: "/tools/premium-audit",
     premium: true,
@@ -142,7 +134,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "whatsapp-bot-builder",
     icon: "🤖",
     title: "WhatsApp Bot Flow Builder",
-    desc: "Design your WhatsApp auto-reply flow — keywords, menus and responses — then send it to our team to deploy on WhatsApp Business API.",
+    desc: "Design a WhatsApp auto-reply menu, or a customer game: lucky dice, a quiz, word of the day or a prize wheel. Play it in a live preview, then we deploy it.",
     badge: "New",
     href: "/tools/whatsapp-bot-builder",
   },
@@ -166,7 +158,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "repo-health-scan",
     icon: "🩺",
     title: "Repo Health Scan",
-    desc: "Paste a public GitHub repo URL — get an instant health score on staleness, licensing, and issue backlog.",
+    desc: "Paste a public GitHub repo URL — get an instant score on maintenance, archive or deprecation status, licensing and issue backlog.",
     badge: "New",
     href: "/tools/repo-health-scan",
   },
@@ -391,30 +383,7 @@ export const TIMELINE_INTEGRATIONS: TimelineOption[] = [
    pricing on paystack.com / flutterwave.com before relying on this for a
    real financial decision; providers change rates without much notice. ── */
 
-export interface FeeProvider {
-  id: string;
-  name: string;
-  localRate: number;       // fraction, e.g. 0.015 = 1.5%
-  localFlatFeeNgn: number; // added on top of the percentage, local cards
-  localCapNgn: number;     // fee never exceeds this, local cards
-  localFreeUnderNgn: number; // transactions at/under this pay zero fee (0 = no such threshold)
-  intlRate: number;
-  intlFlatFeeNgn: number;
-}
-
-export const FEE_PROVIDERS: FeeProvider[] = [
-  { id: "paystack",    name: "Paystack",    localRate: 0.015, localFlatFeeNgn: 100, localCapNgn: 2000, localFreeUnderNgn: 2500, intlRate: 0.039, intlFlatFeeNgn: 100 },
-  { id: "flutterwave", name: "Flutterwave", localRate: 0.014, localFlatFeeNgn: 0,   localCapNgn: 2000, localFreeUnderNgn: 0,    intlRate: 0.038, intlFlatFeeNgn: 0   },
-];
-
-/** Per-transaction fee in NGN for a given provider, amount, and card type. */
-export function computeProviderFee(provider: FeeProvider, amountNgn: number, cardType: "local" | "intl"): number {
-  if (cardType === "local") {
-    if (provider.localFreeUnderNgn > 0 && amountNgn <= provider.localFreeUnderNgn) return 0;
-    return Math.min(amountNgn * provider.localRate + provider.localFlatFeeNgn, provider.localCapNgn);
-  }
-  return amountNgn * provider.intlRate + provider.intlFlatFeeNgn;
-}
+/* Fintech fee rates now live in src/lib/feeRates.ts (read daily from the providers' pages). */
 
 /* ── Downtime cost calculator data ───────────────────────────────────────── */
 

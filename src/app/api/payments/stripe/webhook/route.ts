@@ -32,6 +32,8 @@ function verifySignature(payload: string, header: string): boolean {
   const timestamp = parts.t;
   const signature = parts.v1;
   if (!timestamp || !signature) return false;
+  // Stripe's default tolerance — rejects replays of an old captured payload.
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
 
   const expected = crypto.createHmac("sha256", WEBHOOK_SECRET).update(`${timestamp}.${payload}`).digest("hex");
   const sigBuf = Buffer.from(signature, "hex");
@@ -92,7 +94,9 @@ export async function POST(req: Request) {
         await supabase
           .from("subscriptions")
           .update({
-            status: sub.status === "active" ? "active" : sub.cancel_at_period_end ? "non-renewing" : "inactive",
+            // A cancelled-at-period-end subscription is still "active" to Stripe
+            // until it ends, so check the cancel flag first.
+            status: sub.cancel_at_period_end && sub.status === "active" ? "non-renewing" : sub.status === "active" ? "active" : "inactive",
             current_period_end: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
           })
           .eq("email", email);

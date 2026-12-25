@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { GeneratedCover, hasRealImage } from "./GeneratedCover";
 
 interface BlogCardProps {
   image: string;
@@ -8,34 +9,51 @@ interface BlogCardProps {
   author: { name: string; avatar: string };
   readTime: number;
   slug: string;
+  /** Large card used for the lead article. */
+  featured?: boolean;
 }
 
-export function BlogCard({ image, category, title, author, readTime, slug }: BlogCardProps) {
+/** Phones: a compact row (thumbnail + title) so several posts fit per screen.
+ *  Larger screens, or `featured`: a full card with a 16:9 cover. */
+export function BlogCard({ image, category, title, author, readTime, slug, featured }: BlogCardProps) {
+  const cover = hasRealImage(image) ? (
+    <Image src={image} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+  ) : (
+    <GeneratedCover title={title} className="transition-transform duration-500 group-hover:scale-105" />
+  );
+
   return (
-    <Link href={`/blog/${slug}`} className="card-interactive group flex flex-col overflow-hidden">
-      <div className="relative aspect-video w-full overflow-hidden">
-        <Image
-          src={image}
-          alt={title}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <span className="absolute left-4 top-4 font-mono text-xs font-semibold rounded-[var(--radius-badge)] bg-[var(--brand)]/10 text-[var(--brand)] px-2.5 py-1">
+    <Link
+      href={`/blog/${slug}`}
+      className={[
+        "group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--brand)]/50",
+        featured ? "flex flex-col" : "flex flex-row items-stretch sm:flex-col",
+      ].join(" ")}
+    >
+      <div
+        className={[
+          "relative shrink-0 overflow-hidden",
+          featured ? "aspect-video w-full" : "w-28 min-h-28 sm:w-full sm:min-h-0 sm:aspect-video",
+        ].join(" ")}
+      >
+        {cover}
+      </div>
+
+      <div className={`flex flex-1 min-w-0 flex-col ${featured ? "p-5 sm:p-6" : "p-4"}`}>
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--brand)]">
           {category}
         </span>
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-heading text-base font-bold text-[var(--ink)] leading-snug mb-3 line-clamp-2">
+        <h3
+          className={[
+            "mt-1.5 font-display text-[var(--ink)] leading-snug",
+            featured ? "text-[1.35rem] sm:text-2xl" : "text-[16px] line-clamp-3 sm:line-clamp-2",
+          ].join(" ")}
+        >
           {title}
         </h3>
-        <div className="mt-auto flex items-center gap-3">
-          <div className="relative h-6 w-6 overflow-hidden rounded-full bg-[var(--border)]">
-            <Image src={author.avatar} alt={author.name} fill className="object-cover" />
-          </div>
-          <span className="text-sm text-[var(--ink-muted)]">{author.name}</span>
-          <span className="text-[var(--ink-faint)]">·</span>
-          <span className="text-sm text-[var(--ink-faint)]">{readTime} min read</span>
-        </div>
+        <p className="mt-auto pt-3 text-[13px] text-[var(--ink-faint)]">
+          <span className="text-[var(--ink-muted)]">{author.name}</span> · {readTime} min read
+        </p>
       </div>
     </Link>
   );

@@ -11,7 +11,8 @@ export const quoteSchema = z.object({
   email: z.string().email("Valid email required"),
   whatsapp: z.string().min(7, "WhatsApp number required"),
   company: z.string().optional(),
-  source: z.string().optional(),
+  source: z.string().max(200).optional(),
+  attribution: z.record(z.string(), z.string().max(200)).nullable().optional(),
   contactMethod: z.enum(["email", "whatsapp", "call"]),
 });
 

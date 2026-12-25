@@ -5,22 +5,7 @@ import { IconRocket, IconLoader2, IconAlertCircle, IconDownload, IconCheck, Icon
 import { UpgradeModal } from "@/components/ui/UpgradeModal";
 import { EmailAuthGate } from "@/components/ui/EmailAuthGate";
 import { authFetch } from "@/lib/authFetch";
-import { validateUrl } from "@/lib/validate";
-
-interface AuditFinding {
-  category: "security" | "seo" | "performance" | "best-practices";
-  label: string;
-  passed: boolean;
-  detail: string;
-}
-
-interface AuditReport {
-  url: string;
-  score: number;
-  grade: string;
-  latencyMs: number;
-  findings: AuditFinding[];
-}
+import type { AuditFinding, AuditReport } from "@/lib/audit/engine";
 
 const CATEGORIES: { key: AuditFinding["category"]; label: string }[] = [
   { key: "security", label: "Security" },
@@ -50,8 +35,7 @@ function PremiumAuditInner({ email }: { email: string }) {
   const [showUpgrade, setShowUpgrade] = useState(false);
 
   const run = async () => {
-    const urlError = validateUrl(url);
-    if (urlError) { setError(urlError); return; }
+    if (!url.trim()) { setError("Enter your website address, e.g. yourbusiness.com"); return; }
 
     setRunning(true);
     setError(null);
@@ -60,7 +44,7 @@ function PremiumAuditInner({ email }: { email: string }) {
       const res = await authFetch("/api/tools/premium-audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url: /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}` }),
       });
       const json = await res.json();
       if (res.status === 403) { setShowUpgrade(true); return; }
@@ -109,7 +93,7 @@ function PremiumAuditInner({ email }: { email: string }) {
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://yoursite.com"
+              placeholder="yourbusiness.com"
               className="w-full bg-[var(--page)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] py-2.5 px-3.5 focus:outline-none focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)]/30 transition-colors"
             />
           </div>
@@ -119,7 +103,7 @@ function PremiumAuditInner({ email }: { email: string }) {
           </button>
         </div>
         {error && <div className="flex items-center gap-2 text-[var(--bad)] text-sm mt-3"><IconAlertCircle size={15} className="shrink-0" /><span>{error}</span></div>}
-        <p className="text-center text-[11px] text-[var(--ink-faint)] mt-4 flex items-center justify-center gap-1"><IconCrown size={12} className="text-amber-400" />TechBuddy Premium feature — instant automated report, on top of the free 48-hour manual review</p>
+        <p className="text-center text-[11px] text-[var(--ink-faint)] mt-4 flex items-center justify-center gap-1"><IconCrown size={12} className="text-amber-400" />Premium: your homepage plus 5 more pages, and a PDF fix list in priority order</p>
       </div>
 
       {report && (
@@ -147,8 +131,9 @@ function PremiumAuditInner({ email }: { email: string }) {
                       <div key={i} className="flex items-start gap-2.5 py-1.5">
                         {f.passed ? <IconCheck size={14} className="text-[var(--good)] mt-0.5 shrink-0" /> : <IconX size={14} className="text-[var(--bad)] mt-0.5 shrink-0" />}
                         <div>
-                          <p className="text-sm font-medium text-[var(--ink)]">{f.label}</p>
+                          <p className="text-sm font-medium text-[var(--ink)]">{f.label}{!f.passed && f.severity === "critical" && <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-[var(--bad)]">Fix first</span>}</p>
                           <p className="text-xs text-[var(--ink-muted)]">{f.detail}</p>
+                          {!f.passed && f.fix && <p className="mt-1 text-xs text-[var(--ink)]"><span className="font-semibold">How to fix:</span> {f.fix}</p>}
                         </div>
                       </div>
                     ))}
@@ -157,6 +142,20 @@ function PremiumAuditInner({ email }: { email: string }) {
               );
             })}
           </div>
+
+          {report.pages && report.pages.length > 0 && (
+            <div className="mt-6 pt-6 border-t border-[var(--border)]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-faint)] mb-2">Other pages checked</p>
+              <ul className="space-y-2">
+                {report.pages.map((pg) => (
+                  <li key={pg.url} className="text-sm">
+                    <p className="font-mono text-xs text-[var(--ink-muted)] break-all">{new URL(pg.url).pathname || "/"}</p>
+                    <p className={pg.issues.length ? "text-[var(--warn)] text-xs" : "text-[var(--good)] text-xs"}>{pg.issues.length ? pg.issues.join(" · ") : "No basic issues"}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <button onClick={download} disabled={downloading} className="btn-secondary w-full h-11 text-sm mt-6">
             {downloading ? <IconLoader2 size={16} className="animate-spin" /> : <IconDownload size={16} />}
@@ -171,8 +170,8 @@ function PremiumAuditInner({ email }: { email: string }) {
           onClose={() => setShowUpgrade(false)}
           feature={{
             title: "Premium Audit Report",
-            description: "An instant, automated deep-dive on top of the free 48-hour manual review.",
-            benefits: ["Security headers, SEO signals & performance — checked live", "Branded PDF report you can share with your team", "Unlocks every other premium tool too"],
+            description: "The free audit across six of your pages, as a PDF fix list you can hand to your developer.",
+            benefits: ["Homepage plus 5 inner pages checked", "Branded PDF with every issue in priority order and how to fix it", "Unlocks every other premium tool too"],
           }}
         />
       )}

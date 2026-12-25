@@ -81,7 +81,7 @@ export function NameGenerator() {
             <button
               key={s.id}
               onClick={() => setStyle(s.id)}
-              className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`rounded-full border px-3.5 py-2.5 sm:py-1.5 text-[13px] font-medium transition-colors ${
                 style === s.id ? "border-[var(--brand)] bg-[var(--brand)]/8 text-[var(--brand)]" : "border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--brand)]/40"
               }`}
             >

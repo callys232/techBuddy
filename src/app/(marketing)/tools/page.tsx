@@ -1,147 +1,184 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
+import { CtaBand } from "@/components/layout/CtaBand";
+import { HeroTexture } from "@/components/layout/HeroTexture";
 import Link from "next/link";
-import { FREE_TOOLS } from "@/mock/tools";
-import { PageVectors } from "@/components/bg/PageVectors";
-import { RevealSection } from "@/components/ui/ScrollReveal";
+import { TOOL_PAGES } from "@/content/toolPages";
+import { GeoArt, PALETTE_TINT, type ArtMotif, type ArtPalette } from "@/components/art/GeoArt";
+import { IconArrowRight } from "@tabler/icons-react";
+import { FREE_TOOLS, type FreeTool } from "@/mock/tools";
+import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
 
 export const metadata: Metadata = {
-  title: "Free & Premium Tools — Resume Maker, Invoice Generator, QR Codes, AI Business Plans & More",
+  title: "Free tools for founders and small businesses",
   description:
-    `${FREE_TOOLS.length} tools for founders, job seekers and builders everywhere: cost estimator, invoice generator, QR codes, AI business plan generator, resume maker, and more. Most are free — no sign-up required.`,
+    `${FREE_TOOLS.length} tools to plan a build, run your business and check what you already have: cost estimator, payment fee calculator, invoice and QR generators, website audit and more. Most are free with no sign-up.`,
   keywords: [
-    "project cost estimator", "tech stack picker",
-    "free website audit", "how much does an app cost",
+    "project cost estimator", "how much does an app cost",
+    "paystack vs flutterwave fees", "free website audit",
     "invoice generator", "qr code generator", "business name generator",
-    "cover letter generator", "AI business plan generator",
+    "MVP scope", "NDPR checker",
   ],
   openGraph: {
-    title: "Free & Premium Tools for Builders Everywhere | TechBuddy",
-    description: "Estimate your build cost, generate invoices and QR codes, write a cover letter, or get an AI business plan — most are free.",
+    title: "Free tools for founders and small businesses | TechBuddy",
+    description: "Plan a build, run your business, and check what you already have — most tools are free with no sign-up.",
   },
 };
 
-/* Derived from FREE_TOOLS.length rather than hardcoded — a hardcoded "17" is
-   exactly how this page drifted out of sync with the actual catalog before. */
-const STATS = [
-  { value: String(FREE_TOOLS.length), label: "Tools in the ecosystem" },
-  { value: "Free",   label: "No sign-up for most" },
-  { value: "48 hrs", label: "Manual audit turnaround" },
+/* Grouped by what the visitor is trying to get done. Any tool not listed
+   here still shows, under "More tools", so a new catalogue entry can't
+   silently disappear from this page. */
+const GROUPS: { title: string; intro: string; slugs: string[] }[] = [
+  {
+    title: "Planning a build",
+    intro: "Work out what to build, what it costs and how long it takes — before you talk to anyone.",
+    slugs: ["cost-estimator", "mvp-scope", "timeline-estimator", "build-vs-buy", "stack-picker", "pmf-score", "hire-rate-calculator"],
+  },
+  {
+    title: "Running your business",
+    intro: "Everyday tools for getting paid, getting found and serving customers.",
+    slugs: ["invoice-generator", "fintech-fees-calculator", "whatsapp-bot-builder", "qr-code-generator", "name-generator", "business-plan-generator"],
+  },
+  {
+    title: "Checking what you already have",
+    intro: "Find out what's wrong with your site, code or compliance before it costs you.",
+    slugs: ["free-audit", "premium-audit", "repo-health-scan", "ndpr-checker", "downtime-cost-calculator"],
+  },
 ];
 
-export default function ToolsPage() {
+const GROUP_ART: { motif: ArtMotif; palette: ArtPalette; label: string }[] = [
+  { motif: "stack", palette: "electric", label: "Plan" },
+  { motif: "pay", palette: "forest", label: "Run" },
+  { motif: "rescue", palette: "jam", label: "Check" },
+  { motif: "growth", palette: "sun", label: "Grow" },
+  { motif: "orbit", palette: "violet", label: "More" },
+];
+
+function ToolCard({ tool, fallback }: { tool: FreeTool; fallback: { motif: ArtMotif; palette: ArtPalette } }) {
+  // Each tool's own illustration (same one its page and the home teaser use);
+  // tools without a page entry borrow their group's art.
+  const art = TOOL_PAGES[tool.slug]?.art ?? fallback;
   return (
-    <div className="min-h-screen bg-[var(--page)]">
+    <Link
+      href={tool.href}
+      className="wash group flex items-center gap-4 p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4"
+      style={{ ["--tint" as string]: PALETTE_TINT[art.palette] }}
+    >
+      <span className="relative shrink-0 sm:block">
+        <GeoArt
+          motif={art.motif}
+          palette={art.palette}
+          label={TOOL_PAGES[tool.slug]?.art.label}
+          className="art-frame h-16 w-20 sm:aspect-[16/8] sm:h-auto sm:w-full"
+        />
+        {tool.premium && (
+          <span className="absolute -top-1.5 -right-1.5 sm:top-2.5 sm:right-2.5 rounded-full bg-[var(--warn)] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[#1a1200] shadow-sm">
+            Premium
+          </span>
+        )}
+      </span>
+      <span className="min-w-0 flex-1 flex flex-col sm:px-2 sm:pb-2 sm:pt-4">
+        <span className="block font-display text-[17px] sm:text-lg text-[var(--ink)]">{tool.title}</span>
+        <span className="mt-0.5 sm:mt-2 text-[13px] sm:text-[14px] text-[var(--ink-muted)] leading-relaxed line-clamp-2 sm:line-clamp-none sm:flex-1">{tool.desc}</span>
+        <span className="tint-text hidden sm:inline-flex mt-4 items-center gap-1.5 text-[13px] font-semibold">
+          {tool.premium ? "Open tool" : "Try it free"} <IconArrowRight size={13} />
+        </span>
+      </span>
+      <IconArrowRight size={17} className="sm:hidden shrink-0 text-[var(--ink-faint)]" />
+    </Link>
+  );
+}
 
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative grain overflow-hidden px-[var(--container-px)] py-[var(--section-y)] text-center">
-        <PageVectors variant="center" intensity={0.6} />
-        <div className="relative z-10 max-w-2xl mx-auto">
-          <p className="eyebrow mb-4">
-            Free Tools
+export default function ToolsPage() {
+  const bySlug = new Map(FREE_TOOLS.map((t) => [t.slug, t]));
+  const grouped = new Set(GROUPS.flatMap((g) => g.slugs));
+  // Career tools live on the Talent page, not in the business tools hub.
+  const rest = FREE_TOOLS.filter((t) => !grouped.has(t.slug) && TOOL_PAGES[t.slug]?.audience !== "career");
+  const groups = [
+    ...GROUPS.map((g) => ({ ...g, tools: g.slugs.map((s) => bySlug.get(s)).filter((t): t is FreeTool => Boolean(t)) })),
+    ...(rest.length ? [{ title: "More tools", intro: "", slugs: [], tools: rest }] : []),
+  ];
+
+  return (
+    <div className="bg-[var(--page)]">
+      <section className="relative isolate overflow-hidden pt-32 pb-12 lg:pt-40">
+        <HeroTexture />
+        <div className="shell max-w-4xl">
+          <p className="eyebrow mb-6">Free tools</p>
+          <h1 className="h-display">Useful tools, whether or not you ever hire us.</h1>
+          <p className="lead mt-6 max-w-2xl">
+            {FREE_TOOLS.filter((t) => TOOL_PAGES[t.slug]?.audience !== "career").length} tools for founders and small businesses. No sign-up.
           </p>
-          <h1 className="h-display mb-5">
-            Plan Your Build Before You Spend a Dime
-          </h1>
-          <p className="text-lg text-[var(--ink)]/55 leading-relaxed">
-            {FREE_TOOLS.length} tools — estimate costs, generate invoices and QR codes, write a cover letter, name your business, build your resume, and more. A few premium tools go deeper with AI. No sign-up for most.
-          </p>
+          <nav aria-label="Tool categories" className="mt-8 flex flex-wrap gap-2">
+            {groups.map((g) => (
+              <a
+                key={g.title}
+                href={`#${g.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
+                className="rounded-full border border-[var(--border)] px-4 py-2 text-[13px] text-[var(--ink-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
+              >
+                {g.title}
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 
-      {/* ── Stats strip ──────────────────────────────────────────────────── */}
-      <RevealSection>
-      <div className="bg-[var(--surface)] border-y border-[var(--border)]">
-        <div className="px-[var(--container-px)] py-8 flex flex-wrap gap-8 justify-center">
-          {STATS.map((s) => (
-            <div key={s.label} className="text-center">
-              <p className="font-display text-2xl font-extrabold text-[var(--brand)]">{s.value}</p>
-              <p className="text-xs text-[var(--ink)]/40 mt-0.5">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      </RevealSection>
-
-      {/* ── Tool cards ───────────────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="px-[var(--container-px)] py-[var(--section-y)]">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
-          {FREE_TOOLS.map((tool) => (
-            <Link
-              key={tool.slug}
-              href={tool.href}
-              className={[
-                "group flex flex-col glass rounded-[var(--radius-card)] border p-5 hover:-translate-y-1.5 transition-all duration-300",
-                tool.premium
-                  ? "border-amber-400/30 hover:border-amber-400/60 hover:shadow-[0_0_24px_rgba(251,191,36,0.15)]"
-                  : "border-[var(--border)] hover:border-[var(--brand)]/60",
-              ].join(" ")}
-            >
-              <div className="flex items-start justify-between mb-4">
-                <span className="text-2xl">{tool.icon}</span>
-                {tool.badge && (
-                  <span className={[
-                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold font-mono uppercase tracking-wide",
-                    tool.premium
-                      ? "bg-amber-400/15 text-amber-500"
-                      : tool.badge === "New" || tool.badge === "AI-powered"
-                        ? "bg-[var(--brand)]/10 text-[var(--brand)]"
-                        : "bg-emerald-500/10 text-emerald-400",
-                  ].join(" ")}>
-                    {tool.badge}
-                  </span>
-                )}
-              </div>
-              <h2 className={[
-                "font-heading font-bold text-base text-[var(--ink)] mb-1.5 transition-colors",
-                tool.premium ? "group-hover:text-amber-500" : "group-hover:text-[var(--brand)]",
-              ].join(" ")}>
-                {tool.title}
-              </h2>
-              <p className="text-sm text-[var(--ink)]/50 leading-relaxed flex-1 mb-4">
-                {tool.desc}
-              </p>
-              <span className={[
-                "inline-flex items-center gap-1.5 text-sm font-semibold group-hover:gap-2.5 transition-all",
-                tool.premium ? "text-amber-500" : "text-[var(--brand)]",
-              ].join(" ")}>
-                Open tool →
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-      </RevealSection>
-
-      {/* ── Points store CTA ────────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="px-[var(--container-px)] py-16 text-center">
-        <p className="eyebrow justify-center mb-3">Points store</p>
-        <h2 className="text-2xl font-bold text-[var(--ink)] mb-3">Unlock premium tools with points</h2>
-        <p className="text-[var(--ink-muted)] max-w-sm mx-auto mb-8">
-          Earn points by using free tools, or fund your account with crypto — then spend them on premium unlocks and downloads, no subscription needed.
-        </p>
-        <Link href="/store" className="btn-secondary h-12 px-8">
-          Visit the store →
-        </Link>
-      </section>
-      </RevealSection>
-
-      {/* ── Bottom CTA ───────────────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="px-[var(--container-px)] py-[var(--section-y)] bg-[var(--surface)] text-center border-t border-[var(--border)]">
-        <h2 className="text-2xl font-bold text-[var(--ink)] mb-3">Ready for a real quote?</h2>
-        <p className="text-[var(--ink-muted)] max-w-sm mx-auto mb-8">
-          Our estimator gives you a range. Our quote wizard gives you an exact number with a signed scope.
-        </p>
-        <Link
-          href="/quote"
-          className="btn-primary h-12 px-8"
+      {groups.map((g, i) => (
+        <Fragment key={g.title}>
+        <section
+          id={g.title.toLowerCase().replace(/[^a-z]+/g, "-")}
+          className={[
+            "scroll-mt-24 py-16",
+            i % 2 === 0 ? "bg-[var(--surface)] border-y border-[var(--border)]" : "",
+          ].join(" ")}
         >
-          Get a detailed quote →
-        </Link>
+          <div className="shell">
+            <div className="mb-10 flex items-center gap-5 sm:gap-7">
+              <GeoArt
+                motif={GROUP_ART[i % GROUP_ART.length].motif}
+                palette={GROUP_ART[i % GROUP_ART.length].palette}
+                label={GROUP_ART[i % GROUP_ART.length].label}
+                className="art-frame h-16 w-24 shrink-0 sm:h-24 sm:w-36"
+              />
+              <div className="max-w-2xl">
+                <h2 className="h-section">{g.title}</h2>
+                {g.intro && <p className="mt-2 text-[15px] text-[var(--ink-muted)]">{g.intro}</p>}
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {g.tools.map((t) => <ToolCard key={t.slug} tool={t} fallback={GROUP_ART[i % GROUP_ART.length]} />)}
+            </div>
+          </div>
+        </section>
+        {i === 0 && (
+          <CtaBand
+            palette="violet"
+            motif="pay"
+            artLabel="Fixed quote"
+            title="Want a fixed price, not a range?"
+            line="Send what the tools told you. We'll turn it into a quote."
+            primary={{ label: "Get a fixed quote", href: "/quote?from=Free%20tools" }}
+            secondary={{ whatsapp: "Hi TechBuddy! I used your free tools and want a quote." }}
+          />
+        )}
+        </Fragment>
+      ))}
+
+      <section className="py-16">
+        <div className="shell">
+          <div className="card p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+            <div>
+              <h2 className="font-display text-xl text-[var(--ink)]">Unlock premium tools with points</h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">Earn points as you use free tools. No subscription.</p>
+            </div>
+            <Link href="/store" className="btn-ghost h-11 px-6 text-[13px] shrink-0">
+              Visit the store <IconArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
       </section>
-      </RevealSection>
+
+      <HomeFinalCTA />
     </div>
   );
 }

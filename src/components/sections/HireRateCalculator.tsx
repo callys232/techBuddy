@@ -76,7 +76,7 @@ export function HireRateCalculator() {
     if (!checkEmail()) return;
     captureToolLead({ tool: "hire-rate-calculator", source: "whatsapp-click", email, selections: selectionsSummary(), result: resultSummary() });
     const msg = [
-      `Hi TechAgency! Hire Rate Calculator result:`,
+      `Hi TechBuddy! Hire Rate Calculator result:`,
       `${seniorityObj.label} ${roleObj.label}: ${fmt(min)} – ${fmt(max)}/month`,
       `I'd like to talk about hiring through your talent network.`,
     ].join("\n");
@@ -86,7 +86,7 @@ export function HireRateCalculator() {
   const isEmailValid = !validateEmail(email);
 
   return (
-    <div className="grid lg:grid-cols-[1fr_340px] gap-8 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-start [&>*]:min-w-0">
 
       {/* ── Left: inputs ─────────────────────────────────────────────────── */}
       <div className="space-y-8">

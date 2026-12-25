@@ -5,15 +5,18 @@ import { useState } from "react";
 type Status = "idle" | "loading" | "success" | "error";
 
 const DEPARTMENTS = [
-  { value: "sales", label: "Sales" },
-  { value: "technical", label: "Technical" },
-  { value: "partnerships", label: "Partnerships" },
-  { value: "support", label: "Support" },
+  { value: "sales", label: "A new project" },
+  { value: "technical", label: "Help with an existing product" },
+  { value: "partnerships", label: "Partnership" },
+  { value: "support", label: "Support for something we built" },
   { value: "press", label: "Press" },
 ];
 
-export function ContactForm() {
-  const [form, setForm] = useState({ name: "", email: "", department: "", message: "" });
+export function ContactForm({
+  initialDepartment = "",
+  initialMessage = "",
+}: { initialDepartment?: string; initialMessage?: string } = {}) {
+  const [form, setForm] = useState({ name: "", email: "", department: initialDepartment, message: initialMessage });
   const [status, setStatus] = useState<Status>("idle");
 
   const set = (field: keyof typeof form) =>
@@ -79,10 +82,10 @@ export function ContactForm() {
         required
         value={form.department}
         onChange={set("department")}
-        aria-label="Department"
+        aria-label="What's this about?"
         className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none transition-colors"
       >
-        <option value="">Department</option>
+        <option value="">What&apos;s this about?</option>
         {DEPARTMENTS.map((d) => (
           <option key={d.value} value={d.value}>{d.label}</option>
         ))}
@@ -93,7 +96,7 @@ export function ContactForm() {
         value={form.message}
         onChange={set("message")}
         rows={5}
-        placeholder="Tell us about your project..."
+        placeholder="What's slowing you down? A few lines is plenty."
         className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors resize-none"
       />
 

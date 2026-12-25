@@ -1,17 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { IconCheck, IconX, IconAlertCircle, IconArrowRight, IconClock, IconBulb } from "@tabler/icons-react";
+import { IconCheck, IconX, IconArrowRight, IconClock, IconBulb } from "@tabler/icons-react";
 import { MVP_QUESTIONS, generateMVPScope } from "@/mock/mvp-scope";
-import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
-import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
+import { ResultActions } from "@/components/tools/ResultActions";
+import { SharedBanner } from "@/components/tools/SharedBanner";
+import { quoteHref } from "@/lib/toolShare";
+import { mvpToCostParams } from "@/lib/toolChain";
 
-/* ── Questions are steps 0…N-1, then email step, then results ─────────────── */
-const Q_COUNT    = MVP_QUESTIONS.length;
-const EMAIL_STEP = Q_COUNT;
+const Q_COUNT = MVP_QUESTIONS.length;
+
+const flatten = (answers: Record<string, string | string[]>) => {
+  const flat: Record<string, string> = {};
+  MVP_QUESTIONS.forEach((q) => {
+    const v = answers[q.id];
+    flat[q.id] = Array.isArray(v) ? v.join(", ") : (v as string) ?? "";
+  });
+  return flat;
+};
 
 /* ── Phase badge ─────────────────────────────────────────────────────────── */
 
@@ -63,23 +70,16 @@ function AnswersSidebar({ answers, questions, step }: {
 
 /* ── Component ─────────────────────────────────────────────────────────────── */
 
-export function MVPScopeGenerator() {
+export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, string | string[]> | null }) {
   const [step,    setStep]    = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
-  const [result,  setResult]  = useState<ReturnType<typeof generateMVPScope> | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string | string[]>>(() => shared ?? {});
+  const [result,  setResult]  = useState<ReturnType<typeof generateMVPScope> | null>(() => (shared ? generateMVPScope(flatten(shared)) : null));
+  const [viewingShared, setViewingShared] = useState(!!shared);
 
-  /* Email gate */
-  const [email,        setEmail]        = useState("");
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [emailError,   setEmailError]   = useState<string | null>(null);
-  const [category,     setCategory]     = useState<Category>("");
-  const emailRef = useRef<HTMLInputElement>(null);
-  const isEmailValid = !validateEmail(email);
-
-  const isEmailStep = step === EMAIL_STEP;
-  const currentQ    = !isEmailStep ? MVP_QUESTIONS[step] : null;
+  const currentQ    = MVP_QUESTIONS[step];
   const isText      = currentQ?.type === "text";
   const isMulti     = currentQ?.type === "multiselect";
+  const isLast      = step === Q_COUNT - 1;
 
   /* ── Answer handlers ───────────────────────────────────────────────────── */
 
@@ -93,7 +93,6 @@ export function MVPScopeGenerator() {
 
   const currentVal = currentQ ? answers[currentQ.id] : undefined;
   const canAdvance =
-    isEmailStep          ? isEmailValid && emailTouched === false ? false : isEmailValid :
     isText               ? !!(currentVal as string)?.trim() :
     isMulti              ? !!(currentVal as string[])?.length :
                            !!currentVal;
@@ -101,45 +100,25 @@ export function MVPScopeGenerator() {
   /* ── Navigation ─────────────────────────────────────────────────────────── */
 
   const next = () => {
-    if (isEmailStep) {
-      const err = validateEmail(email);
-      setEmailTouched(true);
-      setEmailError(err);
-      if (err) { emailRef.current?.focus(); return; }
-
-      const flatAnswers: Record<string, string> = {};
-      MVP_QUESTIONS.forEach((q) => {
-        const v = answers[q.id];
-        flatAnswers[q.id] = Array.isArray(v) ? v.join(", ") : (v as string) ?? "";
-      });
-      const gen = generateMVPScope(flatAnswers);
-
-      captureToolLead({
-        tool:    "mvp-scope",
-        source:  "email-capture",
-        email,
-        selections: { ...flatAnswers, category },
-        result:  { phase1Count: gen.phase1.length, phase2Count: gen.phase2.length, weekRange: gen.weekRange },
-      });
-      setResult(gen);
+    if (!canAdvance) return;
+    if (isLast) {
+      setResult(generateMVPScope(flatten(answers)));
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      setStep((s) => Math.min(EMAIL_STEP, s + 1));
+      setStep((s) => Math.min(Q_COUNT - 1, s + 1));
     }
   };
 
   const back  = () => setStep((s) => Math.max(0, s - 1));
-  const reset = () => { setAnswers({}); setStep(0); setResult(null); setEmail(""); setEmailTouched(false); setEmailError(null); };
+  const reset = () => { setAnswers({}); setStep(0); setResult(null); setViewingShared(false); };
 
   /* ── Results ──────────────────────────────────────────────────────────────── */
   if (result) {
-    const flatAnswers: Record<string, string> = {};
-    MVP_QUESTIONS.forEach((q) => {
-      const v = answers[q.id];
-      flatAnswers[q.id] = Array.isArray(v) ? v.join(", ") : (v as string) ?? "";
-    });
+    const flatAnswers = flatten(answers);
 
     return (
       <div className="max-w-3xl mx-auto space-y-6">
+        {viewingShared && <SharedBanner onStart={reset} />}
         {/* Header */}
         <div className="glass rounded-[var(--radius-card)] border border-[var(--brand)]/30 p-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--brand)] mb-1">Your MVP Scope</p>
@@ -225,94 +204,23 @@ export function MVPScopeGenerator() {
           </div>
         </div>
 
-        {/* CTAs */}
-        <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-          <p className="font-display font-bold text-[var(--ink)] mb-1">Ready to build Phase 1?</p>
-          <p className="text-sm text-[var(--ink)]/50 mb-5">
-            Full scope sent to <strong>{email}</strong>. Get an exact cost and timeline for your Phase 1 feature set.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link
-              href={`/quote?scope=${encodeURIComponent(flatAnswers.description ?? "")}&features=${result.phase1.length}`}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-opacity"
-            >
-              Get a quote for Phase 1 <IconArrowRight size={14} />
-            </Link>
-            <Link href="/tools/cost-estimator"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-6 text-sm font-semibold text-[var(--ink)]/60 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors">
-              Estimate the cost
-            </Link>
-            <button type="button" onClick={reset}
-              className="text-sm text-[var(--ink)]/30 hover:text-[var(--ink)] transition-colors px-4">
-              Start over
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── Email gate ──────────────────────────────────────────────────────────── */
-  if (isEmailStep) {
-    return (
-      <div className="flex gap-8 max-w-3xl mx-auto">
-        <AnswersSidebar answers={answers} questions={MVP_QUESTIONS} step={step} />
-        <div className="flex-1 min-w-0">
-          <div className="w-full bg-[var(--border)] rounded-full h-1.5 mb-8">
-            <div className="bg-[var(--brand)] h-1.5 rounded-full w-[90%]" />
-          </div>
-          <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-3">Almost done</p>
-          <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">
-            Where should we send your scope?
-          </h2>
-          <p className="text-sm text-[var(--ink)]/45 mb-8 leading-relaxed">
-            You&apos;ll receive a full Phase 1 / Phase 2 feature list, strategic notes, and a stack recommendation — ready to share with your co-founders or investors.
-          </p>
-          <div className="space-y-4">
-            <div>
-              <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-                Email address <span className="text-[var(--brand)]">*</span>
-              </label>
-              <input
-                ref={emailRef}
-                type="email"
-                value={email}
-                autoFocus
-                onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateEmail(e.target.value)); }}
-                onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-                placeholder="you@company.ng"
-                className={[
-                  "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)]",
-                  "placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
-                  emailTouched && emailError
-                    ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-                    : isEmailValid && emailTouched
-                    ? "border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/20"
-                    : "border-[var(--border)] focus:border-[var(--brand)] focus:ring-[var(--brand)]/20",
-                ].join(" ")}
-              />
-              {emailTouched && emailError && (
-                <span className="flex items-center gap-1 text-[11px] text-rose-400 mt-1.5">
-                  <IconAlertCircle size={11} />{emailError}
-                </span>
-              )}
-              <p className="text-xs text-[var(--ink)]/30 mt-2">Added to our newsletter — unsubscribe anytime.</p>
-            </div>
-            <div className="mt-1">
-              <CategoryPicker value={category} onChange={setCategory} />
-            </div>
-            <div className="flex items-center gap-3">
-              <button type="button" onClick={next}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-all active:scale-95">
-                Generate my MVP scope →
-              </button>
-              <button type="button" onClick={back}
-                className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] transition-colors">
-                ← Back
-              </button>
-            </div>
-          </div>
-        </div>
+        <ResultActions
+          tool="mvp-scope"
+          answers={answers}
+          shareText={`My MVP plan: ${result.phase1.length} features for launch, about ${result.weekRange} weeks. Scope yours:`}
+          summary={{ phase1: result.phase1.map((f) => f.feature).join("; "), phase2Count: result.phase2.length, weekRange: result.weekRange, stack: result.stackHint }}
+          selections={flatAnswers}
+          primary={{
+            label: "Get a fixed quote for Phase 1",
+            hint: `${result.phase1.length} features, about ${result.weekRange} weeks. We'll confirm the price in writing.`,
+            href: quoteHref({ from: "MVP Scope", note: `Idea: ${flatAnswers.description}. Phase 1: ${result.phase1.map((f) => f.feature).join("; ")}. Est. ${result.weekRange} weeks.` }),
+          }}
+          next={[
+            { label: "Price this scope", hint: "Cost Estimator, with your answers", href: `/tools/cost-estimator?${mvpToCostParams(flatAnswers)}` },
+            { label: "Plan the timeline", hint: "Timeline Estimator", href: "/tools/timeline-estimator" },
+          ]}
+          onReset={reset}
+        />
       </div>
     );
   }
@@ -440,7 +348,7 @@ export function MVPScopeGenerator() {
           </button>
           <button type="button" onClick={next} disabled={!canAdvance}
             className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-heading font-semibold text-sm text-[var(--page)] hover:opacity-90 disabled:opacity-30 transition-all active:scale-95">
-            {step === Q_COUNT - 1 ? "Continue →" : isMulti && !(currentVal as string[])?.length ? "Skip →" : "Continue →"}
+            {isLast ? "See my scope →" : isMulti && !(currentVal as string[])?.length ? "Skip →" : "Continue →"}
           </button>
         </div>
       </div>

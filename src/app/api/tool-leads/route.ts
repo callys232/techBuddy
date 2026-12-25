@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/client";
 import { getResendClient } from "@/lib/email/resend";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { escapeDeep } from "@/lib/html";
+import { validateEmail } from "@/lib/validate";
 
 const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
@@ -180,19 +183,39 @@ function selectionsSummaryHtml(
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
+  const raw = body as {
+    tool?: string;
+    email?: string | null;
+    source?: string;
+    selections?: Record<string, unknown>;
+    result?: Record<string, unknown>;
+    attribution?: Record<string, unknown>;
+    subscribe?: boolean;
+  };
+
+  if (raw.email && validateEmail(String(raw.email))) {
+    return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+  }
+  if (JSON.stringify(body).length > 20_000) {
+    return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+  }
+
+  const allowed = await checkRateLimit("tool-leads", getClientIp(req), 10);
+  if (!allowed) {
+    return NextResponse.json({ error: "Too many requests — try again in a minute." }, { status: 429 });
+  }
+
+  // Every value below ends up inside an HTML email — escape it all up front so
+  // no field can inject links or markup into mail sent from our domain.
   const {
     tool = "unknown",
     email = null,
     source = "unknown",
     selections = {},
     result = {},
-  } = body as {
-    tool?: string;
-    email?: string | null;
-    source?: string;
-    selections?: Record<string, unknown>;
-    result?: Record<string, unknown>;
-  };
+  } = escapeDeep(raw);
+  const attribution = raw.attribution && typeof raw.attribution === "object" ? escapeDeep(raw.attribution) : null;
+  if (result && typeof result === "object") delete (result as Record<string, unknown>).link;
 
   const toolLabel =
     tool === "cost-estimator"
@@ -206,7 +229,7 @@ export async function POST(req: Request) {
             : tool === "mvp-scope"
               ? "MVP Scope Generator"
               : tool === "free-audit"
-                ? "Free Tech Audit"
+                ? "Free Website Audit"
                 : tool === "build-vs-buy"
                   ? "Build vs Buy Calculator"
                   : tool === "pmf-score"
@@ -247,7 +270,13 @@ export async function POST(req: Request) {
           : source;
 
   const summaryHtml = selectionsSummaryHtml(tool, selections, result);
-  const subscribed = source === "email-capture" && !!email;
+  // Newsletter only with explicit opt-in. Older clients that don't send the
+  // flag keep their previous behaviour (their form said so on screen).
+  const subscribed = source === "email-capture" && !!email && (raw.subscribe === undefined ? true : raw.subscribe === true);
+  const resultLink =
+    typeof raw.result?.link === "string" && raw.result.link.startsWith(`${SITE_URL}/tools/`) && raw.result.link.length < 3500
+      ? raw.result.link.replace(/"/g, "%22").replace(/</g, "%3C").replace(/>/g, "%3E")
+      : null;
 
   /* ── 1. Save to Supabase (and newsletter subscribe) ────────────── */
   try {
@@ -260,6 +289,7 @@ export async function POST(req: Request) {
       selections,
       result,
       subscribed,
+      attribution,
     });
 
     if (subscribed && email) {
@@ -281,7 +311,7 @@ export async function POST(req: Request) {
   if (resend) {
     await resend.emails
       .send({
-        from: `TechAgency Tools <noreply@techbuddy.ng>`,
+        from: `TechBuddy Tools <noreply@techbuddy.ng>`,
         to: TEAM_EMAIL,
         subject: teamSubject,
         html: `
@@ -291,6 +321,7 @@ export async function POST(req: Request) {
 
           <p><strong>Email:</strong> ${email ? `<a href="mailto:${email}">${email}</a>` : "<em>Not provided (anonymous)</em>"}</p>
           <p><strong>Added to newsletter:</strong> ${subscribed ? "Yes ✅" : "No"}</p>
+          ${attribution ? `<p><strong>Came from:</strong> ${Object.entries(attribution).map(([k, v]) => `${k}=${v}`).join(" · ")}</p>` : ""}
 
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0" />
 
@@ -315,17 +346,19 @@ export async function POST(req: Request) {
 
       await resend.emails
         .send({
-          from: "TechAgency Africa <noreply@techbuddy.ng>",
+          from: "TechBuddy Africa <noreply@techbuddy.ng>",
           to: email,
           subject: `Your ${toolLabel} estimate — keep it handy`,
           html: `
           <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">
-            <h2 style="color:#0ea5e9">Your estimate from TechAgency Africa</h2>
+            <h2 style="color:#0ea5e9">Your estimate from TechBuddy Africa</h2>
             <p style="color:#555">Here's a complete copy of the estimate you just built on our ${toolLabel}.</p>
 
             ${summaryHtml}
 
             <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0" />
+
+            ${resultLink ? `<p><a href="${resultLink}" style="color:#0ea5e9;font-weight:600">Open your full result again →</a></p>` : ""}
 
             <h3>What happens next?</h3>
             <ol style="color:#555;line-height:1.8">

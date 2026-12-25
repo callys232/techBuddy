@@ -110,7 +110,7 @@ export const ALL_SERVICES: ServiceItem[] = [
   {
     icon: "shield",
     title: "Security & Pentesting",
-    desc: "OWASP coverage, NDPR compliance, WAF setup, penetration testing.",
+    desc: "OWASP coverage, NDPA (NDPR) compliance, WAF setup, penetration testing.",
     outcome: "Know exactly where your vulnerabilities are before attackers do",
     tag: "Security",
     href: "/services/security-pentesting",
@@ -277,7 +277,7 @@ export const PRICING_TIERS: PricingTier[] = [
       "Priority WhatsApp support",
       "Monthly SEO + performance audit",
       "Quarterly security assessment",
-      "Dedicated account manager",
+      "A named lead engineer you talk to directly",
     ],
     recommended: true,
     ctaText: "Most popular",

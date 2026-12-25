@@ -4,7 +4,7 @@ import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How TechAgency collects, stores, and protects your personal data in compliance with the Nigeria Data Protection Act 2023.",
+  description: "How TechBuddy collects, stores, and protects your personal data in compliance with the Nigeria Data Protection Act 2023.",
 };
 
 const LAST_UPDATED = "1 June 2026";
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">1. Who we are</h2>
             <p>
-              TechAgency Africa ("we", "our", "us") is a digital product studio registered in Nigeria. We operate the website at techagency.africa and related subdomains. Our contact address is: hello@techagency.africa.
+              TechBuddy Africa ("we", "our", "us") is a digital product studio registered in Nigeria. We operate the website at techbuddy.ng and related subdomains. Our contact address is: hello@techbuddy.ng.
             </p>
           </section>
 
@@ -104,9 +104,9 @@ export default function PrivacyPage() {
               <li>Request erasure of your data ("right to be forgotten")</li>
               <li>Withdraw consent at any time (for consent-based processing)</li>
               <li>Object to processing based on legitimate interests</li>
-              <li>Lodge a complaint with NITDA (Nigeria&apos;s data protection authority)</li>
+              <li>Lodge a complaint with the Nigeria Data Protection Commission (NDPC), Nigeria&apos;s data protection regulator</li>
             </ul>
-            <p className="mt-3">To exercise any of these rights, email us at <strong className="text-[var(--ink)]">privacy@techagency.africa</strong>. We will respond within 30 days.</p>
+            <p className="mt-3">To exercise any of these rights, email us at <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong>. We will respond within 30 days.</p>
           </section>
           </RevealSection>
 
@@ -123,8 +123,8 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">9. Contact</h2>
             <p>
-              Data Controller: TechAgency Africa ·hello@techagency.africa ·Lagos, Nigeria<br />
-              Data Protection Officer: privacy@techagency.africa
+              Data Controller: TechBuddy Africa ·hello@techbuddy.ng ·Lagos, Nigeria<br />
+              Data Protection Officer: privacy@techbuddy.ng
             </p>
           </section>
           </RevealSection>

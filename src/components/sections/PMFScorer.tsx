@@ -1,15 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { SharedBanner } from "@/components/tools/SharedBanner";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { IconCheck, IconAlertCircle, IconArrowRight, IconAlertTriangle } from "@tabler/icons-react";
+import { IconCheck, IconArrowRight, IconAlertTriangle } from "@tabler/icons-react";
 import { PMF_QUESTIONS, PMF_SECTIONS, scorePMF } from "@/mock/pmf-score";
-import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
-import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
+import { ResultActions } from "@/components/tools/ResultActions";
+import { quoteHref } from "@/lib/toolShare";
 
-const TOTAL = PMF_QUESTIONS.length + 1; /* questions + email */
+const TOTAL = PMF_QUESTIONS.length;
+
 
 /* ── Score ring ─────────────────────────────────────────────────────────── */
 
@@ -62,49 +62,36 @@ function SectionBar({ name, score, color }: { name: string; score: number; color
 
 /* ── Component ─────────────────────────────────────────────────────────── */
 
-export function PMFScorer() {
+export function PMFScorer({ shared = null }: { shared?: Record<string, string> | null }) {
   const [step,     setStep]    = useState(0);
-  const [answers,  setAnswers] = useState<Record<string, string>>({});
-  const [result,   setResult]  = useState<ReturnType<typeof scorePMF> | null>(null);
+  const [answers,  setAnswers] = useState<Record<string, string>>(() => shared ?? {});
+  const [result,   setResult]  = useState<ReturnType<typeof scorePMF> | null>(() => (shared ? scorePMF(shared) : null));
 
-  const [email,        setEmail]        = useState("");
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [emailError,   setEmailError]   = useState<string | null>(null);
-  const [industry,     setIndustry]     = useState<Category>("");
-  const emailRef = useRef<HTMLInputElement>(null);
-  const isEmailValid = !validateEmail(email);
-
-  const isEmailStep = step === PMF_QUESTIONS.length;
-  const currentQ    = !isEmailStep ? PMF_QUESTIONS[step] : null;
+  const currentQ    = PMF_QUESTIONS[step];
   const sectionIdx  = currentQ ? PMF_SECTIONS.indexOf(currentQ.section) : -1;
   const currentSel  = currentQ ? answers[currentQ.id] : undefined;
+  const isLast      = step === PMF_QUESTIONS.length - 1;
 
   const next = () => {
-    if (isEmailStep) {
-      const err = validateEmail(email);
-      setEmailTouched(true); setEmailError(err);
-      if (err) { emailRef.current?.focus(); return; }
-      const scored = scorePMF(answers);
-      captureToolLead({
-        tool: "pmf-score", source: "email-capture", email,
-        selections: { ...answers, industry },
-        result: { score: scored.score, grade: scored.grade, gapCount: scored.gaps.length },
-      });
-      setResult(scored);
+    if (!currentSel) return;
+    if (isLast) {
+      setResult(scorePMF(answers));
+      if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      if (!currentSel) return;
       setStep((s) => Math.min(TOTAL - 1, s + 1));
     }
   };
 
   const back  = () => setStep((s) => Math.max(0, s - 1));
-  const reset = () => { setStep(0); setAnswers({}); setResult(null); setEmail(""); setEmailTouched(false); setEmailError(null); };
-  const canAdvance = isEmailStep ? isEmailValid : !!currentSel;
+  const [viewingShared, setViewingShared] = useState(!!shared);
+  const reset = () => { setViewingShared(false); setStep(0); setAnswers({}); setResult(null); };
+  const canAdvance = !!currentSel;
 
   /* ── Results ─────────────────────────────────────────────────────────── */
   if (result) {
     return (
       <div className="max-w-3xl mx-auto space-y-6">
+        {viewingShared && <SharedBanner onStart={reset} />}
         {/* Score card */}
         <div className="glass rounded-[var(--radius-card)] border border-[var(--border)] p-8 text-center">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--brand)] mb-5">Your PMF Score</p>
@@ -168,74 +155,23 @@ export function PMFScorer() {
           </div>
         )}
 
-        {/* CTA */}
-        <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-          <p className="font-heading font-bold text-[var(--ink)] mb-1">
-            {result.grade === "achieved" ? "Ready to scale? Let's build the infrastructure." : "Want help addressing these gaps?"}
-          </p>
-          <p className="text-sm text-[var(--ink)]/45 mb-5">Full report sent to <strong>{email}</strong>.</p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link href="/contact"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-opacity">
-              Talk to our team <IconArrowRight size={14} />
-            </Link>
-            <button type="button" onClick={reset}
-              className="inline-flex h-11 items-center px-5 text-sm text-[var(--ink)]/30 hover:text-[var(--ink)] transition-colors">
-              Retake
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── Email gate ──────────────────────────────────────────────────────── */
-  if (isEmailStep) {
-    return (
-      <div className="max-w-xl mx-auto">
-        <div className="w-full bg-[var(--border)] rounded-full h-1.5 mb-8">
-          <div className="bg-[var(--brand)] h-1.5 rounded-full w-[95%]" />
-        </div>
-        <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-3">Almost done</p>
-        <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">
-          Where should we send your PMF report?
-        </h2>
-        <p className="text-sm text-[var(--ink)]/45 mb-8 leading-relaxed">
-          You&apos;ll receive your score, a section-by-section breakdown, your specific gaps, and the single most important action to take this week.
-        </p>
-        <div className="space-y-4">
-          <div>
-            <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-              Email address <span className="text-[var(--brand)]">*</span>
-            </label>
-            <input
-              ref={emailRef} type="email" value={email} autoFocus
-              onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateEmail(e.target.value)); }}
-              onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-              placeholder="you@startup.ng"
-              className={[
-                "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)] placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
-                emailTouched && emailError ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-                  : isEmailValid && emailTouched ? "border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  : "border-[var(--border)] focus:border-[var(--brand)] focus:ring-[var(--brand)]/20",
-              ].join(" ")}
-            />
-            {emailTouched && emailError && (
-              <span className="flex items-center gap-1 text-[11px] text-rose-400 mt-1.5">
-                <IconAlertCircle size={11} />{emailError}
-              </span>
-            )}
-            <p className="text-xs text-[var(--ink)]/30 mt-2">Added to our newsletter — unsubscribe anytime.</p>
-          </div>
-          <CategoryPicker value={industry} onChange={setIndustry} />
-          <div className="flex items-center gap-3 pt-1">
-            <button type="button" onClick={next}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-all active:scale-95">
-              Show my PMF score →
-            </button>
-            <button type="button" onClick={back} className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] transition-colors">← Back</button>
-          </div>
-        </div>
+        <ResultActions
+          tool="pmf-score"
+          answers={answers}
+          shareText={`My product-market fit score: ${result.score}/100 (${result.gradeLabel}). Check yours:`}
+          summary={{ score: result.score, grade: result.gradeLabel, gaps: result.gaps.length, topAction: result.topAction }}
+          selections={answers}
+          primary={{
+            label: result.grade === "achieved" ? "Ready to scale? Plan the next stage with us." : "Want help closing these gaps?",
+            hint: "Free call. We'll look at your score and suggest the smallest useful next step.",
+            href: quoteHref({ from: "PMF Score", note: `PMF score ${result.score}/100 (${result.gradeLabel}). ${result.gaps.length} gaps. Top action: ${result.topAction}` }),
+          }}
+          next={[
+            { label: "Scope your next version", hint: "MVP Scope Generator", href: "/tools/mvp-scope" },
+            { label: "Draft a business plan", hint: "Business Plan Generator", href: "/tools/business-plan-generator" },
+          ]}
+          onReset={reset}
+        />
       </div>
     );
   }
@@ -302,7 +238,7 @@ export function PMFScorer() {
           className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all">← Back</button>
         <button type="button" onClick={next} disabled={!canAdvance}
           className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-heading font-semibold text-sm text-[var(--page)] hover:opacity-90 disabled:opacity-30 transition-all active:scale-95">
-          {step === PMF_QUESTIONS.length - 1 ? "Continue →" : "Continue →"}
+          {isLast ? "See my score →" : "Continue →"}
         </button>
       </div>
     </div>

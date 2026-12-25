@@ -1,8 +1,8 @@
 export const FAQS = [
   {
     q: "How much does a project cost?",
-    a: "Every project is scoped differently, so we don't publish fixed prices — a landing page and a fintech platform are very different builds. Use our free Cost Estimator to get an instant Naira range based on your project type, features, and timeline. For a precise figure, our quote wizard gives you an exact number with a signed scope.",
-    link: { label: "Get an instant estimate →", href: "/tools/cost-estimator" },
+    a: "Our Pricing page lists typical ranges: a landing page from ₦200k, an MVP web app from ₦900k, a mobile app from ₦1.5M. Your exact price depends on scope, so we fix it in writing before any work starts. The free Cost Estimator gives you an instant range in a couple of minutes.",
+    link: { label: "See pricing →", href: "/pricing" },
   },
   {
     q: "How long will it take to build my product?",
@@ -11,12 +11,12 @@ export const FAQS = [
   },
   {
     q: "What if I don't know exactly what I need?",
-    a: "That's what the discovery phase is for, and it's free. We start every engagement with a 60-minute strategy call where we ask the right questions, map your users' journeys, and scope the smallest version of your product that can generate revenue. Most clients come to us with a rough idea — we help turn it into a clear, costed plan.",
+    a: "That's normal. Every engagement starts with a free 30-minute call where we ask the right questions and suggest the smallest version worth building. For bigger or fuzzier projects, we offer a paid Scoping Week: in five working days you get a written scope, a clickable prototype and a fixed price, and the fee is credited in full if you go ahead.",
     link: { label: "Book a free call →", href: "/contact" },
   },
   {
     q: "Do you work with early-stage startups or only established companies?",
-    a: "Both. We've worked with founders who had just an idea and an Aso-ebi budget, and with Series A companies scaling to millions of users. What matters is that you're serious about building — not how much funding you have. Use the cost estimator to see what your idea would take, then reach out. If you're pre-revenue, we can also discuss equity arrangements for the right opportunity.",
+    a: "Both. We're set up for founders with just an idea and a tight budget, and for growing companies that need to scale what they have. What matters is that you're serious about building, not how much funding you have. Use the cost estimator to see what your idea would take, then reach out. If you're pre-revenue, we can also discuss equity arrangements for the right opportunity.",
     link: { label: "See how we invest →", href: "/invest" },
   },
   {

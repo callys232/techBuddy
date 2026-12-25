@@ -1,32 +1,30 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/sections/Hero";
-import { StatsBar } from "@/components/sections/StatsBar";
-import { ServicesGrid } from "@/components/sections/ServicesGrid";
-import { AppShowcase } from "@/components/sections/AppShowcase";
-import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
-import { FAQSection } from "@/components/sections/FAQSection";
-import { FAQS } from "@/mock/faqs";
+import { HomeHero } from "@/components/home/HomeHero";
+import { HomeSituations } from "@/components/home/HomeSituations";
+import { HomeProcess } from "@/components/home/HomeProcess";
+import { ScopingWeek } from "@/components/home/ScopingWeek";
+import { HomePromises } from "@/components/home/HomePromises";
+import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
+import { FounderSection, ProofSection } from "@/components/home/HomeProof";
 import { HomeCostEstimator } from "@/components/sections/HomeCostEstimator";
 import { ToolsTeaser } from "@/components/sections/ToolsTeaser";
-import { BlogTeaser } from "@/components/sections/BlogTeaser";
+import { FAQSection } from "@/components/sections/FAQSection";
 import { RevealSection } from "@/components/ui/ScrollReveal";
-import { WhyWebsiteSection } from "@/components/sections/WhyWebsiteSection";
-import { InvestTeaser } from "@/components/sections/InvestTeaser";
-import { CTAStrip } from "@/components/sections/CTAStrip";
+import { FAQS } from "@/mock/faqs";
 
 export const metadata: Metadata = {
-  title: "TechAgency — Digital Product Studio, Built in Africa for the World",
+  title: { absolute: "TechBuddy — Software that makes running your business easier" },
   description:
-    "We engineer scalable web apps, mobile products, fintech integrations and DevOps systems for ambitious businesses everywhere. Born in Lagos, built to global standards.",
+    "Websites, apps, payment systems and automations for founders and growing businesses. Fixed price before we start, a working demo every week, and you own the code.",
   keywords: [
-    "digital product studio", "software agency",
-    "mobile app development", "fintech developer",
-    "tech startup MVP", "NDPR compliant software",
+    "software development company Nigeria", "hire app developer",
+    "MVP development", "Paystack integration", "WhatsApp business bot",
+    "business automation", "website redesign",
   ],
   openGraph: {
-    title: "TechAgency — Digital Product Studio, Built in Africa for the World",
+    title: "TechBuddy — Software that makes running your business easier",
     description:
-      "End-to-end engineering for businesses that want to grow. Web · Mobile · Fintech · DevOps.",
+      "Tell us what's slowing your business down. We'll build the software that fixes it — fixed price, weekly demos, you own the code.",
   },
 };
 
@@ -44,18 +42,17 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <Hero />
-      <WhyWebsiteSection />
-      <RevealSection><StatsBar /></RevealSection>
-      <RevealSection delay={0.05}><ServicesGrid /></RevealSection>
-      <RevealSection delay={0.05}><AppShowcase /></RevealSection>
+      <HomeHero />
+      <HomeSituations />
+      <ProofSection />
+      <RevealSection><HomeProcess /></RevealSection>
+      <RevealSection delay={0.05}><ScopingWeek /></RevealSection>
       <RevealSection delay={0.05}><HomeCostEstimator /></RevealSection>
+      <HomePromises />
+      <FounderSection />
       <RevealSection delay={0.05}><ToolsTeaser /></RevealSection>
-      <RevealSection delay={0.05}><TestimonialsSection /></RevealSection>
       <RevealSection delay={0.05}><FAQSection /></RevealSection>
-      <RevealSection delay={0.05}><BlogTeaser /></RevealSection>
-      <RevealSection delay={0.05}><InvestTeaser /></RevealSection>
-      <RevealSection delay={0.05}><CTAStrip /></RevealSection>
+      <HomeFinalCTA />
     </>
   );
 }

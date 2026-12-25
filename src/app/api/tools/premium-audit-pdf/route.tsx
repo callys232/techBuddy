@@ -11,7 +11,7 @@ const GRADE_COLORS: Record<string, string> = { A: "#059669", B: "#0891B2", C: "#
 
 const CATEGORY_LABEL: Record<string, string> = {
   security: "Security",
-  seo: "SEO",
+  seo: "Search & sharing",
   performance: "Performance",
   "best-practices": "Best Practices",
 };
@@ -29,7 +29,16 @@ const s = StyleSheet.create({
   status: { width: 16, fontSize: 10, fontFamily: "Helvetica-Bold" },
   label: { flex: 1, fontSize: 9.5, fontFamily: "Helvetica-Bold" },
   detail: { flex: 1.3, fontSize: 9, color: "#6b7280" },
+  fixRow: { flexDirection: "row", paddingVertical: 5, borderBottomWidth: 0.5, borderBottomColor: "#f3f4f6" },
+  num: { width: 18, fontSize: 9.5, fontFamily: "Helvetica-Bold", color: "#1E3A8A" },
+  fixTitle: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+  fixText: { fontSize: 9, color: "#374151", marginTop: 2 },
+  tag: { fontSize: 7.5, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.8 },
 });
+
+const SEV: Record<string, number> = { critical: 0, important: 1, minor: 2 };
+const SEV_LABEL: Record<string, string> = { critical: "Fix first", important: "Important", minor: "Minor" };
+const SEV_COLOR: Record<string, string> = { critical: "#DC2626", important: "#D97706", minor: "#6b7280" };
 
 function AuditPDF({ report }: { report: AuditReport }) {
   const categories = ["security", "seo", "performance", "best-practices"] as const;
@@ -47,6 +56,41 @@ function AuditPDF({ report }: { report: AuditReport }) {
           </View>
         </View>
 
+        {report.findings.some((f) => !f.passed) && (
+          <View>
+            <Text style={s.sectionTitle}>Fix list, in priority order</Text>
+            {report.findings
+              .filter((f) => !f.passed)
+              .sort((a, b) => SEV[a.severity ?? "minor"] - SEV[b.severity ?? "minor"])
+              .map((f, i) => (
+                <View key={i} style={s.fixRow} wrap={false}>
+                  <Text style={s.num}>{i + 1}.</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.fixTitle}>
+                      {f.label}{"  "}
+                      <Text style={{ ...s.tag, color: SEV_COLOR[f.severity ?? "minor"] }}>{SEV_LABEL[f.severity ?? "minor"]}</Text>
+                    </Text>
+                    <Text style={s.fixText}>{f.detail}</Text>
+                    {f.fix ? <Text style={s.fixText}>How to fix: {f.fix}</Text> : null}
+                  </View>
+                </View>
+              ))}
+          </View>
+        )}
+
+        {report.pages && report.pages.length > 0 && (
+          <View>
+            <Text style={s.sectionTitle}>Other pages checked</Text>
+            {report.pages.map((pg, i) => (
+              <View key={i} style={s.row} wrap={false}>
+                <Text style={s.label}>{pg.url}</Text>
+                <Text style={s.detail}>{pg.issues.length ? pg.issues.join(" · ") : "No basic issues"}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        <Text style={s.sectionTitle}>Every check</Text>
         {categories.map((cat) => {
           const items = report.findings.filter((f) => f.category === cat);
           if (items.length === 0) return null;

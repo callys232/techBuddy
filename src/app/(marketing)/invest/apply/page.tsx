@@ -1,10 +1,8 @@
 "use client";
 
-import type { Metadata } from "next";
 import { useState } from "react";
 import Link from "next/link";
 import { IconCheck, IconArrowLeft } from "@tabler/icons-react";
-import { PageVectors } from "@/components/bg/PageVectors";
 
 /* Can't export metadata from a client component — handled via route segment config */
 export const dynamic = "force-dynamic";
@@ -61,7 +59,7 @@ export default function InvestApplyPage() {
             <IconCheck size={28} className="text-emerald-400" />
           </div>
           <h1 className="font-display text-3xl font-extrabold text-[var(--ink)] mb-3">Application received</h1>
-          <p className="text-[var(--ink)]/55 mb-2">
+          <p className="text-[var(--ink-muted)] mb-2">
             We&apos;ll review your pitch and get back to you within 5 business days. Check your email for a confirmation.
           </p>
           <p className="text-sm text-[var(--ink)]/35 mb-8">Sent to {form.email}</p>
@@ -77,25 +75,23 @@ export default function InvestApplyPage() {
   }
 
   return (
-    <div className="relative overflow-hidden min-h-screen bg-[var(--page)]">
-      <PageVectors variant="scattered" intensity={0.3} />
-      <div className="relative z-10 mx-auto max-w-2xl px-[var(--container-px)] py-[var(--section-y)]">
+    <div className="min-h-screen bg-[var(--page)]">
+      <div className="mx-auto max-w-2xl px-[var(--container-px)] pt-24 pb-16 sm:pt-32 sm:pb-[var(--section-y)]">
 
         {/* Back */}
         <Link
           href="/invest"
-          className="inline-flex items-center gap-1.5 text-sm text-[var(--ink)]/45 hover:text-[var(--ink)] transition-colors mb-8"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors mb-6"
         >
           <IconArrowLeft size={14} /> Back to Investment
         </Link>
 
         {/* Header */}
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">Apply</span>
-        <h1 className="mt-2 font-display text-3xl md:text-4xl font-extrabold text-[var(--ink)] mb-2">
-          Tell us about your idea
-        </h1>
-        <p className="text-[var(--ink)]/50 mb-10 text-sm leading-relaxed">
-          No lengthy decks required. Just a clear brief. We review every application personally within 5 business days.
+        <p className="eyebrow mb-4">Invest & co-build application</p>
+        <h1 className="h-display">Tell us about your idea.</h1>
+        <p className="mt-4 mb-10 text-[16px] text-[var(--ink-muted)] leading-relaxed">
+          About ten minutes. No deck needed, just a clear brief. We review every application
+          personally and reply within five working days, yes or no.
         </p>
 
         <form onSubmit={submit} className="space-y-6">
@@ -175,7 +171,7 @@ export default function InvestApplyPage() {
                     className="sr-only"
                   />
                   <span className="font-heading font-semibold text-[var(--ink)] text-sm">{label}</span>
-                  <span className="text-xs text-[var(--ink)]/45">{desc}</span>
+                  <span className="text-[13px] text-[var(--ink-muted)]">{desc}</span>
                 </label>
               ))}
             </div>
@@ -186,7 +182,7 @@ export default function InvestApplyPage() {
             <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
               Your pitch <span className="text-[var(--brand)]">*</span>
             </label>
-            <p className="text-xs text-[var(--ink)]/40 mb-2">
+            <p className="text-xs text-[var(--ink-muted)] mb-2">
               What problem are you solving? Who is the customer? Why are you the right team? (3–5 sentences)
             </p>
             <textarea
@@ -230,7 +226,7 @@ export default function InvestApplyPage() {
             {status === "loading" ? "Submitting…" : "Submit application"}
           </button>
 
-          <p className="text-center text-xs text-[var(--ink)]/30">
+          <p className="text-center text-[13px] text-[var(--ink-faint)]">
             We review every application personally · No spam · Reply within 5 business days
           </p>
         </form>

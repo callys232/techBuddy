@@ -44,7 +44,33 @@ function StateGlyph({ state }: { state: CapabilityState }) {
  */
 export function ComparisonTable({ columns, highlightColumn = 0, rows }: ComparisonTableProps) {
   return (
-    <div className="overflow-x-auto">
+    <div>
+      {/* Phones: one block per row, all three answers side by side */}
+      <ul className="sm:hidden divide-y divide-[var(--border)]">
+        {rows.map((row) => (
+          <li key={row.capability} className="px-2 py-4">
+            <p className="text-[15px] font-medium text-[var(--ink)] leading-snug">{row.capability}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {row.values.map((v, i) => (
+                <div
+                  key={i}
+                  className={[
+                    "flex flex-col items-center gap-1.5 rounded-xl py-2.5",
+                    i === highlightColumn ? "bg-[var(--brand)]/[0.07] ring-1 ring-[var(--brand)]/25" : "bg-[var(--surface)]",
+                  ].join(" ")}
+                >
+                  <StateGlyph state={v} />
+                  <span className={["text-[11px] font-semibold", i === highlightColumn ? "text-[var(--brand)]" : "text-[var(--ink-muted)]"].join(" ")}>
+                    {columns[i]}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden sm:block overflow-x-auto">
       <table className="w-full border-collapse min-w-[560px]">
         <thead>
           <tr>
@@ -85,7 +111,8 @@ export function ComparisonTable({ columns, highlightColumn = 0, rows }: Comparis
           ))}
         </tbody>
       </table>
-      <div className="flex flex-wrap items-center gap-5 mt-4 px-4 text-xs text-[var(--ink-muted)]">
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 px-2 sm:px-4 text-xs text-[var(--ink-muted)]">
         <span className="flex items-center gap-1.5"><StateGlyph state="yes" /> Included</span>
         <span className="flex items-center gap-1.5"><StateGlyph state="partial" /> Partial / limited</span>
         <span className="flex items-center gap-1.5"><StateGlyph state="no" /> Not included</span>

@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
 import { isEmailSubscribed } from "@/lib/subscription";
 import { isUnlocked } from "@/lib/store";
-import { runAudit } from "@/lib/audit/engine";
+import { AuditError, normalizeAuditUrl, runAudit } from "@/lib/audit/engine";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { getVerifiedEmail } from "@/lib/auth";
+
+/* Homepage plus up to 5 inner pages. */
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const email = await getVerifiedEmail(req);
   if (!email) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
 
   const body = await req.json().catch(() => null);
-  const url = body?.url as string | undefined;
+  const url = normalizeAuditUrl(body?.url);
 
   if (!url) {
     return NextResponse.json({ error: "url is required" }, { status: 400 });
@@ -27,10 +30,10 @@ export async function POST(req: Request) {
   }
 
   try {
-    const report = await runAudit(url);
+    const report = await runAudit(url, { pages: 5 });
     return NextResponse.json({ report });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Could not audit this URL";
-    return NextResponse.json({ error: `Could not reach ${url} — check the URL and try again. (${message})` }, { status: 502 });
+    const message = err instanceof AuditError ? err.message : `Could not check ${url}. Try again in a moment.`;
+    return NextResponse.json({ error: message }, { status: 422 });
   }
 }

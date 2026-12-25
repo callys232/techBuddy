@@ -1,13 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { IconCheck, IconAlertCircle, IconAlertTriangle, IconShieldCheck, IconArrowRight } from "@tabler/icons-react";
+import { IconCheck, IconAlertCircle, IconAlertTriangle, IconShieldCheck } from "@tabler/icons-react";
 import { NDPR_QUESTIONS, NDPR_SECTIONS, scoreNDPR, type NDPRAnswer } from "@/mock/ndpr";
-import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
-import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
+import { ResultActions } from "@/components/tools/ResultActions";
+import { SharedBanner } from "@/components/tools/SharedBanner";
+import { quoteHref } from "@/lib/toolShare";
 
 /* ── Answer button ─────────────────────────────────────────────────────────── */
 
@@ -78,25 +77,18 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
 
 /* ── Component ─────────────────────────────────────────────────────────────── */
 
-const TOTAL_STEPS = NDPR_QUESTIONS.length + 1; /* +1 for email gate */
+const TOTAL_STEPS = NDPR_QUESTIONS.length;
 
-export function NDPRChecker() {
+export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAnswer> | null }) {
   const [step,     setStep]    = useState(0);
-  const [answers,  setAnswers] = useState<Record<string, NDPRAnswer>>({});
-  const [result,   setResult]  = useState<ReturnType<typeof scoreNDPR> | null>(null);
+  const [answers,  setAnswers] = useState<Record<string, NDPRAnswer>>(() => shared ?? {});
+  const [result,   setResult]  = useState<ReturnType<typeof scoreNDPR> | null>(() => (shared ? scoreNDPR(shared) : null));
+  const [viewingShared, setViewingShared] = useState(!!shared);
 
-  /* Email gate */
-  const [email,        setEmail]        = useState("");
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [emailError,   setEmailError]   = useState<string | null>(null);
-  const [category,     setCategory]     = useState<Category>("");
-  const emailRef = useRef<HTMLInputElement>(null);
-  const isEmailValid = !validateEmail(email);
-
-  const isEmailStep = step === NDPR_QUESTIONS.length;
-  const currentQ    = !isEmailStep ? NDPR_QUESTIONS[step] : null;
+  const currentQ    = NDPR_QUESTIONS[step];
   const currentAns  = currentQ ? answers[currentQ.id] ?? null : null;
   const sectionIdx  = currentQ ? NDPR_SECTIONS.indexOf(currentQ.section) : -1;
+  const isLast      = step === NDPR_QUESTIONS.length - 1;
 
   const answerQ = (val: NDPRAnswer) => {
     if (!currentQ) return;
@@ -104,28 +96,17 @@ export function NDPRChecker() {
   };
 
   const next = () => {
-    if (isEmailStep) {
-      const err = validateEmail(email);
-      setEmailTouched(true);
-      setEmailError(err);
-      if (err) { emailRef.current?.focus(); return; }
-
-      const scored = scoreNDPR(answers);
-      captureToolLead({
-        tool:    "ndpr-checker",
-        source:  "email-capture",
-        email,
-        selections: { ...Object.fromEntries(NDPR_QUESTIONS.map((q) => [q.question, answers[q.id] ?? "no"])), category },
-        result:  { score: scored.score, grade: scored.grade, criticalGaps: scored.critical.length },
-      });
-      setResult(scored);
+    if (!currentAns) return;
+    if (isLast) {
+      setResult(scoreNDPR(answers));
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setStep((s) => s + 1);
     }
   };
 
   const back  = () => setStep((s) => Math.max(0, s - 1));
-  const reset = () => { setAnswers({}); setStep(0); setResult(null); setEmail(""); setEmailTouched(false); setEmailError(null); };
+  const reset = () => { setAnswers({}); setStep(0); setResult(null); setViewingShared(false); };
 
   /* ── Results ──────────────────────────────────────────────────────────── */
   if (result) {
@@ -137,10 +118,11 @@ export function NDPRChecker() {
 
     return (
       <div className="max-w-3xl mx-auto space-y-8">
+        {viewingShared && <SharedBanner onStart={reset} />}
         {/* Score card */}
         <div className="glass rounded-[var(--radius-card)] border border-[var(--border)] p-8 text-center">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)] mb-6">
-            Your NDPR Compliance Score
+            Your data protection score
           </p>
           <ScoreRing score={result.score} color={result.gradeColor} />
           <div className="flex items-center justify-center gap-2 mt-4">
@@ -224,94 +206,23 @@ export function NDPRChecker() {
           </div>
         )}
 
-        {/* CTAs */}
-        <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-          <p className="font-display font-bold text-[var(--ink)] mb-2">
-            {result.grade === "compliant" ? "Maintain your compliance posture" : "Need help fixing these gaps?"}
-          </p>
-          <p className="text-sm text-[var(--ink)]/50 mb-5">
-            A full report has been sent to <strong>{email}</strong>. Our team can implement every fix listed above.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link
-              href="/quote?service=NDPR+Compliance"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-opacity"
-            >
-              Get a compliance quote <IconArrowRight size={14} />
-            </Link>
-            <Link
-              href="/services/security-pentesting"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-6 text-sm font-semibold text-[var(--ink)]/60 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
-            >
-              See our security services
-            </Link>
-            <button type="button" onClick={reset}
-              className="text-sm text-[var(--ink)]/30 hover:text-[var(--ink)] transition-colors px-4">
-              Retake
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── Email gate ─────────────────────────────────────────────────────────── */
-  if (isEmailStep) {
-    return (
-      <div className="max-w-xl mx-auto">
-        {/* Progress */}
-        <div className="w-full bg-[var(--border)] rounded-full h-1.5 mb-8">
-          <div className="bg-[var(--brand)] h-1.5 rounded-full transition-all duration-500 w-[95%]" />
-        </div>
-        <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-3">Almost done</p>
-        <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">
-          Where should we send your compliance report?
-        </h2>
-        <p className="text-sm text-[var(--ink)]/45 mb-8 leading-relaxed">
-          You&apos;ll receive a full breakdown of every gap, the legal requirement behind it, and what to do next — ready to share with your team or legal counsel.
-        </p>
-        <div className="space-y-4">
-          <div>
-            <label className="block font-heading text-sm font-semibold text-[var(--ink)] mb-1.5">
-              Email address <span className="text-[var(--brand)]">*</span>
-            </label>
-            <input
-              ref={emailRef}
-              type="email"
-              value={email}
-              autoFocus
-              onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailError(validateEmail(e.target.value)); }}
-              onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-              placeholder="you@company.ng"
-              className={[
-                "w-full rounded-xl border px-4 py-3 text-sm text-[var(--ink)] bg-[var(--surface)]",
-                "placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
-                emailTouched && emailError ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-                  : isEmailValid && emailTouched ? "border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  : "border-[var(--border)] focus:border-[var(--brand)] focus:ring-[var(--brand)]/20",
-              ].join(" ")}
-            />
-            {emailTouched && emailError && (
-              <span className="flex items-center gap-1 text-[11px] text-rose-400 mt-1.5">
-                <IconAlertCircle size={11} />{emailError}
-              </span>
-            )}
-            <p className="text-xs text-[var(--ink)]/30 mt-2">Added to our newsletter — unsubscribe anytime.</p>
-          </div>
-          <div className="mt-1">
-            <CategoryPicker value={category} onChange={setCategory} />
-          </div>
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={next}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 transition-all active:scale-95">
-              Show my compliance score →
-            </button>
-            <button type="button" onClick={back}
-              className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] transition-colors">
-              ← Back
-            </button>
-          </div>
-        </div>
+        <ResultActions
+          tool="ndpr-checker"
+          answers={answers}
+          shareText={`Our Nigeria data protection (NDPA) score: ${result.score}/100. Check yours in 16 questions:`}
+          summary={{ score: result.score, grade: result.grade, criticalGaps: result.critical.length }}
+          selections={Object.fromEntries(NDPR_QUESTIONS.map((q) => [q.question, answers[q.id] ?? "no"]))}
+          primary={{
+            label: result.grade === "compliant" ? "Keep it that way as you grow" : "Get the technical gaps fixed",
+            hint: "Consent flows, data deletion, access controls and secure storage, done alongside your legal adviser.",
+            href: quoteHref({ from: "Data protection checker", note: `NDPA score ${result.score}/100 (${result.grade}). ${result.critical.length} critical gaps.` }),
+          }}
+          next={[
+            { label: "Free audit of your site", hint: "Reviewed by an engineer", href: "/tools/free-audit" },
+            { label: "Security services", hint: "Penetration testing and hardening", href: "/services/security-pentesting" },
+          ]}
+          onReset={reset}
+        />
       </div>
     );
   }
@@ -360,7 +271,7 @@ export function NDPRChecker() {
           </h2>
           {currentQ?.weight === 3 && (
             <span className="inline-flex items-center gap-1 text-[10px] font-mono text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded-full mb-3">
-              <IconAlertCircle size={9} /> Critical NDPR requirement
+              <IconAlertCircle size={9} /> Critical NDPA requirement
             </span>
           )}
           <p className="text-sm text-[var(--ink)]/45 mb-6 leading-relaxed">{currentQ?.guidance}</p>
@@ -387,7 +298,7 @@ export function NDPRChecker() {
         </button>
         <button type="button" onClick={next} disabled={!currentAns}
           className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-semibold text-sm text-[var(--page)] hover:opacity-90 disabled:opacity-30 transition-all active:scale-95">
-          {step === NDPR_QUESTIONS.length - 1 ? "Continue to your score →" : "Next →"}
+          {isLast ? "See my score →" : "Next →"}
         </button>
       </div>
     </div>

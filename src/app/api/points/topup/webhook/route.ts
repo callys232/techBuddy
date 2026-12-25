@@ -32,10 +32,10 @@ function verifySignature(payload: NowPaymentsIpn, signature: string): boolean {
 }
 
 /** NOWPayments IPN webhook for points top-ups — verifies the signature, then
- *  credits points on a finished/confirmed payment. Idempotent per order_id
- *  isn't tracked separately here; NOWPayments sends one terminal status per
- *  invoice, and points_transactions carries the order_id-derived reason for
- *  any later reconciliation. */
+ *  credits points on a confirmed/finished payment. NOWPayments sends an IPN
+ *  for every status change (confirmed AND finished both arrive), and retries
+ *  on failure, so the credit is keyed on order_id: awardPoints' `ref` makes
+ *  every delivery after the first a no-op. */
 export async function POST(req: Request) {
   if (!IPN_SECRET) {
     return NextResponse.json({ error: "Payments not configured" }, { status: 503 });
@@ -43,7 +43,12 @@ export async function POST(req: Request) {
 
   const raw = await req.text();
   const signature = req.headers.get("x-nowpayments-sig");
-  const payload = JSON.parse(raw) as NowPaymentsIpn;
+  let payload: NowPaymentsIpn;
+  try {
+    payload = JSON.parse(raw) as NowPaymentsIpn;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
   if (!signature || !verifySignature(payload, signature)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
@@ -58,9 +63,10 @@ export async function POST(req: Request) {
     const points = Math.round(amountUsd * POINTS_PER_USD);
     if (points > 0) {
       try {
-        await awardPoints(email, points, `crypto_topup:$${amountUsd}`);
+        await awardPoints(email, points, `crypto_topup:$${amountUsd}`, `nowpayments:${payload.order_id}`);
       } catch {
-        // best-effort — NOWPayments retries IPNs, so a transient DB error isn't fatal here
+        // Return 500 so NOWPayments retries — the ref makes the retry safe.
+        return NextResponse.json({ error: "Could not credit points" }, { status: 500 });
       }
     }
   }

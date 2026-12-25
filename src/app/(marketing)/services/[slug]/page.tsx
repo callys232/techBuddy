@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { HeroTexture } from "@/components/layout/HeroTexture";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconCheck, IconArrowRight, IconBrandWhatsapp } from "@tabler/icons-react";
 import { ALL_SERVICES } from "@/mock/services";
 import { ALL_PROJECTS } from "@/mock/portfolio";
 import { AppCard } from "@/components/ui/AppCard";
-import { PageVectors } from "@/components/bg/PageVectors";
+import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 
 interface Props {
@@ -113,7 +114,7 @@ const SERVICE_DETAIL: Record<string, {
   },
   "security-pentesting": {
     tagline: "Find your vulnerabilities before attackers do",
-    problem: "NDPR fines can reach ₦10M or 2% of annual revenue. A data breach is worse. We run structured penetration tests against your product, report every finding with a severity rating and a fix, and verify that the fixes work.",
+    problem: "Under the Nigeria Data Protection Act, fines can reach ₦10M or 2% of annual revenue. A data breach is worse. We run structured penetration tests against your product, report every finding with a severity rating and a fix, and verify that the fixes work.",
     deliverables: ["OWASP Top 10 assessment", "API security review", "Authentication & session management audit", "Database exposure check", "NDPR compliance gap analysis", "Severity-rated findings report (PDF)", "Re-test after fixes are applied"],
     whoFor: ["Fintech companies handling user funds", "Healthcare platforms storing patient data", "Any product about to launch publicly", "Companies that have never had a security review"],
     faqs: [
@@ -161,7 +162,7 @@ const SERVICE_DETAIL: Record<string, {
   "maintenance": {
     tagline: "Your product keeps running while you focus on growth",
     problem: "Dependency updates, security patches, uptime monitoring, and small feature requests pile up fast. Our retainer plans handle all of this for a predictable monthly fee.",
-    deliverables: ["Security patches & dependency updates", "Uptime monitoring + incident response", "Monthly performance and SEO reports", "Bug fixes included (hours vary by plan)", "Feature additions (Growth + Enterprise)", "Quarterly security assessments (Growth +)", "Dedicated account manager (Growth +)"],
+    deliverables: ["Security patches & dependency updates", "Uptime monitoring + incident response", "Monthly performance and SEO reports", "Bug fixes included (hours vary by plan)", "Feature additions (Growth + Enterprise)", "Quarterly security assessments (Growth +)", "A named lead engineer (Growth +)"],
     whoFor: ["Products that have launched and need ongoing support", "Founders who want engineering peace of mind", "Companies between development cycles", "Any team that doesn't have in-house engineering capacity"],
     faqs: [
       { q: "What's the minimum commitment?", a: "3 months. After that, month-to-month with 30 days notice to cancel." },
@@ -218,7 +219,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!title) return { title: "Service not found" };
   const detail = SERVICE_DETAIL[slug];
   return {
-    title: `${title} — TechAgency`,
+    title: detail ? `${title} — ${detail.tagline}` : title,
     description: detail?.tagline ?? `Professional ${title} services for ambitious businesses everywhere.`,
   };
 }
@@ -235,164 +236,135 @@ export default async function ServicePage({ params }: Props) {
     : ALL_PROJECTS.slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-[var(--page)]">
-
-      {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-[var(--section-y)] pb-16 border-b border-[var(--border)]">
-        <PageVectors variant="top-right" intensity={0.35} />
-        <div className="relative z-10 mx-auto max-w-7xl px-[var(--container-px)]">
-          <div className="max-w-3xl">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">
-              {service?.tag ?? "Service"}
-            </span>
-            <h1 className="mt-3 font-display text-4xl md:text-5xl font-extrabold text-[var(--ink)] leading-[1.1] mb-4">
+    <div className="bg-[var(--page)]">
+      {/* ── Hero: lead with the outcome, name the service second ───────── */}
+      <section className="relative isolate overflow-hidden pt-32 pb-[var(--section-y)] lg:pt-40 border-b border-[var(--border)]">
+        <HeroTexture shapes="electric" />
+        <div className="shell grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16 items-end">
+          <div>
+            <Link href="/services" className="eyebrow mb-6 hover:text-[var(--ink)] transition-colors">
               {title}
-            </h1>
-            {detail && (
-              <p className="text-xl text-[var(--ink)]/55 leading-relaxed mb-3">
-                {detail.tagline}
-              </p>
-            )}
-            <Link
-              href="/tools/cost-estimator"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--brand)]/70 hover:text-[var(--brand)] transition-colors mt-1"
-            >
-              💰 Use the free estimator to get a cost range →
             </Link>
-            <div className="flex flex-wrap gap-4 mt-8">
+            <h1 className="h-display">{detail?.tagline ?? title}</h1>
+            {detail && <p className="lead mt-6 max-w-2xl">{detail.problem}</p>}
+            <div className="mt-9 flex flex-col sm:flex-row gap-3">
               <Link
                 href={`/quote?service=${encodeURIComponent(title)}`}
-                className="btn-primary h-11 px-7 text-sm"
+                className="btn-primary h-12 px-7 text-[14px]"
               >
-                Get a quote for {title}
+                Get a free quote <IconArrowRight size={15} />
               </Link>
               <a
-                href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hi! I'm interested in ${title} services.`)}`}
+                href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hi TechBuddy! I'm interested in ${title}.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-7 font-heading font-semibold text-sm text-[var(--ink)] hover:border-[#25D366] hover:text-[#25D366] transition-colors"
+                className="btn-ghost h-12 px-7 text-[14px]"
               >
-                <IconBrandWhatsapp size={16} />
-                Ask on WhatsApp
+                <IconBrandWhatsapp size={16} /> Ask on WhatsApp
               </a>
             </div>
           </div>
+
+          <aside className="card p-6">
+            {service?.startingFrom && (
+              <>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Starting price</p>
+                <p className="mt-2 font-display text-3xl text-[var(--ink)]">{service.startingFrom.replace(/^from /, "")}</p>
+                <p className="mt-1 text-[13px] text-[var(--ink-faint)]">Exact price fixed in writing before we start.</p>
+                <div className="my-5 h-px bg-[var(--border)]" />
+              </>
+            )}
+            <ul className="space-y-2.5">
+              {["Free discovery call", "A demo every week", "Pay per milestone", "You own the code"].map((t) => (
+                <li key={t} className="flex items-center gap-2.5 text-[14px] text-[var(--ink-muted)]">
+                  <IconCheck size={16} className="shrink-0 text-[var(--good)]" /> {t}
+                </li>
+              ))}
+            </ul>
+            <Link href="/tools/cost-estimator" className="mt-5 inline-block text-[13px] link-underline">
+              Estimate your project free
+            </Link>
+          </aside>
         </div>
       </section>
 
-      {/* ── Problem + Deliverables ────────────────────────────────────────── */}
+      {/* ── Who it's for + what you get ─────────────────────────────── */}
       {detail && (
-        <RevealSection>
-        <section className="py-16">
-          <div className="mx-auto max-w-7xl px-[var(--container-px)]">
-            <div className="grid lg:grid-cols-2 gap-12">
-              {/* Problem */}
-              <div>
-                <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-4">
-                  The problem we solve
-                </h2>
-                <p className="text-[var(--ink)]/65 leading-[1.85] text-[15px]">{detail.problem}</p>
-
-                <h3 className="font-display text-lg font-bold text-[var(--ink)] mt-8 mb-3">
-                  Who is this for?
-                </h3>
-                <ul className="space-y-2">
-                  {detail.whoFor.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-[var(--ink)]/65">
-                      <IconArrowRight size={13} className="text-[var(--brand)] shrink-0 mt-0.5" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Deliverables */}
-              <div>
-                <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-4">
-                  What you get
-                </h2>
-                <ul className="space-y-3">
-                  {detail.deliverables.map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--brand)]/12 mt-0.5">
-                        <IconCheck size={11} className="text-[var(--brand)]" />
-                      </span>
-                      <span className="text-sm text-[var(--ink)]/70 leading-snug">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+        <section className="py-[var(--section-y)]">
+          <div className="shell grid gap-12 lg:grid-cols-2 lg:gap-20">
+            <div>
+              <p className="eyebrow mb-4">Is this you?</p>
+              <h2 className="h-section mb-8">This is for you if you&apos;re…</h2>
+              <ul className="space-y-4">
+                {detail.whoFor.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-[15px] text-[var(--ink-muted)] leading-relaxed">
+                    <IconArrowRight size={16} className="mt-1 shrink-0 text-[var(--brand)]" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="card p-7 sm:p-8">
+              <p className="eyebrow mb-4">What you get</p>
+              <ul className="space-y-3.5">
+                {detail.deliverables.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-[15px] text-[var(--ink)]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--brand-ink)]">
+                      <IconCheck size={11} stroke={3} />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
-        </RevealSection>
       )}
 
-      {/* ── Related work ─────────────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="py-16 bg-[var(--surface)]">
-        <div className="mx-auto max-w-7xl px-[var(--container-px)]">
-          <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">Related work</h2>
-          <p className="text-sm text-[var(--ink)]/45 mb-8">Projects where we applied this service.</p>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((project) => (
-              <AppCard key={project.name} {...project} />
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Link href="/portfolio" className="text-sm font-semibold text-[var(--brand)] hover:underline">
-              View all projects →
-            </Link>
-          </div>
-        </div>
-      </section>
-      </RevealSection>
-
-      {/* ── FAQs ─────────────────────────────────────────────────────────── */}
-      {detail?.faqs.length && (
-        <RevealSection delay={0.05}>
-        <section className="py-16">
-          <div className="mx-auto max-w-3xl px-[var(--container-px)]">
-            <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-8">
-              Common questions
-            </h2>
-            <div className="space-y-6">
+      {/* ── FAQs ───────────────────────────────────────────────────── */}
+      {detail && detail.faqs.length > 0 && (
+        <section className="py-[var(--section-y)] bg-[var(--surface)] border-y border-[var(--border)]">
+          <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+            <div>
+              <p className="eyebrow mb-4">Common questions</p>
+              <h2 className="h-section">Questions about {title}</h2>
+            </div>
+            <dl className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
               {detail.faqs.map(({ q, a }) => (
-                <div key={q} className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-6">
-                  <p className="font-heading font-semibold text-[var(--ink)] mb-2">{q}</p>
-                  <p className="text-sm text-[var(--ink)]/60 leading-relaxed">{a}</p>
+                <div key={q} className="py-6">
+                  <dt className="font-display text-lg text-[var(--ink)]">{q}</dt>
+                  <dd className="mt-2 text-[15px] text-[var(--ink-muted)] leading-relaxed">{a}</dd>
                 </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
+
+      {/* ── Concept work ───────────────────────────────────────────── */}
+      <RevealSection>
+        <section className="py-[var(--section-y)]">
+          <div className="shell">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+              <div>
+                <p className="eyebrow mb-4">Concept work</p>
+                <h2 className="h-section">How we&apos;d approach it</h2>
+                <p className="mt-3 text-[14px] text-[var(--ink-faint)]">Worked examples, not client engagements.</p>
+              </div>
+              <Link href="/portfolio" className="text-[14px] font-semibold text-[var(--brand)] hover:underline">
+                All concept work →
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((project) => (
+                <AppCard key={project.name} {...project} />
               ))}
             </div>
           </div>
         </section>
-        </RevealSection>
-      )}
-
-      {/* ── CTA ──────────────────────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="py-16 bg-[var(--surface)] text-center">
-        <div className="mx-auto max-w-xl px-[var(--container-px)]">
-          <h2 className="font-display text-3xl font-extrabold text-[var(--ink)] mb-3">
-            Ready to get started?
-          </h2>
-          <p className="text-[var(--ink)]/50 mb-8 text-sm">
-            Tell us what you&apos;re building. We&apos;ll reply with a realistic scope, timeline, and Naira range within 24 hours.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link
-              href={`/quote?service=${encodeURIComponent(title)}`}
-              className="btn-primary h-11 px-7 text-sm"
-            >
-              Get a free quote
-            </Link>
-            <Link href="/pricing" className="btn-ghost h-11 px-7 text-sm">
-              Estimate the cost
-            </Link>
-          </div>
-        </div>
-      </section>
       </RevealSection>
+
+      <HomeFinalCTA />
     </div>
   );
 }

@@ -4,8 +4,12 @@ import { QuoteAlert } from "./templates/QuoteAlert";
 import { QuoteConfirmation } from "./templates/QuoteConfirmation";
 import { ContactAlert } from "./templates/ContactAlert";
 
-const FROM = "TechAgency <noreply@techagency.africa>";
-const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "hello@techagency.africa";
+/* Must be a domain verified in Resend. Every other route sends from
+ * techbuddy.ng; this file used techbuddy.ng, so quote/contact emails
+ * were rejected whenever only one domain was verified (and the callers
+ * swallow the error, so it failed silently). */
+const FROM = process.env.EMAIL_FROM ?? "TechBuddy <noreply@techbuddy.ng>";
+const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
 
 export async function sendQuoteAlertToTeam(
   data: Parameters<typeof QuoteAlert>[0],

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function StorePage() {
   return (
     <div className="min-h-screen bg-[var(--page)]">
-      <section className="px-[var(--container-px)] py-[var(--section-y)]">
+      <section className="px-[var(--container-px)] pt-28 sm:pt-32 pb-[var(--section-y)]">
         <div className="max-w-5xl mx-auto">
           <p className="eyebrow mb-4">Points store</p>
           <h1 className="h-display mb-3">

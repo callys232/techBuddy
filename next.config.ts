@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Turbopack config (Next.js 16 default bundler)
   turbopack: {},
+  async redirects() {
+    return [
+      // Retired tool — send old links to the tools hub.
+      { source: "/tools/sport-predictor", destination: "/tools", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

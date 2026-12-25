@@ -28,6 +28,7 @@ interface Subscription {
   status: string;
   plan: string;
   current_period_end: string | null;
+  renews: boolean;
 }
 
 interface Reward {
@@ -128,11 +129,13 @@ function SignInGate({ onSignedIn }: { onSignedIn: (email: string) => void }) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Watch-ad flow — self-verified timed watch (no ad-network credentials yet)
+   Watch-ad flow. Points are paid only after the ad network confirms the view
+   server to server; the countdown just stops people claiming too early.
 ───────────────────────────────────────────────────────────────────────────── */
 
 function WatchAdModal({ onClose, onEarned }: { onClose: () => void; onEarned: (balance: number) => void }) {
   const [token, setToken] = useState<string | null>(null);
+  const [subId, setSubId] = useState<string | undefined>(undefined);
   const [remaining, setRemaining] = useState(MIN_WATCH_SECONDS);
   const [error, setError] = useState<string | null>(null);
   const [claiming, setClaiming] = useState(false);
@@ -145,6 +148,7 @@ function WatchAdModal({ onClose, onEarned }: { onClose: () => void; onEarned: (b
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "Could not start");
         setToken(json.token);
+        setSubId(json.subId);
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "Something went wrong.");
       }
@@ -190,15 +194,9 @@ function WatchAdModal({ onClose, onEarned }: { onClose: () => void; onEarned: (b
           </>
         ) : (
           <>
-            {AD_NETWORK_CONFIGURED ? (
-              <RewardedAdSlot className="mb-4 min-h-[120px] rounded-xl overflow-hidden bg-[var(--page)] border border-[var(--border)]" />
-            ) : (
-              <div className="w-16 h-16 rounded-2xl bg-[var(--page)] border border-[var(--border)] flex items-center justify-center mx-auto mb-4">
-                <IconPlayerPlay size={26} className="text-[var(--brand)]" />
-              </div>
-            )}
-            <p className="font-heading font-semibold text-[var(--ink)] mb-1">Sponsored break</p>
-            <p className="text-sm text-[var(--ink-muted)] mb-5">Stay on this screen for {remaining}s to earn points.</p>
+            <RewardedAdSlot subId={subId} className="mb-4 min-h-[120px] rounded-xl overflow-hidden bg-[var(--page)] border border-[var(--border)]" />
+            <p className="font-heading font-semibold text-[var(--ink)] mb-1">Sponsored video</p>
+            <p className="text-sm text-[var(--ink-muted)] mb-5">Watch the video to the end. Points are added once the ad network confirms it played.</p>
             <div className="h-1.5 rounded-full bg-[var(--border)] overflow-hidden mb-5">
               <div
                 className="h-full bg-[var(--brand)] transition-all duration-1000 ease-linear"
@@ -303,14 +301,22 @@ function FundAccountModal({ onClose }: { onClose: () => void }) {
 ───────────────────────────────────────────────────────────────────────────── */
 
 const REASON_LABEL: Record<string, string> = {
-  watch_ad: "Watched an ad",
-  tool_use: "Used a free tool",
-  referral: "Referred a friend",
-  subscribe: "Subscribed to Premium",
+  watch_ad: "Watched a sponsored video",
+};
+
+const REWARD_LABEL: Record<string, string> = {
+  "resume-premium-month": "1 month of Premium",
+  "quote-discount-10": "₦50k off a quote",
+  "premium-template-unlock": "premium template unlock",
 };
 
 function reasonLabel(reason: string): string {
-  if (reason.startsWith("redeem:")) return `Redeemed — ${reason.slice(7).replace(/-/g, " ")}`;
+  if (reason.startsWith("redeem:")) {
+    const [, id, code] = reason.split(":");
+    return `Redeemed: ${REWARD_LABEL[id] ?? id.replace(/-/g, " ")}${code ? ` (code ${code})` : ""}`;
+  }
+  if (reason.startsWith("refund:")) return "Points returned";
+  if (reason.startsWith("crypto_topup:")) return `Top-up (${reason.slice(13)})`;
   return REASON_LABEL[reason] ?? reason;
 }
 
@@ -320,6 +326,10 @@ function DashboardBody({ email }: { email: string }) {
   const [showWatchAd, setShowWatchAd] = useState(false);
   const [showFund, setShowFund] = useState(false);
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+
 
   const load = useCallback(async () => {
     try {
@@ -334,6 +344,27 @@ function DashboardBody({ email }: { email: string }) {
 
   useEffect(() => { load(); }, [load]);
 
+  const cancelSubscription = async () => {
+    setCancelling(true);
+    setError(null);
+    try {
+      const res = await authFetch("/api/subscription/cancel", { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Could not cancel");
+      setNotice(
+        json.periodEnd
+          ? `Cancelled. You won't be charged again, and Premium stays on until ${new Date(json.periodEnd).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}.`
+          : "Cancelled. You won't be charged again.",
+      );
+      setConfirmCancel(false);
+      await load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   const redeem = async (rewardId: RewardId) => {
     setRedeemingId(rewardId);
     setError(null);
@@ -345,6 +376,7 @@ function DashboardBody({ email }: { email: string }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not redeem");
+      if (json.code) setNotice(`Your code is ${json.code}. We've emailed it to you and the team. Quote it when you ask for a quote.`);
       await load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -367,6 +399,7 @@ function DashboardBody({ email }: { email: string }) {
   return (
     <div className="space-y-6">
       {error && <div className="flex items-center gap-2 text-[var(--bad)] text-sm"><IconAlertCircle size={15} className="shrink-0" /><span>{error}</span></div>}
+      {notice && <div className="flex items-start gap-2 rounded-xl bg-[var(--good)]/10 px-4 py-3 text-sm text-[var(--good)]"><IconCheck size={15} className="mt-0.5 shrink-0" /><span>{notice}</span></div>}
 
       {/* Subscription card */}
       <div className="card p-6">
@@ -380,8 +413,8 @@ function DashboardBody({ email }: { email: string }) {
               <p className="text-xs text-[var(--ink-muted)]">
                 {active
                   ? sub!.current_period_end
-                    ? `Renews ${new Date(sub!.current_period_end).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`
-                    : "Active"
+                    ? `${sub!.renews ? "Renews" : "Ends"} ${new Date(sub!.current_period_end).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`
+                    : sub!.renews ? "Renews monthly" : "Active"
                   : "Upgrade from any premium tool to unlock AI features"}
               </p>
             </div>
@@ -393,6 +426,23 @@ function DashboardBody({ email }: { email: string }) {
             </span>
           )}
         </div>
+        {active && sub!.renews && (
+          <div className="mt-5 border-t border-[var(--border)] pt-4">
+            {confirmCancel ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-[var(--ink-muted)] flex-1 min-w-[200px]">Stop renewing? You keep Premium until the end of the period you&apos;ve paid for.</p>
+                <button onClick={() => setConfirmCancel(false)} disabled={cancelling} className="btn-ghost h-9 px-4 text-xs">Keep it</button>
+                <button onClick={cancelSubscription} disabled={cancelling} className="h-9 rounded-lg border border-[var(--bad)]/40 px-4 text-xs font-semibold text-[var(--bad)] hover:bg-[var(--bad)]/10">
+                  {cancelling ? <IconLoader2 size={13} className="inline animate-spin" /> : "Yes, cancel"}
+                </button>
+              </div>
+            ) : (
+              <button onClick={() => setConfirmCancel(true)} className="text-xs font-medium text-[var(--ink-muted)] underline underline-offset-2 hover:text-[var(--ink)]">
+                Cancel subscription
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Points balance + earn */}
@@ -404,7 +454,7 @@ function DashboardBody({ email }: { email: string }) {
             </div>
             <div>
               <p className="font-heading font-semibold text-[var(--ink)] text-lg leading-tight">{summary.points.balance} points</p>
-              <p className="text-xs text-[var(--ink-muted)]">Earned across the TechBuddy ecosystem — spend on rewards below or in the store</p>
+              <p className="text-xs text-[var(--ink-muted)]">{AD_NETWORK_CONFIGURED ? "Earn by watching short sponsored videos or topping up. " : "Top up to get points. "}Spend them on rewards below or in the store.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -412,10 +462,12 @@ function DashboardBody({ email }: { email: string }) {
               <IconCurrencyBitcoin size={14} />
               Fund with crypto
             </button>
-            <button onClick={() => setShowWatchAd(true)} className="btn-secondary h-10 px-4 text-sm">
-              <IconPlayerPlay size={14} />
-              Watch an ad — earn 10
-            </button>
+            {AD_NETWORK_CONFIGURED && (
+              <button onClick={() => setShowWatchAd(true)} className="btn-secondary h-10 px-4 text-sm">
+                <IconPlayerPlay size={14} />
+                Watch a video, earn 10
+              </button>
+            )}
           </div>
         </div>
 
@@ -425,7 +477,7 @@ function DashboardBody({ email }: { email: string }) {
             <IconShoppingBag size={12} />Browse the full store →
           </a>
         </div>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-2 gap-3">
           {summary.points.rewards.map((r) => {
             const canAfford = summary.points.balance >= r.cost;
             return (

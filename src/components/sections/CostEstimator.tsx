@@ -1,12 +1,12 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { IconCheck, IconBrandWhatsapp, IconAlertCircle } from "@tabler/icons-react";
+import { useState } from "react";
+import { IconBrandWhatsapp } from "@tabler/icons-react";
 import { PROJECT_TYPES, FEATURE_ADDONS, TIMELINE_MULTIPLIERS } from "@/mock/tools";
 import { captureToolLead } from "@/lib/captureToolLead";
-import { validateEmail } from "@/lib/validate";
-import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
+import { ResultActions } from "@/components/tools/ResultActions";
+import { quoteHref } from "@/lib/toolShare";
+import { costToTimelineParams, type CostSelection } from "@/lib/toolChain";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
@@ -15,30 +15,10 @@ function fmt(n: number) {
   return "₦" + Math.round(n).toLocaleString("en-NG");
 }
 
-/* ── Reusable inline error ──────────────────────────────────────────────────── */
-function FieldError({ msg }: { msg: string | null }) {
-  if (!msg) return null;
-  return (
-    <span className="flex items-center gap-1 text-[11px] text-rose-400 mt-1">
-      <IconAlertCircle size={11} className="shrink-0" />{msg}
-    </span>
-  );
-}
-
-export function CostEstimator() {
-  const router     = useRouter();
-  const emailRef   = useRef<HTMLInputElement>(null);
-  const emailId    = useId();
-
-  const [projectType, setProjectType] = useState(PROJECT_TYPES[0].id);
-  const [features,    setFeatures]    = useState<string[]>([]);
-  const [timeline,    setTimeline]    = useState(TIMELINE_MULTIPLIERS[1].id);
-  const [email,       setEmail]       = useState("");
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [emailError,  setEmailError]  = useState<string | null>(null);
-  const [category,    setCategory]    = useState<Category>("");
-  const [captured,    setCaptured]    = useState(false);
-  const [capBusy,     setCapBusy]     = useState(false);
+export function CostEstimator({ initial = null, carriedFrom = null }: { initial?: CostSelection | null; carriedFrom?: string | null }) {
+  const [projectType, setProjectType] = useState(initial?.type ?? PROJECT_TYPES[0].id);
+  const [features,    setFeatures]    = useState<string[]>(initial?.features ?? []);
+  const [timeline,    setTimeline]    = useState(initial?.timeline ?? TIMELINE_MULTIPLIERS[1].id);
 
   /* ── Computed estimate ──────────────────────────────────────────────────── */
   const base         = PROJECT_TYPES.find((p) => p.id === projectType)?.base ?? 0;
@@ -58,51 +38,13 @@ export function CostEstimator() {
   const toggleFeature = (id: string) =>
     setFeatures((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]));
 
-  /* ── Validate + guard CTAs ──────────────────────────────────────────────── */
-  const checkEmail = (): boolean => {
-    const err = validateEmail(email);
-    setEmailError(err);
-    setEmailTouched(true);
-    if (err) {
-      emailRef.current?.focus();
-      emailRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    return !err;
-  };
-
-  /* ── Email submit (send copy) ───────────────────────────────────────────── */
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!checkEmail() || capBusy) return;
-    setCapBusy(true);
-    captureToolLead({
-      tool: "cost-estimator", source: "email-capture",
-      email, selections: { ...selectionsSummary(), category }, result: resultSummary(),
-    });
-    await new Promise((r) => setTimeout(r, 500));
-    setCaptured(true);
-    setCapBusy(false);
-  };
-
-  /* ── CTA handlers ───────────────────────────────────────────────────────── */
-  const handleQuote = () => {
-    if (!checkEmail()) return;
-    captureToolLead({
-      tool: "cost-estimator", source: "quote-click",
-      email, selections: { ...selectionsSummary(), category }, result: resultSummary(),
-    });
-    const p = new URLSearchParams({ service: projectType, features: features.join(","), budget: String(Math.round(raw)) });
-    router.push(`/quote?${p}`);
-  };
-
   const handleWhatsApp = () => {
-    if (!checkEmail()) return;
     captureToolLead({
       tool: "cost-estimator", source: "whatsapp-click",
-      email, selections: { ...selectionsSummary(), category }, result: resultSummary(),
+      selections: selectionsSummary(), result: resultSummary(),
     });
     const msg = [
-      `Hi TechAgency! Cost Estimator result:`,
+      `Hi TechBuddy! Cost Estimator result:`,
       `Project: ${PROJECT_TYPES.find((p) => p.id === projectType)?.label}`,
       features.length ? `Features: ${FEATURE_ADDONS.filter((f) => features.includes(f.id)).map((f) => f.label).join(", ")}` : null,
       `Timeline: ${TIMELINE_MULTIPLIERS.find((t) => t.id === timeline)?.label}`,
@@ -112,10 +54,16 @@ export function CostEstimator() {
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
-  const isEmailValid = !validateEmail(email);
+  const summary = selectionsSummary();
 
   return (
-    <div className="grid lg:grid-cols-[1fr_340px] gap-8 items-start">
+    <div className="space-y-10">
+    {carriedFrom && (
+      <p className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 text-[13.5px] text-[var(--ink-muted)]">
+        We&apos;ve filled this in from your {carriedFrom} answers. Change anything you like.
+      </p>
+    )}
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-start [&>*]:min-w-0">
 
       {/* ── Left: inputs ─────────────────────────────────────────────────── */}
       <div className="space-y-8">
@@ -156,7 +104,7 @@ export function CostEstimator() {
               return (
                 <button key={f.id} type="button" onClick={() => toggleFeature(f.id)}
                   className={[
-                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all active:scale-95",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 sm:py-1.5 text-xs font-medium transition-all active:scale-95",
                     on
                       ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
                       : "border-[var(--border)] text-[var(--ink)]/55 hover:border-[var(--brand)]/40",
@@ -230,69 +178,11 @@ export function CostEstimator() {
           </div>
         </div>
 
-        {/* ── Email (required) ──────────────────────────────────────────── */}
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--page)] p-4">
-          {captured ? (
-            <div className="flex items-center gap-2 text-sm text-emerald-400">
-              <IconCheck size={15} />
-              <span>Sent to {email} — check your inbox.</span>
-            </div>
-          ) : (
-            <form onSubmit={handleEmailSubmit} noValidate>
-              <label htmlFor={emailId}
-                className="block text-xs font-semibold text-[var(--ink)]/70 mb-2">
-                Your email <span className="text-[var(--brand)]">*</span>
-                <span className="font-normal text-[var(--ink)]/35 ml-1">— required to get your quote</span>
-              </label>
-              <div className="flex gap-2">
-                <div className="flex-1 min-w-0">
-                  <input
-                    id={emailId}
-                    ref={emailRef}
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (emailTouched) setEmailError(validateEmail(e.target.value));
-                    }}
-                    onBlur={() => { setEmailTouched(true); setEmailError(validateEmail(email)); }}
-                    placeholder="you@company.ng"
-                    className={[
-                      "w-full rounded-lg border bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink)]",
-                      "placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
-                      emailTouched && emailError
-                        ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-                        : isEmailValid && emailTouched
-                        ? "border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/20"
-                        : "border-[var(--border)] focus:border-[var(--brand)] focus:ring-[var(--brand)]/20",
-                    ].join(" ")}
-                  />
-                  <FieldError msg={emailTouched ? emailError : null} />
-                </div>
-                <button type="submit" disabled={capBusy}
-                  className="rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-semibold text-[var(--page)] hover:opacity-90 disabled:opacity-40 transition-opacity shrink-0 self-start">
-                  {capBusy ? "…" : "Send"}
-                </button>
-              </div>
-              <p className="text-[10px] text-[var(--ink)]/25 mt-2">
-                We&apos;ll email you a copy of this estimate and add you to our newsletter.
-              </p>
-              <div className="mt-3 pt-3 border-t border-[var(--border)]">
-                <CategoryPicker value={category} onChange={setCategory} label="Your industry" />
-              </div>
-            </form>
-          )}
-        </div>
-
         <p className="text-[10px] text-[var(--ink)]/30 leading-relaxed">
           Ballpark estimate based on average project complexity. Your actual quote may vary.
         </p>
 
-        {/* CTAs — require valid email */}
         <div className="space-y-2">
-          <button type="button" onClick={handleQuote} className="btn-primary h-11 text-sm w-full">
-            Get exact quote →
-          </button>
           <button type="button" onClick={handleWhatsApp}
             className="flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border)] text-xs font-semibold text-[var(--ink-muted)] hover:border-[#25D366] hover:text-[#25D366] transition-all w-full">
             <IconBrandWhatsapp size={14} />
@@ -300,6 +190,24 @@ export function CostEstimator() {
           </button>
         </div>
       </div>
+    </div>
+
+    <ResultActions
+      tool="cost-estimator"
+      answers={{ type: projectType, features, timeline }}
+      shareText={`My build estimate: ${fmt(low)} – ${fmt(high)} for a ${summary.projectType.toLowerCase()}. Estimate yours:`}
+      summary={resultSummary()}
+      selections={summary}
+      primary={{
+        label: "Turn this into a fixed price",
+        hint: "Free call, then an exact price in writing. You pay per milestone.",
+        href: quoteHref({ from: "Cost Estimator", note: `${summary.projectType}; ${summary.features.join(", ") || "no extra features"}; ${summary.timeline}. Estimate ${fmt(low)} - ${fmt(high)}.`, budget: raw, features: summary.features }),
+      }}
+      next={[
+        { label: "How long will it take?", hint: "Timeline Estimator, with your answers", href: `/tools/timeline-estimator?${costToTimelineParams(projectType, features)}` },
+        { label: "Build it or buy a ready-made tool?", hint: "Build vs Buy", href: "/tools/build-vs-buy" },
+      ]}
+    />
     </div>
   );
 }

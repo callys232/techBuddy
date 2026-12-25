@@ -15,11 +15,14 @@ interface QuoteAlertProps {
   colors?: string[];
   estimatedRange?: string;
   contactMethod: string;
+  source?: string;
+  attribution?: Record<string, string> | null;
 }
 
 export function QuoteAlert({
   name, email, whatsapp, company, pains, template,
   budget, timeline, features, colors, estimatedRange, contactMethod,
+  source, attribution,
 }: QuoteAlertProps) {
   return (
     <Html>
@@ -59,6 +62,10 @@ export function QuoteAlert({
               </Text>
             )}
             <Text><strong>Contact via:</strong> {contactMethod}</Text>
+            {source && <Text><strong>Heard about us:</strong> {source}</Text>}
+            {attribution && (
+              <Text><strong>Came from:</strong> {Object.entries(attribution).map(([k, v]) => `${k}=${v}`).join(" · ")}</Text>
+            )}
           </Section>
         </Container>
       </Body>

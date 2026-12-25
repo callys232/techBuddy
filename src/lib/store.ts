@@ -1,5 +1,5 @@
 import { createServerClient } from "@/lib/supabase/client";
-import { spendPoints } from "@/lib/points";
+import { spendPoints, awardPoints } from "@/lib/points";
 
 export interface Product {
   id: string;
@@ -85,7 +85,12 @@ export async function purchaseProduct(email: string, productSlug: string): Promi
     product_id: product.id,
     price_paid_points: product.price_points,
   });
-  if (error) throw new Error("Purchase could not be recorded — contact support with your points transaction");
+  if (error) {
+    // Most likely a concurrent duplicate purchase hit the unique index after
+    // both requests spent points — give this request's points back.
+    await awardPoints(normalized, product.price_points, `refund:${productSlug}`).catch(() => null);
+    throw new Error("Purchase could not be recorded — your points have been refunded");
+  }
 
   return { balance, product: { id: product.id, name: product.name, type: product.type } };
 }

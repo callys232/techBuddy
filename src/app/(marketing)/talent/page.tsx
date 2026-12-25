@@ -1,235 +1,206 @@
 import type { Metadata } from "next";
-import { PageVectors } from "@/components/bg/PageVectors";
-import { STATS } from "@/mock/stats";
+import { CtaBand } from "@/components/layout/CtaBand";
+import Link from "next/link";
+import { IconBriefcase, IconCode, IconArrowRight } from "@tabler/icons-react";
+import { PageHero } from "@/components/layout/PageHero";
+import { EnquirySection } from "@/components/forms/EnquirySection";
+import { GeoArt, PALETTE_TINT } from "@/components/art/GeoArt";
+import { TOOL_PAGES } from "@/content/toolPages";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 
+
+const CAREER_TOOLS = Object.values(TOOL_PAGES).filter((t) => t.audience === "career");
+
 export const metadata: Metadata = {
-  title: "Talent Hub — Hire Vetted African Engineers, Anywhere",
+  title: "Talent — Hire engineers through TechBuddy, or join our network",
   description:
-    "TechBuddy connects businesses worldwide with pre-vetted full-stack engineers, DevOps specialists, mobile developers and product designers from across Africa — ready to build in days, not months.",
+    "Need extra hands on your product? We match you with engineers we've vetted ourselves and stay accountable for the work. Engineers: apply to join our project network.",
   keywords: [
-    "hire African developers", "vetted software engineers", "remote developers Africa",
-    "tech talent Lagos", "hire fintech developer", "join global tech network",
-    "African software engineers", "remote product designers",
+    "hire developers Nigeria", "hire remote engineers Africa", "staff augmentation Lagos",
+    "freelance developer jobs Nigeria", "join developer network",
   ],
   openGraph: {
-    title: "Africa's Vetted Tech Talent, Working Worldwide — Hire or Join | TechBuddy",
-    description:
-      "Pre-vetted African engineers available to hire, anywhere. Join a growing network of builders working on products that matter.",
+    title: "Hire engineers through TechBuddy, or join our network",
+    description: "Vetted engineers for your team, with TechBuddy accountable for the work.",
   },
 };
 
 const ROLES = [
-  { title: "Full-Stack Engineer", stack: "Next.js · Node.js · PostgreSQL", type: "Contract / Full-time", open: true },
-  { title: "Mobile Developer",    stack: "React Native · Expo · Supabase",  type: "Contract",            open: true },
-  { title: "DevOps Engineer",     stack: "Docker · K8s · Terraform · GCP",  type: "Full-time",           open: true },
-  { title: "Product Designer",    stack: "Figma · FigJam · Prototyping",    type: "Contract",            open: true },
-  { title: "Backend Engineer",    stack: "Go · Python · Redis · Kafka",     type: "Full-time",           open: false },
-  { title: "QA / Test Engineer",  stack: "Playwright · Cypress · k6",      type: "Contract",            open: false },
+  { title: "Full-stack engineer", stack: "Next.js · Node.js · PostgreSQL" },
+  { title: "Mobile developer", stack: "React Native · Expo" },
+  { title: "DevOps engineer", stack: "Docker · Terraform · AWS / GCP" },
+  { title: "Product designer", stack: "Figma · prototyping · UX research" },
+  { title: "Backend engineer", stack: "Node.js · Python · Go" },
+  { title: "QA engineer", stack: "Playwright · Cypress" },
 ];
 
-const BENEFITS = [
-  { icon: "🌍", title: "Remote-first",         body: "Work from anywhere in Africa — we are fully distributed, async-first." },
-  { icon: "💵", title: "USD-equivalent pay",   body: "Competitive rates benchmarked against global markets, paid in your currency." },
-  { icon: "📚", title: "Learning budget",      body: "₦300k/year for courses, conferences and certifications — no questions asked." },
-  { icon: "🚀", title: "Ship real products",   body: "Work on high-growth startups and enterprise systems that serve millions." },
-  { icon: "🤝", title: "Community & mentors",  body: "Peer reviews, weekly mob sessions and access to senior engineers." },
-  { icon: "📈", title: "Career growth",        body: "Clear level ladder — junior to staff — with quarterly review cycles." },
+const WHY_HIRE = [
+  { title: "We vet them, so you don't have to", body: "Every engineer passes a practical technical review and a call with us before we suggest them." },
+  { title: "We stay accountable", body: "You're not left alone with a stranger. If it isn't working, we replace them or fix it." },
+  { title: "Flexible terms", body: "A few weeks of extra capacity or a long-term team member. Scale up or down monthly." },
 ];
-
-const STEPS = [
-  { n: "01", title: "Apply",               body: "Submit your profile and GitHub / portfolio links. No CV required." },
-  { n: "02", title: "Technical screen",   body: "A 90-min async take-home challenge relevant to the role you're applying for." },
-  { n: "03", title: "Culture call",       body: "30-min video call to align on values, working style and project fit." },
-  { n: "04", title: "Start building",     body: "Get matched to a project within 5 business days. Ship your first PR in week 1." },
-];
-
-const TALENT_STATS = [STATS.engineersInNetwork, STATS.productsShipped, STATS.clientReEngagement, STATS.avgPlacementTime];
 
 export default function TalentPage() {
   return (
-    <div className="min-h-screen bg-[var(--page)]">
+    <div className="bg-[var(--page)]">
+      <PageHero
+        art={{ motif: "orbit", palette: "forest", label: "Careers at TechBuddy" }}
+        eyebrow="Talent"
+        title={<>Extra engineers for your team, <span className="text-[var(--brand)]">without the hiring gamble.</span></>}
+        lead="Tell us the role. We suggest engineers we've vetted, and we stay accountable for the work."
+        primary={{ label: "Hire engineers", href: "#hire" }}
+        secondary={{ label: "I'm an engineer", href: "#join" }}
+      />
 
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative grain overflow-hidden px-[var(--container-px)] py-[var(--section-y)]">
-        <PageVectors variant="top-right" intensity={0.7} />
-        <div className="relative z-10 max-w-3xl">
-          <p className="eyebrow mb-5">
-            Talent Hub
-          </p>
-          <h1 className="h-display mb-6">
-            Africa&apos;s Vetted Tech Talent,<br />Working Worldwide
-          </h1>
-          <p className="text-lg text-[var(--ink)]/60 max-w-xl mb-10 leading-relaxed">
-            Pre-screened engineers, designers and DevOps specialists — matched to your project in days, wherever you&apos;re building.
-            Or join our network and work on products that matter.
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="#hire"
-              className="btn-primary h-12 px-8"
-            >
-              Hire an engineer
-            </a>
-            <a
-              href="#join"
-              className="btn-ghost h-12 px-8"
-            >
-              Join the network
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Stats bar ─────────────────────────────────────────────────────── */}
+      {/* ── Two doors ───────────────────────────────────────────────── */}
       <RevealSection>
-      <section className="bg-[var(--surface)] border-y border-[var(--border)]">
-        <div className="px-[var(--container-px)] py-10 grid grid-cols-2 sm:grid-cols-4 gap-6">
-          {TALENT_STATS.map((s) => (
-            <div key={s.id} className="text-center">
-              <p className="font-heading text-3xl font-extrabold text-[var(--brand)] mb-1">{s.value}</p>
-              <p className="text-sm text-[var(--ink-muted)]">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="pb-[var(--section-y)]">
+          <div className="shell grid gap-4 md:grid-cols-2">
+            <Link href="#hire" className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 transition-colors hover:border-[var(--brand)]/50">
+              <IconBriefcase size={24} className="text-[var(--brand)]" />
+              <h2 className="mt-4 font-display text-2xl text-[var(--ink)]">I need engineers</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-muted)]">
+                Add capacity to your product team, for weeks or months.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--brand)]">
+                Tell us the role <IconArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+            <Link href="#join" className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 transition-colors hover:border-[var(--brand)]/50">
+              <IconCode size={24} className="text-[var(--brand)]" />
+              <h2 className="mt-4 font-display text-2xl text-[var(--ink)]">I&apos;m an engineer</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-muted)]">
+                Get matched to paid client projects that fit your skills.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--brand)]">
+                Apply to join <IconArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </div>
+        </section>
       </RevealSection>
 
-      {/* ── Hire section ──────────────────────────────────────────────────── */}
+      {/* ── Why hire through us ─────────────────────────────────────── */}
       <RevealSection delay={0.05}>
-      <section id="hire" className="px-[var(--container-px)] py-[var(--section-y)]">
-        <div className="mb-10">
-          <p className="eyebrow mb-3">For Businesses</p>
-          <h2 className="text-3xl font-bold text-[var(--ink)] mb-3">Open Roles &amp; Profiles</h2>
-          <p className="text-[var(--ink)]/50 max-w-lg">
-            Browse by skill. All engineers have passed a technical screen and culture assessment.
-            Full profiles unlock after sign-in.
-          </p>
-        </div>
+        <section className="py-[var(--section-y)] bg-[var(--surface)] border-y border-[var(--border)]">
+          <div className="shell">
+            <p className="eyebrow mb-4">For businesses</p>
+            <h2 className="h-section max-w-2xl">Why hire through us, not a job board.</h2>
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
+              {WHY_HIRE.map((w, i) => (
+                <div key={w.title}>
+                  <span className="font-mono text-[12px] text-[var(--ink-faint)]">0{i + 1}</span>
+                  <h3 className="mt-2 font-display text-xl text-[var(--ink)]">{w.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-muted)]">{w.body}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-12 mb-4 text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Roles we place</p>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {ROLES.map((r) => (
+                <li key={r.title} className="rounded-xl border border-[var(--border)] bg-[var(--page)] px-4 py-3.5">
+                  <p className="text-[15px] font-semibold text-[var(--ink)]">{r.title}</p>
+                  <p className="mt-0.5 font-mono text-[12px] text-[var(--ink-muted)]">{r.stack}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </RevealSection>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-10">
-          {ROLES.map((role) => (
-            <div
-              key={role.title}
-              className="glass rounded-[var(--radius-card)] p-6 flex flex-col gap-3"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="font-heading font-semibold text-[var(--ink)]">{role.title}</p>
-                <span className={[
-                  "shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-                  role.open
-                    ? "bg-emerald-500/10 text-emerald-400"
-                    : "bg-[var(--ink)]/5 text-[var(--ink)]/30",
-                ].join(" ")}>
-                  {role.open ? "Open" : "Waitlist"}
+      {/* ── Hire form ───────────────────────────────────────────────── */}
+      <RevealSection delay={0.05}>
+        <EnquirySection
+          id="hire"
+          eyebrow="Hire engineers"
+          title="Tell us who you need."
+          lead="Four questions. We'll come back with whether we can help, rough rates, and how soon someone could start."
+          steps={[
+            "We reply within a working day, usually with questions.",
+            "We suggest engineers who fit, with their background and rate.",
+            "You meet them. Nobody starts until you're happy.",
+          ]}
+          form={{
+            department: "talent-hire",
+            subject: "Hiring enquiry",
+            submitLabel: "Send my hiring request",
+            successTitle: "Request received.",
+            successBody: "We'll reply within a working day about fit, rates and timing.",
+            whatsappText: "Hi TechBuddy! I'd like to hire engineers through you.",
+            fields: [
+              { kind: "choice", name: "roles", label: "Which roles?", multi: true, required: true, options: ROLES.map((r) => r.title) },
+              { kind: "choice", name: "length", label: "For how long?", required: true, options: ["Under 1 month", "1–3 months", "3–6 months", "Ongoing"] },
+              { kind: "choice", name: "start", label: "When should they start?", options: ["As soon as possible", "Within a month", "Just exploring"] },
+              { kind: "textarea", name: "details", label: "What will they work on?", rows: 3, placeholder: "Your product, your stack, and how big your team is now" },
+            ],
+          }}
+        />
+      </RevealSection>
+
+      {/* ── Join form ───────────────────────────────────────────────── */}
+      <RevealSection delay={0.05}>
+        <EnquirySection
+          id="join"
+          tinted
+          eyebrow="For engineers"
+          title="Join the project network."
+          lead="We match engineers to paid client work when there's a fit. No CV needed: show us what you've built."
+          steps={[
+            "We review every application and reply either way.",
+            "If there's a fit, a short practical task related to real work.",
+            "A call to talk through how you like to work, then you're in the pool for matching projects.",
+          ]}
+          form={{
+            department: "talent-join",
+            subject: "Talent network application",
+            submitLabel: "Send my application",
+            successTitle: "Application received.",
+            successBody: "We review every application and will reply either way.",
+            fields: [
+              { kind: "choice", name: "role", label: "Your main role", required: true, options: ROLES.map((r) => r.title) },
+              { kind: "choice", name: "experience", label: "Years of professional experience", required: true, options: ["Under 2", "2–4", "5–8", "9+"] },
+              { kind: "url", name: "portfolio", label: "GitHub, portfolio or LinkedIn", placeholder: "https://", required: true },
+              { kind: "choice", name: "availability", label: "Availability", options: ["Full-time", "Part-time", "Evenings & weekends"] },
+              { kind: "textarea", name: "proud", label: "Something you built that you're proud of", rows: 3 },
+            ],
+          }}
+        />
+      </RevealSection>
+
+      <CtaBand
+        palette="violet"
+        motif="stack"
+        artLabel="Vetted engineers"
+        title="Need an engineer this month?"
+        line="Tell us the role. We reply within a working day."
+        primary={{ label: "Tell us who you need", href: "#hire" }}
+        secondary={{ whatsapp: "Hi TechBuddy! I'd like to hire an engineer." }}
+      />
+
+      {/* ── Free career tools ───────────────────────────────────────── */}
+      <section className="py-[var(--section-y)]">
+        <div className="shell">
+          <p className="eyebrow mb-4">Free for job-seekers</p>
+          <h2 className="h-section max-w-2xl">Tools for your job search.</h2>
+          <p className="lead mt-3 max-w-2xl">Free, no watermarks.</p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {CAREER_TOOLS.map((t) => (
+              <Link
+                key={t.slug}
+                href={`/tools/${t.slug}`}
+                className="wash flex items-center gap-4 p-4"
+                style={{ ["--tint" as string]: PALETTE_TINT[t.art.palette] }}
+              >
+                <GeoArt motif={t.art.motif} palette={t.art.palette} label={t.art.label} className="art-frame h-16 w-24 shrink-0" />
+                <span className="min-w-0">
+                  <span className="block font-semibold text-[var(--ink)]">{t.name}</span>
+                  <span className="mt-0.5 block text-[13.5px] text-[var(--ink-muted)]">{t.lead}</span>
                 </span>
-              </div>
-              <p className="font-mono text-xs text-[var(--brand)]/80">{role.stack}</p>
-              <p className="text-xs text-[var(--ink)]/40 mt-auto">{role.type}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="glass rounded-[var(--radius-card)] p-8 text-center max-w-lg mx-auto">
-          <p className="font-heading font-semibold text-[var(--ink)] mb-2">View full engineer profiles</p>
-          <p className="text-sm text-[var(--ink)]/50 mb-6">
-            Detailed skills, past projects, availability and rates — available after a free account sign-in.
-          </p>
-          <a
-            href="/sign-in?redirect=/talent/hire"
-            className="btn-primary h-11 px-7"
-          >
-            Browse profiles
-          </a>
-        </div>
-      </section>
-      </RevealSection>
-
-      {/* ── Benefits ──────────────────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="px-[var(--container-px)] py-[var(--section-y)] bg-[var(--surface)]">
-        <div className="mb-10">
-          <p className="eyebrow mb-3">Why join us</p>
-          <h2 className="text-3xl font-bold text-[var(--ink)]">Built for African Builders</h2>
-        </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {BENEFITS.map((b) => (
-            <div key={b.title} className="flex gap-4">
-              <span className="text-2xl shrink-0 mt-0.5">{b.icon}</span>
-              <div>
-                <p className="font-heading font-semibold text-[var(--ink)] mb-1">{b.title}</p>
-                <p className="text-sm text-[var(--ink)]/50 leading-relaxed">{b.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-      </RevealSection>
-
-      {/* ── How it works / Join ───────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section id="join" className="px-[var(--container-px)] py-[var(--section-y)]">
-        <div className="mb-10">
-          <p className="eyebrow mb-3">For Engineers</p>
-          <h2 className="text-3xl font-bold text-[var(--ink)] mb-3">How to Join the Network</h2>
-          <p className="text-[var(--ink)]/50 max-w-lg">
-            No gatekeeping. If you can build, we want you in the network.
-          </p>
-        </div>
-
-        <div className="relative">
-          {/* Connecting line */}
-          <div className="absolute left-[27px] top-8 bottom-8 w-px bg-[var(--border)] hidden sm:block" aria-hidden />
-          <div className="flex flex-col gap-8">
-            {STEPS.map((step) => (
-              <div key={step.n} className="flex gap-6 items-start">
-                <div className="shrink-0 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--brand)]/30 bg-[var(--brand)]/5 text-[var(--brand)] font-mono text-sm font-bold z-10">
-                  {step.n}
-                </div>
-                <div className="pt-3">
-                  <p className="font-heading font-semibold text-[var(--ink)] mb-1">{step.title}</p>
-                  <p className="text-sm text-[var(--ink)]/50 leading-relaxed">{step.body}</p>
-                </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
-
-        <div className="mt-14 glass rounded-[var(--radius-card)] p-8 text-center max-w-lg mx-auto">
-          <p className="font-heading font-semibold text-[var(--ink)] mb-2">Ready to join?</p>
-          <p className="text-sm text-[var(--ink)]/50 mb-6">
-            Sign in and submit your engineer profile. We review applications every Monday.
-          </p>
-          <a
-            href="/sign-in?redirect=/talent/join"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--brand)] px-7 font-semibold text-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--page)] transition-all active:scale-95"
-          >
-            Apply to the network
-          </a>
-        </div>
       </section>
-      </RevealSection>
-
-      {/* ── Contact CTA ───────────────────────────────────────────────────── */}
-      <RevealSection delay={0.05}>
-      <section className="px-[var(--container-px)] py-[var(--section-y)] bg-[var(--surface)] text-center border-t border-[var(--border)]">
-        <h2 className="text-2xl font-bold text-[var(--ink)] mb-3">Not sure where to start?</h2>
-        <p className="text-[var(--ink)]/50 max-w-sm mx-auto mb-8">
-          Message us on WhatsApp and we&apos;ll help you figure out whether hiring or joining is the right fit.
-        </p>
-        <a
-          href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000"}?text=${encodeURIComponent("Hi! I'd like to know more about the talent network.")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-12 items-center gap-2 rounded-full bg-emerald-500 px-8 font-semibold text-white hover:bg-emerald-600 transition-colors active:scale-95"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-          </svg>
-          Chat on WhatsApp
-        </a>
-      </section>
-      </RevealSection>
     </div>
   );
 }

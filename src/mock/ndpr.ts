@@ -1,4 +1,9 @@
-/* NDPR Compliance Checker — question bank and scoring ───────────────────── */
+/* Data protection checker — question bank and scoring.
+   Based on the Nigeria Data Protection Act 2023 (NDPA), which replaced the
+   NDPR 2019, and the NDPC's General Application and Implementation Directive
+   (GAID) 2025, in force since September 2025. The regulator is the Nigeria
+   Data Protection Commission (NDPC), not NITDA. Review when the NDPC issues
+   new rules. ─────────────────────────────────────────────────────────────── */
 
 export type NDPRAnswer = "yes" | "partial" | "no" | null;
 
@@ -18,16 +23,16 @@ export const NDPR_QUESTIONS: NDPRQuestion[] = [
     id:           "lawful-basis",
     section:      "Lawful Basis",
     question:     "Do you have a documented lawful basis for every type of personal data you collect?",
-    guidance:     "NDPR requires you to identify a lawful basis before processing personal data — consent, contract, legal obligation, vital interest, or legitimate interest.",
+    guidance:     "The NDPA requires a lawful basis before you process personal data: consent, contract, legal obligation, vital interest, public interest or legitimate interest.",
     weight:       3,
     partialLabel: "Some data types have a documented basis, others do not",
-    failAdvice:   "Map all personal data you collect and assign a lawful basis to each. Document this in a data register. Without this, all processing is technically unlawful under NDPR.",
+    failAdvice:   "Map all personal data you collect and assign a lawful basis to each. Document this in a data register. Without this, processing is unlawful under the NDPA.",
   },
   {
     id:           "consent",
     section:      "Lawful Basis",
     question:     "When you rely on consent, is it freely given, specific, informed, and unambiguous?",
-    guidance:     "Pre-ticked boxes, bundled consent, or vague language (\"we may use your data\") do not meet the NDPR standard for valid consent.",
+    guidance:     "Pre-ticked boxes, bundled consent, or vague language (\"we may use your data\") do not meet the NDPA standard for valid consent.",
     weight:       3,
     partialLabel: "Consent is obtained but the language is vague or bundled with T&Cs",
     failAdvice:   "Redesign your consent flows. Use a separate, unticked checkbox with a plain-English description of exactly what you're collecting and why. Store records of when and how consent was given.",
@@ -56,7 +61,7 @@ export const NDPR_QUESTIONS: NDPRQuestion[] = [
     id:           "retention-policy",
     section:      "Privacy Notice",
     question:     "Do you have a documented data retention schedule specifying how long each type of data is kept?",
-    guidance:     "Keeping data indefinitely \"in case it's useful\" violates NDPR's storage limitation principle. You must define and enforce retention periods.",
+    guidance:     "Keeping data indefinitely \"in case it's useful\" breaks the NDPA's storage limitation principle. You must define and enforce retention periods.",
     weight:       1,
     partialLabel: "A general retention policy exists but it is not enforced technically (data is still kept longer)",
     failAdvice:   "Create a data retention schedule — e.g., support tickets deleted after 2 years, user accounts after 5 years of inactivity. Implement automated deletion or anonymisation at those points.",
@@ -66,11 +71,11 @@ export const NDPR_QUESTIONS: NDPRQuestion[] = [
   {
     id:           "access-right",
     section:      "Data Subject Rights",
-    question:     "Can users request and receive a copy of all personal data you hold about them within 72 hours?",
-    guidance:     "This is the right of access. NDPR requires you to provide data in a commonly used, machine-readable format without charging a fee for the first request.",
+    question:     "Can users request and promptly receive a copy of all personal data you hold about them?",
+    guidance:     "This is the right of access under the NDPA. Users can also ask for their data in a commonly used, machine-readable format (data portability).",
     weight:       2,
     partialLabel: "Users can request data but the process is manual, slow, or incomplete",
-    failAdvice:   "Build or buy a Subject Access Request (SAR) process. At minimum, a form that routes to a responsible person who can pull and deliver all stored data within 72 hours.",
+    failAdvice:   "Build or buy a Subject Access Request (SAR) process. At minimum, a form that routes to a responsible person who can pull and deliver all stored data without undue delay.",
   },
   {
     id:           "deletion-right",
@@ -99,16 +104,16 @@ export const NDPR_QUESTIONS: NDPRQuestion[] = [
     guidance:     "HTTPS is the baseline. At-rest encryption means your database and file storage are encrypted, not just the connection to them.",
     weight:       3,
     partialLabel: "HTTPS is in place but data at rest is not encrypted",
-    failAdvice:   "Enable database encryption immediately. On Supabase or PostgreSQL, use pgcrypto for sensitive columns. Ensure all S3/file storage buckets are encrypted. This is both an NDPR and a PCI requirement.",
+    failAdvice:   "Enable database encryption immediately. On Supabase or PostgreSQL, use pgcrypto for sensitive columns. Ensure all S3/file storage buckets are encrypted. The NDPA requires appropriate security measures, and encryption is the first one a regulator will ask about.",
   },
   {
     id:           "breach-plan",
     section:      "Security",
     question:     "Do you have a documented data breach response plan, and can you detect a breach within 72 hours?",
-    guidance:     "NDPR requires notifying NITDA within 72 hours of discovering a breach. Without monitoring in place, you may not even know a breach has occurred.",
+    guidance:     "The NDPA requires you to notify the NDPC within 72 hours of becoming aware of a breach, and to tell affected users without delay where the risk to them is high. Without monitoring, you may not even know a breach happened.",
     weight:       2,
     partialLabel: "A plan exists on paper but detection tooling (alerts, logs) is not in place",
-    failAdvice:   "Set up database query logging, failed authentication alerting, and unusual traffic monitoring. Write a breach response runbook: who gets called, what gets shut down, what NITDA is notified. Test it annually.",
+    failAdvice:   "Set up database query logging, failed authentication alerting, and unusual traffic monitoring. Write a breach response runbook: who gets called, what gets shut down, how the NDPC and affected users are told. Test it annually.",
   },
   {
     id:           "access-controls",
@@ -125,10 +130,10 @@ export const NDPR_QUESTIONS: NDPRQuestion[] = [
     id:           "dpo",
     section:      "Data Governance",
     question:     "Have you appointed a Data Protection Officer (DPO) or designated a responsible person for data protection?",
-    guidance:     "Organisations processing personal data of more than 1,000 individuals per month must appoint a DPO. Smaller organisations should still designate a responsible person.",
+    guidance:     "Data controllers and processors of major importance must appoint a DPO under the NDPA. Smaller organisations should still name a responsible person.",
     weight:       2,
     partialLabel: "Someone is informally responsible for data protection but has no formal mandate or training",
-    failAdvice:   "Formally appoint a DPO (or responsible person for smaller orgs). Provide NDPR training. Register them with NITDA. This person must have direct access to senior management and cannot be overruled on data protection matters.",
+    failAdvice:   "Formally appoint a DPO (or responsible person for smaller orgs). Give them data protection training. This person must have direct access to senior management and cannot be overruled on data protection matters.",
   },
   {
     id:           "third-party-agreements",
@@ -143,27 +148,27 @@ export const NDPR_QUESTIONS: NDPRQuestion[] = [
     id:           "international-transfer",
     section:      "Data Governance",
     question:     "If you transfer personal data outside Nigeria, do you have appropriate safeguards in place?",
-    guidance:     "Using AWS US-East, Stripe, or US-based analytics tools means data leaves Nigeria. NDPR requires adequate safeguards (e.g., Standard Contractual Clauses, adequacy decisions).",
+    guidance:     "Using AWS US-East, Stripe, or US-based analytics tools means data leaves Nigeria. The NDPA only allows transfers with a lawful basis, such as an adequate level of protection in the destination, approved contract clauses or binding corporate rules, or the user's informed consent.",
     weight:       2,
     partialLabel: "We use international services but have not formally documented transfer safeguards",
     failAdvice:   "Map all international data flows. For each, identify the safeguard: DPA with SCC, EU adequacy decision, or equivalent. Document this in your data register. Hosting in an African or EU region where possible reduces this exposure.",
   },
 
-  /* ── Section 6: NITDA Compliance ────────────────────────────────────────── */
+  /* ── Section 6: NDPC registration and filing ────────────────────────────── */
   {
-    id:           "nitda-audit",
-    section:      "NITDA Filing",
-    question:     "Have you filed your annual Data Protection Audit report with NITDA (or commissioned a licensed auditor)?",
-    guidance:     "All organisations processing personal data in Nigeria must file an annual Data Protection Audit report with NITDA. Failure to file attracts a fine of ₦2M or 2% of annual gross revenue.",
+    id:           "ndpc-registration",
+    section:      "NDPC Filing",
+    question:     "Have you checked whether you are of \"major importance\" and, if so, registered with the NDPC and filed your annual Compliance Audit Return?",
+    guidance:     "Organisations that process a lot of Nigerians' data, or sensitive data, are \"of major importance\". They must register with the NDPC and file a Compliance Audit Return each year, by 31 March, through a licensed Data Protection Compliance Organisation (DPCO). If you checked and it doesn't apply to you, answer Yes.",
     weight:       3,
-    partialLabel: "We have started the process but have not yet filed",
-    failAdvice:   "This is the most direct NDPR compliance action with a financial penalty. Engage a NITDA-licensed Data Protection Compliance Organisation (DPCO) to conduct your audit and file on your behalf. We can refer you to one.",
+    partialLabel: "We know we're of major importance but haven't registered or filed yet",
+    failAdvice:   "Check the GAID 2025 thresholds for major importance. If you meet them, register with the NDPC and engage a licensed DPCO to run your audit and file it. Missing this can lead to compliance orders and fines.",
   },
   {
     id:           "dpia",
-    section:      "NITDA Filing",
+    section:      "NDPC Filing",
     question:     "Have you conducted a Data Protection Impact Assessment (DPIA) for high-risk processing activities?",
-    guidance:     "A DPIA is required before starting any processing that is likely to result in a high risk to individuals — e.g., large-scale health data, biometric processing, or systematic tracking of individuals.",
+    guidance:     "Under the NDPA, a DPIA is required before starting any processing that is likely to result in a high risk to individuals — e.g., large-scale health data, biometric processing, or systematic tracking of individuals.",
     weight:       1,
     partialLabel: "A DPIA has been done for some activities but not all high-risk ones",
     failAdvice:   "Identify all high-risk processing activities in your product. For each, conduct a DPIA: document the purpose, necessity, risks, and mitigations. File with your DPO. This is both a legal requirement and genuinely good risk management.",

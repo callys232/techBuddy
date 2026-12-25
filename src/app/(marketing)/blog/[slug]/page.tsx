@@ -88,7 +88,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         {/* Tags / related */}
         <div className="mt-12 flex flex-wrap gap-2">
-          {["Nigeria Tech", post.category, "TechAgency"].map((tag) => (
+          {["Nigeria Tech", post.category, "TechBuddy"].map((tag) => (
             <span
               key={tag}
               className="font-mono text-xs rounded-full border border-[var(--border)] px-3 py-1 text-[var(--ink)]/50"
