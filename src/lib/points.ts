@@ -1,23 +1,23 @@
 import { createServerClient } from "@/lib/supabase/client";
 
-/** Earn amounts — tune here, not scattered across call sites. */
+/** Earn amounts — tune here, not scattered across call sites. Only rules
+ *  that something actually awards belong here: listing an earn method that
+ *  never pays out is a broken promise to the user. */
 export const POINTS_RULES = {
   watchAd: 10,
-  toolUse: 5,
-  referral: 100,
-  subscribe: 250,
 } as const;
 
 /** Crypto top-up conversion — 100 points per $1. */
 export const POINTS_PER_USD = 100;
 export const TOPUP_PRESETS_USD = [5, 10, 25, 50] as const;
 
-/** What points can actually buy — the "closed loop." Redeeming debits the
- *  ledger; what it unlocks is enforced by whatever calls redeemPoints(). */
+/** What points can buy. Every reward here must be delivered by
+ *  fulfillReward() when it's redeemed. The premium resume templates are sold
+ *  in the store (a permanent unlock), so they aren't duplicated here.
+ *  A month of Premium costs the same in points as paying directly ($5). */
 export const POINTS_REWARDS = [
-  { id: "premium-template-unlock", label: "Unlock 1 premium resume template (this download only)", cost: 300 },
-  { id: "resume-premium-month",    label: "1 month of Resume Premium",                              cost: 1200 },
-  { id: "quote-discount-10",       label: "₦50k off your next project quote",                        cost: 2000 },
+  { id: "resume-premium-month", label: "1 month of TechBuddy Premium",     cost: 500 },
+  { id: "quote-discount-10",    label: "₦50k off your next project quote", cost: 2000 },
 ] as const;
 
 export type RewardId = (typeof POINTS_REWARDS)[number]["id"];
@@ -71,11 +71,9 @@ export async function countTodayTransactions(email: string, reason: string): Pro
   return count ?? 0;
 }
 
-/** Grants what a reward actually unlocks. Only "resume-premium-month" has an
- *  automatic effect (activates/extends the subscriptions row); the other
- *  rewards are ledger-only — fulfilled manually (template unlock flag on
- *  next download, quote discount applied by sales) since they're one-off
- *  and don't have a standing table to flip. */
+/** Grants what a reward unlocks. Premium extends the subscriptions row; the
+ *  quote discount is delivered by the redeem route (a code emailed to the
+ *  customer and the team), since it's applied by a person at quote time. */
 export async function fulfillReward(email: string, rewardId: RewardId): Promise<void> {
   if (rewardId !== "resume-premium-month") return;
 
@@ -95,7 +93,7 @@ export async function fulfillReward(email: string, rewardId: RewardId): Promise<
   const periodEnd = new Date(base.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
   await supabase.from("subscriptions").upsert(
-    { email: normalized, status: "active", plan: "Resume Premium (Points)", current_period_end: periodEnd },
+    { email: normalized, status: "active", plan: "TechBuddy Premium (points)", current_period_end: periodEnd },
     { onConflict: "email" }
   );
 }

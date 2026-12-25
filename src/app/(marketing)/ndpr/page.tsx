@@ -4,8 +4,8 @@ import Link from "next/link";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
-  title: "NDPR Compliance Statement",
-  description: "TechBuddy's compliance with the Nigeria Data Protection Regulation (NDPR) and Nigeria Data Protection Act 2023.",
+  title: "Data Protection Statement (NDPA 2023)",
+  description: "How TechBuddy handles personal data under the Nigeria Data Protection Act 2023 and the NDPC's GAID 2025.",
 };
 
 const LAST_UPDATED = "1 June 2026";
@@ -16,14 +16,14 @@ export default function NdprPage() {
       <PageVectors variant="minimal" intensity={0.5} />
       <div className="relative z-10 mx-auto max-w-3xl px-[var(--container-px)] py-[var(--section-y)]">
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">Legal · Compliance</span>
-        <h1 className="mt-3 font-display text-4xl font-extrabold text-[var(--ink)] mb-2">NDPR Compliance Statement</h1>
+        <h1 className="mt-3 font-display text-4xl font-extrabold text-[var(--ink)] mb-2">Data Protection Statement</h1>
         <p className="text-sm text-[var(--ink)]/40 mb-10">Last updated: {LAST_UPDATED}</p>
 
         <div className="space-y-10 text-[var(--ink)]/75 text-[15px] leading-[1.85]">
 
           <div className="rounded-xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-5">
             <p className="text-sm text-[var(--ink)]/80">
-              This statement covers TechBuddy Africa&apos;s compliance with the <strong className="text-[var(--ink)]">Nigeria Data Protection Regulation 2019 (NDPR)</strong> and the <strong className="text-[var(--ink)]">Nigeria Data Protection Act 2023 (NDPA)</strong>, which together form the primary data protection framework for Nigeria. We also build NDPR/NDPA compliance into every product we ship for clients.
+              This statement covers TechBuddy Africa&apos;s compliance with the <strong className="text-[var(--ink)]">Nigeria Data Protection Act 2023 (NDPA)</strong>, which replaced the NDPR 2019, and the Nigeria Data Protection Commission&apos;s <strong className="text-[var(--ink)]">General Application and Implementation Directive (GAID) 2025</strong>. We also build NDPA compliance into every product we ship for clients.
             </p>
           </div>
 
@@ -48,8 +48,8 @@ export default function NdprPage() {
                   body: "All personal data is encrypted at rest (AES-256) and transmitted exclusively over TLS 1.3. We do not store plaintext passwords or card numbers.",
                 },
                 {
-                  title: "Data residency",
-                  body: "Primary data storage is within infrastructure that complies with NDPA guidance on data residency for Nigerian citizens' personal data.",
+                  title: "Data stored outside Nigeria",
+                  body: "Some of the services we use (hosting, database, email) may store data outside Nigeria. Where that happens we rely on the transfer bases the NDPA allows and use providers with strong security and contractual safeguards.",
                 },
                 {
                   title: "Access controls",
@@ -57,7 +57,7 @@ export default function NdprPage() {
                 },
                 {
                   title: "Breach notification",
-                  body: "In the event of a data breach, we are committed to notifying NITDA within 72 hours and affected data subjects within 7 days, as required by the NDPA.",
+                  body: "If a breach puts your data at risk, we will notify the Nigeria Data Protection Commission (NDPC) within 72 hours of becoming aware of it, and tell affected people without delay where the risk to them is high, as the NDPA requires.",
                 },
                 {
                   title: "Third-party processor agreements",
@@ -87,9 +87,9 @@ export default function NdprPage() {
 
           <RevealSection>
           <section>
-            <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">NDPR compliance in client projects</h2>
+            <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">Data protection in client projects</h2>
             <p>
-              Every product we build for clients includes NDPR/NDPA compliance as a default, not an optional add-on. This includes: privacy policy templates, consent capture flows, data deletion workflows, cookie consent banners, and secure data handling practices. We will advise clients on their specific compliance obligations during the discovery phase.
+              Every product we build for clients includes NDPA data protection basics as a default, not an optional add-on. This includes: privacy policy templates, consent capture flows, data deletion workflows, cookie consent banners, and secure data handling practices. We will advise clients on their specific compliance obligations during the discovery phase.
             </p>
           </section>
           </RevealSection>

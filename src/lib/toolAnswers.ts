@@ -83,7 +83,7 @@ export function resultHeadline(slug: string, raw: Raw): Headline | null {
       const a = cleanNDPRAnswers(raw);
       if (!a) return null;
       const r = scoreNDPR(a);
-      return { title: `NDPR compliance: ${r.score}/100`, subtitle: `${r.gradeLabel}. Check your product in 16 questions.` };
+      return { title: `Data protection (NDPA): ${r.score}/100`, subtitle: `${r.gradeLabel}. Check your product in 16 questions.` };
     }
     case "timeline-estimator": {
       const sel = cleanTimelineSelections(raw);

@@ -114,7 +114,7 @@ const SERVICE_DETAIL: Record<string, {
   },
   "security-pentesting": {
     tagline: "Find your vulnerabilities before attackers do",
-    problem: "NDPR fines can reach ₦10M or 2% of annual revenue. A data breach is worse. We run structured penetration tests against your product, report every finding with a severity rating and a fix, and verify that the fixes work.",
+    problem: "Under the Nigeria Data Protection Act, fines can reach ₦10M or 2% of annual revenue. A data breach is worse. We run structured penetration tests against your product, report every finding with a severity rating and a fix, and verify that the fixes work.",
     deliverables: ["OWASP Top 10 assessment", "API security review", "Authentication & session management audit", "Database exposure check", "NDPR compliance gap analysis", "Severity-rated findings report (PDF)", "Re-test after fixes are applied"],
     whoFor: ["Fintech companies handling user funds", "Healthcare platforms storing patient data", "Any product about to launch publicly", "Companies that have never had a security review"],
     faqs: [

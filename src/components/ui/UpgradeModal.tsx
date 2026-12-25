@@ -141,6 +141,12 @@ export function UpgradeModal({ email, onClose, feature }: { email: string; onClo
               {busy ? <IconLoader2 size={16} className="animate-spin" /> : <IconCrown size={16} />}
               {busy ? "Redirecting to checkout…" : `Upgrade — ${PAYMENT_PROVIDERS.find((p) => p.id === provider)!.price}`}
             </button>
+            <p className="mt-2 text-center text-[11px] leading-snug text-[var(--ink-faint)]">
+              {provider === "crypto"
+                ? "One month, paid once. It doesn't renew."
+                : "Renews monthly until you cancel. Cancel anytime from your dashboard; you keep Premium until the end of the month you paid for."}{" "}
+              <a href="/terms#premium" className="underline underline-offset-2 hover:text-[var(--ink)]">Terms</a>
+            </p>
 
             {pointsCost !== null && (
               <>

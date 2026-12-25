@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
   const { data: subscription } = await supabase
     .from("subscriptions")
-    .select("status, plan, current_period_end")
+    .select("status, plan, current_period_end, paystack_subscription_code, paystack_customer_code")
     .eq("email", email)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -30,7 +30,15 @@ export async function GET(req: NextRequest) {
   const purchases = await listPurchases(email);
 
   return NextResponse.json({
-    subscription: subscription ?? null,
+    // Only card/PayPal plans renew; crypto and points time just runs out.
+    subscription: subscription
+      ? {
+          status: subscription.status,
+          plan: subscription.plan,
+          current_period_end: subscription.current_period_end,
+          renews: subscription.status === "active" && !!(subscription.paystack_subscription_code || subscription.paystack_customer_code),
+        }
+      : null,
     points: { balance, rewards: POINTS_REWARDS, transactions: transactions ?? [] },
     purchases,
   });

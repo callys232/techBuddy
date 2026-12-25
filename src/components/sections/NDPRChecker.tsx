@@ -122,7 +122,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
         {/* Score card */}
         <div className="glass rounded-[var(--radius-card)] border border-[var(--border)] p-8 text-center">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)] mb-6">
-            Your NDPR Compliance Score
+            Your data protection score
           </p>
           <ScoreRing score={result.score} color={result.gradeColor} />
           <div className="flex items-center justify-center gap-2 mt-4">
@@ -209,13 +209,13 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
         <ResultActions
           tool="ndpr-checker"
           answers={answers}
-          shareText={`Our NDPR compliance score: ${result.score}/100. Check yours in 16 questions:`}
+          shareText={`Our Nigeria data protection (NDPA) score: ${result.score}/100. Check yours in 16 questions:`}
           summary={{ score: result.score, grade: result.grade, criticalGaps: result.critical.length }}
           selections={Object.fromEntries(NDPR_QUESTIONS.map((q) => [q.question, answers[q.id] ?? "no"]))}
           primary={{
             label: result.grade === "compliant" ? "Keep it that way as you grow" : "Get the technical gaps fixed",
             hint: "Consent flows, data deletion, access controls and secure storage, done alongside your legal adviser.",
-            href: quoteHref({ from: "NDPR Checker", note: `NDPR score ${result.score}/100 (${result.grade}). ${result.critical.length} critical gaps.` }),
+            href: quoteHref({ from: "Data protection checker", note: `NDPA score ${result.score}/100 (${result.grade}). ${result.critical.length} critical gaps.` }),
           }}
           next={[
             { label: "Free audit of your site", hint: "Reviewed by an engineer", href: "/tools/free-audit" },
@@ -271,7 +271,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
           </h2>
           {currentQ?.weight === 3 && (
             <span className="inline-flex items-center gap-1 text-[10px] font-mono text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded-full mb-3">
-              <IconAlertCircle size={9} /> Critical NDPR requirement
+              <IconAlertCircle size={9} /> Critical NDPA requirement
             </span>
           )}
           <p className="text-sm text-[var(--ink)]/45 mb-6 leading-relaxed">{currentQ?.guidance}</p>

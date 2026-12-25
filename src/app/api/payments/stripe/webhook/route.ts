@@ -94,7 +94,9 @@ export async function POST(req: Request) {
         await supabase
           .from("subscriptions")
           .update({
-            status: sub.status === "active" ? "active" : sub.cancel_at_period_end ? "non-renewing" : "inactive",
+            // A cancelled-at-period-end subscription is still "active" to Stripe
+            // until it ends, so check the cancel flag first.
+            status: sub.cancel_at_period_end && sub.status === "active" ? "non-renewing" : sub.status === "active" ? "active" : "inactive",
             current_period_end: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
           })
           .eq("email", email);

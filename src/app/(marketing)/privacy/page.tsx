@@ -104,7 +104,7 @@ export default function PrivacyPage() {
               <li>Request erasure of your data ("right to be forgotten")</li>
               <li>Withdraw consent at any time (for consent-based processing)</li>
               <li>Object to processing based on legitimate interests</li>
-              <li>Lodge a complaint with NITDA (Nigeria&apos;s data protection authority)</li>
+              <li>Lodge a complaint with the Nigeria Data Protection Commission (NDPC), Nigeria&apos;s data protection regulator</li>
             </ul>
             <p className="mt-3">To exercise any of these rights, email us at <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong>. We will respond within 30 days.</p>
           </section>

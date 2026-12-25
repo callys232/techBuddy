@@ -58,7 +58,36 @@ function visibleText(buffer: string): string {
 /* Keep backward-compat with old QUOTE format */
 const QUOTE_RE = /---QUOTE_START---\s*([\s\S]*?)\s*---QUOTE_END---/;
 
+/** The scope comes from the model, so check its shape before showing it:
+ *  a missing or garbled price range hides the card instead of showing "NaN". */
+function checkQuote(q: QuoteSummary | null): QuoteSummary | null {
+  if (!q || typeof q !== "object") return null;
+  const min = Number(q.estimatedRange?.min);
+  const max = Number(q.estimatedRange?.max);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min <= 0 || max <= 0) return null;
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  return {
+    ...q,
+    businessNeed: str(q.businessNeed),
+    targetUser: str(q.targetUser),
+    coreFeature: str(q.coreFeature),
+    recommendedServices: list(q.recommendedServices),
+    phase1: list(q.phase1),
+    phase2: list(q.phase2),
+    estimatedRange: { min: Math.min(min, max), max: Math.max(min, max) },
+    timeline: str(q.timeline),
+    africanContextNotes: str(q.africanContextNotes),
+    nextStep: str(q.nextStep),
+  };
+}
+
 function parseScope(text: string): { clean: string; quote: QuoteSummary | null } {
+  const r = parseScopeRaw(text);
+  return { clean: r.clean, quote: checkQuote(r.quote) };
+}
+
+function parseScopeRaw(text: string): { clean: string; quote: QuoteSummary | null } {
   const scopeMatch = SCOPE_RE.exec(text);
   if (scopeMatch) {
     try {
@@ -168,7 +197,7 @@ const STAGE_DOTS: Record<Stage, number> = {
 const GREETING: Message = {
   role: "assistant",
   content:
-    "Hi! I'm your project scoping assistant 🎯\n\nTell me: what problem are you trying to solve for your customers? (Don't tell me the solution yet — start with the problem.)",
+    "Hi! I'm TechBuddy's AI scoping assistant 🎯 A person on the team reads every scope you send.\n\nTell me: what problem are you trying to solve for your customers? (Don't tell me the solution yet — start with the problem.)",
 };
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
@@ -343,6 +372,7 @@ export function AgentWidget() {
               <div className="flex-1 min-w-0">
                 <p className="font-heading font-semibold text-[var(--ink)] text-sm leading-none">
                   Project Scoping Assistant
+                  <span className="ml-1.5 rounded bg-[var(--brand)]/15 px-1.5 py-0.5 align-middle font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--brand)]">AI</span>
                 </p>
 
                 {/* Progress indicator */}
@@ -371,7 +401,6 @@ export function AgentWidget() {
                 </div>
               </div>
 
-              <span className="flex h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -489,6 +518,9 @@ export function AgentWidget() {
                     </span>
                     <span className="font-mono text-[10px] text-[var(--ink)]/35">{quote.timeline}</span>
                   </div>
+                  <p className="text-[10.5px] leading-snug text-[var(--ink)]/45">
+                    Rough AI estimate, not a quote. The team confirms the price and timeline after a short call.
+                  </p>
 
                   {/* Action buttons */}
                   <div className="flex flex-col gap-2 pt-1">

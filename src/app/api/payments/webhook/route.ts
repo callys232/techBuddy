@@ -60,14 +60,17 @@ export async function POST(req: Request) {
     switch (event.event) {
       case "charge.success":
       case "subscription.create":
+        // charge.success has no subscription code or next payment date, so
+        // only send the fields this event actually carries; otherwise a late
+        // charge.success would wipe the code that cancelling depends on.
         await supabase.from("subscriptions").upsert(
           {
             email,
             status: "active",
-            plan: plan?.name ?? "Resume Premium",
-            paystack_customer_code: event.data.customer?.customer_code ?? null,
-            paystack_subscription_code: event.data.subscription_code ?? null,
-            current_period_end: event.data.next_payment_date ?? null,
+            plan: plan?.name ?? "TechBuddy Premium",
+            ...(event.data.customer?.customer_code ? { paystack_customer_code: event.data.customer.customer_code } : {}),
+            ...(event.data.subscription_code ? { paystack_subscription_code: event.data.subscription_code } : {}),
+            ...(event.data.next_payment_date ? { current_period_end: event.data.next_payment_date } : {}),
           },
           { onConflict: "email" }
         );
@@ -77,7 +80,14 @@ export async function POST(req: Request) {
         await supabase.from("subscriptions").update({ status: "non-renewing" }).eq("email", email);
         break;
 
-      case "subscription.disable":
+      case "subscription.disable": {
+        // A customer who cancels keeps what they paid for until it runs out.
+        const { data: row } = await supabase.from("subscriptions").select("current_period_end").eq("email", email).maybeSingle();
+        const paidUntil = row?.current_period_end ? new Date(row.current_period_end).getTime() : 0;
+        await supabase.from("subscriptions").update({ status: paidUntil > Date.now() ? "non-renewing" : "inactive" }).eq("email", email);
+        break;
+      }
+
       case "invoice.payment_failed":
         await supabase.from("subscriptions").update({ status: "inactive" }).eq("email", email);
         break;

@@ -6,16 +6,16 @@ import { cleanNDPRAnswers } from "@/lib/toolAnswers";
 import { decodeAnswers } from "@/lib/toolShare";
 
 const BASE: Metadata = {
-  title: "NDPR Compliance Checker — How Compliant Is Your Nigerian Product?",
+  title: "Nigeria Data Protection Checker (NDPA 2023, formerly NDPR) — Free Self-Assessment",
   description:
-    "Answer 16 questions and get an instant NDPR compliance score, gap analysis with legal context, and priority actions. Built specifically for Nigerian businesses and startups.",
+    "Answer 16 questions and get an instant score against the Nigeria Data Protection Act 2023 and the NDPC's GAID 2025, with your gaps and what to fix first. Built for Nigerian businesses and startups.",
   keywords: [
     "NDPR compliance Nigeria", "data protection Nigeria checker",
-    "NITDA compliance audit", "Nigerian data privacy self-assessment",
+    "NDPA 2023 compliance", "NDPC compliance audit return", "Nigerian data privacy self-assessment",
     "NDPR gap analysis", "data protection officer Nigeria",
   ],
   openGraph: {
-    title: "Free NDPR Compliance Checker | TechBuddy Africa",
+    title: "Free Nigeria Data Protection (NDPA) Checker | TechBuddy Africa",
     description: "16 questions. Instant compliance score. Specific gaps and what to do about them.",
   },
 };

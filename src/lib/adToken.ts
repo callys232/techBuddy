@@ -16,13 +16,45 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
+/** Points are only paid for a sponsored video when the ad network confirms
+ *  the view server to server. Both the embed and the postback secret must be
+ *  set; without them the "watch a video" option is switched off entirely,
+ *  instead of paying out for a countdown with no ad. */
+export function adVerificationConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_AD_SCRIPT_URL && process.env.AD_POSTBACK_SECRET && process.env.AD_TOKEN_SECRET);
+}
+
 /** Issues an opaque, tamper-evident token binding an email, start timestamp,
- *  and a random jti — the jti is what makes the token single-use once it's
+ *  and a random jti. The jti is passed to the ad network as its sub id, comes
+ *  back in the network's postback, and makes the token single-use once it's
  *  recorded in used_ad_tokens at claim time. */
-export function issueWatchToken(email: string): string {
-  const payload = JSON.stringify({ email: email.toLowerCase().trim(), startedAt: Date.now(), jti: randomUUID() });
+export function issueWatchToken(email: string): { token: string; jti: string } {
+  const jti = randomUUID();
+  const payload = JSON.stringify({ email: email.toLowerCase().trim(), startedAt: Date.now(), jti });
   const encoded = Buffer.from(payload, "utf8").toString("base64url");
-  return `${encoded}.${sign(encoded)}`;
+  return { token: `${encoded}.${sign(encoded)}`, jti };
+}
+
+/** Checks the postback's shared secret in constant time. */
+export function postbackSecretMatches(given: string | null): boolean {
+  const expected = process.env.AD_POSTBACK_SECRET;
+  if (!expected || !given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Records the ad network's confirmation that the view for this jti happened. */
+export async function recordVerifiedAdView(jti: string, networkRef: string | null): Promise<void> {
+  const supabase = createServerClient();
+  const { error } = await supabase.from("verified_ad_views").insert({ jti, network_ref: networkRef });
+  if (error && error.code !== "23505") throw new Error(error.message);
+}
+
+export async function isAdViewVerified(jti: string): Promise<boolean> {
+  const supabase = createServerClient();
+  const { data } = await supabase.from("verified_ad_views").select("jti").eq("jti", jti).maybeSingle();
+  return !!data;
 }
 
 /** Verifies signature + minimum elapsed watch time. Returns the bound email

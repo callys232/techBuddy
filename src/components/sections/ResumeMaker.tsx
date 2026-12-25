@@ -362,6 +362,9 @@ export function ResumeMaker() {
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [subscribed, setSubscribed] = useState(false);
+  // Bought the permanent template unlock in the store (no subscription).
+  const [templatesUnlocked, setTemplatesUnlocked] = useState(false);
+  const hasPremiumTemplates = subscribed || templatesUnlocked;
   const [suggestions, setSuggestions] = useState<string[] | null>(null);
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
@@ -377,6 +380,7 @@ export function ResumeMaker() {
           const res = await authFetch("/api/subscription/status");
           const json = await res.json();
           setSubscribed(!!json.active);
+          setTemplatesUnlocked(!!json.templatesUnlocked);
         }
       } catch {
         // not signed in yet — fine, gates re-check on download/upgrade actions
@@ -436,7 +440,7 @@ export function ResumeMaker() {
 
   const selectTemplate = (t: ResumeTemplate) => {
     const meta = RESUME_TEMPLATES.find((m) => m.id === t);
-    if (meta?.premium && !subscribed) {
+    if (meta?.premium && !hasPremiumTemplates) {
       if (!userEmail) { setShowAuthModal(true); return; }
       setShowUpgradeModal(true);
       return;
@@ -448,7 +452,7 @@ export function ResumeMaker() {
 
   const runAiSuggestions = async () => {
     if (!userEmail) { setShowAuthModal(true); return; }
-    if (!subscribed) { setShowUpgradeModal(true); return; }
+    if (!hasPremiumTemplates) { setShowUpgradeModal(true); return; }
     setSuggestLoading(true);
     setSuggestError(null);
     try {
@@ -707,9 +711,9 @@ export function ResumeMaker() {
                     disabled={suggestLoading}
                     className="w-full flex items-center justify-center gap-2 border border-amber-400/40 text-amber-400 hover:bg-amber-400/10 disabled:opacity-60 rounded-lg py-2.5 text-sm font-semibold transition-colors"
                   >
-                    {suggestLoading ? <IconLoader2 size={15} className="animate-spin" /> : subscribed ? <IconSparkles size={15} /> : <IconLock size={13} />}
+                    {suggestLoading ? <IconLoader2 size={15} className="animate-spin" /> : hasPremiumTemplates ? <IconSparkles size={15} /> : <IconLock size={13} />}
                     {suggestLoading ? "Reviewing your resume…" : "Get AI suggestions"}
-                    {!subscribed && <span className="text-[10px] font-mono uppercase tracking-wide ml-1">Premium</span>}
+                    {!hasPremiumTemplates && <span className="text-[10px] font-mono uppercase tracking-wide ml-1">Premium</span>}
                   </button>
                   {suggestError && <p className="text-xs text-rose-400 mt-2">{suggestError}</p>}
                   {suggestions && (
@@ -743,7 +747,7 @@ export function ResumeMaker() {
             <span className="text-xs text-[var(--ink)]/50 font-medium shrink-0">Template:</span>
             <div className="flex gap-1.5 flex-wrap">
               {RESUME_TEMPLATES.map((t) => {
-                const locked = t.premium && !subscribed;
+                const locked = t.premium && !hasPremiumTemplates;
                 return (
                   <button
                     key={t.id}

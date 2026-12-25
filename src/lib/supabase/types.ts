@@ -268,6 +268,38 @@ export interface Database {
         };
         Relationships: [];
       };
+      processed_payments: {
+        Row: {
+          id: string;
+          email: string;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          email: string;
+        };
+        Update: {
+          id?: string;
+          email?: string;
+        };
+        Relationships: [];
+      };
+      verified_ad_views: {
+        Row: {
+          jti: string;
+          network_ref: string | null;
+          verified_at: string;
+        };
+        Insert: {
+          jti: string;
+          network_ref?: string | null;
+        };
+        Update: {
+          jti?: string;
+          network_ref?: string | null;
+        };
+        Relationships: [];
+      };
       rate_limits: {
         Row: {
           key: string;

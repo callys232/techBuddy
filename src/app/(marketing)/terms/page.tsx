@@ -50,6 +50,25 @@ export default function TermsPage() {
             <p className="mt-3">
               Late payments (beyond 14 days of invoice date) may attract a 2% monthly interest charge. We reserve the right to suspend work on active projects where invoices are overdue by more than 30 days.
             </p>
+
+            <h3 id="premium" className="mt-6 mb-2 scroll-mt-28 font-display text-base font-bold text-[var(--ink)]">TechBuddy Premium subscriptions</h3>
+            <p>
+              Premium costs ₦2,500 a month when paid by card or bank through Paystack, or $5 a month through Stripe or PayPal. It unlocks the premium tools: the AI business plan generator, the premium website audit and its PDF, premium resume templates and AI resume suggestions.
+            </p>
+            <p className="mt-3">
+              <strong className="text-[var(--ink)]">Renewal.</strong> Card, bank and PayPal subscriptions renew automatically every month, on the same day you first paid, until you cancel. A crypto payment buys one month and does not renew. If we ever change the price, we will email you at least 30 days before it affects your next renewal.
+            </p>
+            <p className="mt-3">
+              <strong className="text-[var(--ink)]">Cancelling.</strong> Cancel anytime from your <a href="/dashboard" className="text-[var(--brand)] hover:underline">dashboard</a>, or by emailing hello@techbuddy.ng. You won&apos;t be charged again, and Premium stays on until the end of the month you&apos;ve already paid for.
+            </p>
+            <p className="mt-3">
+              <strong className="text-[var(--ink)]">Refunds.</strong> If a renewal goes through that you meant to cancel, email us within 7 days and we&apos;ll refund it, provided you haven&apos;t used a premium feature since it renewed. Otherwise payments for a month already started aren&apos;t refundable. This doesn&apos;t affect any rights you have under consumer protection law.
+            </p>
+
+            <h3 className="mt-6 mb-2 font-display text-base font-bold text-[var(--ink)]">Points</h3>
+            <p>
+              Points can be bought with crypto (100 points per $1) and spent on the rewards listed in your dashboard and in our store. Points have no cash value and can&apos;t be withdrawn, exchanged for money or transferred to another account. Top-ups are non-refundable once credited, except where the law requires otherwise. A quote discount bought with points is applied by our team when we send your next quote; quote the code we email you.
+            </p>
           </section>
           </RevealSection>
 

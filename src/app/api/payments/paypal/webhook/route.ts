@@ -77,7 +77,14 @@ export async function POST(req: Request) {
         );
         break;
 
-      case "BILLING.SUBSCRIPTION.CANCELLED":
+      case "BILLING.SUBSCRIPTION.CANCELLED": {
+        // PayPal stops billing at once, but the customer paid for this period.
+        const { data: row } = await supabase.from("subscriptions").select("current_period_end").eq("email", email).maybeSingle();
+        const paidUntil = row?.current_period_end ? new Date(row.current_period_end).getTime() : 0;
+        await supabase.from("subscriptions").update({ status: paidUntil > Date.now() ? "non-renewing" : "inactive" }).eq("email", email);
+        break;
+      }
+
       case "BILLING.SUBSCRIPTION.SUSPENDED":
       case "BILLING.SUBSCRIPTION.EXPIRED":
       case "PAYMENT.SALE.DENIED":
