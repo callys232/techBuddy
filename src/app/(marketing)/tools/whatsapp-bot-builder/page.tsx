@@ -4,9 +4,9 @@ import { ToolShell } from "@/components/tools/ToolShell";
 import { toolMetadata } from "@/lib/toolMetadata";
 
 const BASE: Metadata = {
-  title: "WhatsApp Bot Flow Builder — Design Your Auto-Reply Menu Free",
+  title: "WhatsApp Bot & Game Builder — Auto-Reply Menus, Quizzes and Prize Games",
   description:
-    "Design your WhatsApp auto-reply flow — welcome message, menu options and replies — with a live chat preview. Send it to our team to deploy on WhatsApp Business API.",
+    "Design a WhatsApp auto-reply menu or a customer game (lucky dice, quiz, word of the day, prize wheel) and play it in a live WhatsApp preview. We deploy it on the WhatsApp Business API.",
   keywords: [
     "whatsapp bot builder", "whatsapp auto reply",
     "whatsapp business api", "whatsapp chatbot flow",

@@ -2,8 +2,9 @@
 
 import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { IconCheck, IconBrandWhatsapp, IconAlertCircle, IconTrendingDown } from "@tabler/icons-react";
-import { FEE_PROVIDERS, computeProviderFee } from "@/mock/tools";
+import { IconCheck, IconBrandWhatsapp, IconAlertCircle, IconTrendingDown, IconExternalLink, IconRefresh } from "@tabler/icons-react";
+import type { FeeRate } from "@/lib/feeRates";
+import { feeFor } from "@/lib/feeMath";
 import { captureToolLead } from "@/lib/captureToolLead";
 import { validateEmail } from "@/lib/validate";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
@@ -23,7 +24,7 @@ function FieldError({ msg }: { msg: string | null }) {
   );
 }
 
-export function FintechFeesCalculator() {
+export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
   const router   = useRouter();
   const emailRef = useRef<HTMLInputElement>(null);
   const emailId  = useId();
@@ -37,13 +38,15 @@ export function FintechFeesCalculator() {
   const [captured,    setCaptured]    = useState(false);
   const [capBusy,     setCapBusy]     = useState(false);
 
-  const fees = FEE_PROVIDERS.map((p) => ({
+  const fees = rates.map((p) => ({
     provider: p,
-    perTx: computeProviderFee(p, amount, cardType),
+    perTx: feeFor(p, amount, cardType),
   }));
   const cheapest = fees.reduce((a, b) => (b.perTx < a.perTx ? b : a), fees[0]);
   const priciest = fees.reduce((a, b) => (b.perTx > a.perTx ? b : a), fees[0]);
   const monthlySavings = (priciest.perTx - cheapest.perTx) * txPerMonth;
+  const tie = Math.abs(priciest.perTx - cheapest.perTx) < 0.5;
+  const fmtDate = (d: string) => new Date(d).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
 
   const selectionsSummary = () => ({ amount, cardType, txPerMonth });
   const resultSummary = () => ({
@@ -75,18 +78,16 @@ export function FintechFeesCalculator() {
   };
 
   const handleQuote = () => {
-    if (!checkEmail()) return;
-    captureToolLead({ tool: "fintech-fees-calculator", source: "quote-click", email, selections: selectionsSummary(), result: resultSummary() });
+    captureToolLead({ tool: "fintech-fees-calculator", source: "quote-click", email: validateEmail(email) ? undefined : email, selections: selectionsSummary(), result: resultSummary() });
     router.push(`/quote?service=${encodeURIComponent("Fintech & Payments")}`);
   };
 
   const handleWhatsApp = () => {
-    if (!checkEmail()) return;
-    captureToolLead({ tool: "fintech-fees-calculator", source: "whatsapp-click", email, selections: selectionsSummary(), result: resultSummary() });
+    captureToolLead({ tool: "fintech-fees-calculator", source: "whatsapp-click", email: validateEmail(email) ? undefined : email, selections: selectionsSummary(), result: resultSummary() });
     const msg = [
       `Hi TechBuddy! Fintech Fees Calculator result:`,
       `Amount: ${fmt(amount)} (${cardType === "local" ? "local card" : "international card"})`,
-      `Cheapest: ${cheapest.provider.name} at ${fmt(cheapest.perTx)}/tx`,
+      tie ? `Both cost about ${fmt(cheapest.perTx)}/tx` : `Cheapest: ${cheapest.provider.name} at ${fmt(cheapest.perTx)}/tx`,
       `At ${txPerMonth} tx/month, that's ${fmt(monthlySavings)} saved vs ${priciest.provider.name}.`,
       `I'd like help integrating payments.`,
     ].join("\n");
@@ -156,18 +157,26 @@ export function FintechFeesCalculator() {
             <div key={provider.id}
               className={[
                 "rounded-xl border p-5",
-                provider.id === cheapest.provider.id ? "border-emerald-500/40 bg-emerald-500/5" : "border-[var(--border)]",
+                !tie && provider.id === cheapest.provider.id ? "border-emerald-500/40 bg-emerald-500/5" : "border-[var(--border)]",
               ].join(" ")}>
               <div className="flex items-center justify-between mb-2">
                 <p className="font-heading font-bold text-[var(--ink)]">{provider.name}</p>
-                {provider.id === cheapest.provider.id && (
+                {!tie && provider.id === cheapest.provider.id && (
                   <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-wide rounded-full bg-emerald-500/15 text-emerald-500 px-2 py-0.5">
                     <IconTrendingDown size={10} />Cheaper
                   </span>
                 )}
               </div>
               <p className="font-display text-2xl font-extrabold text-[var(--ink)]">{fmt(perTx)}</p>
-              <p className="text-xs text-[var(--ink)]/40 mt-1">per transaction</p>
+              <p className="text-xs text-[var(--ink)]/40 mt-1">
+                per transaction{provider.vatOnFee > 0 && perTx > 0 ? ` + ${fmt(perTx * provider.vatOnFee)} VAT` : ""}
+              </p>
+              <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-muted)]">{provider.summary}</p>
+              <a href={provider.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] text-[var(--ink-faint)] hover:text-[var(--brand)]">
+                {provider.status === "live" ? <IconRefresh size={11} /> : null}
+                {provider.status === "live" ? `Read from ${new URL(provider.sourceUrl).hostname} on ${fmtDate(provider.checkedAt)}` : `Checked ${fmtDate(provider.checkedAt)}. Live page unavailable`}
+                <IconExternalLink size={11} />
+              </a>
             </div>
           ))}
         </div>
@@ -180,9 +189,11 @@ export function FintechFeesCalculator() {
             Monthly savings
           </p>
           <p className="font-display text-3xl font-extrabold text-[var(--ink)] leading-none mb-1">
-            {fmt(Math.max(0, monthlySavings))}
+            {tie ? "About the same" : fmt(Math.max(0, monthlySavings))}
           </p>
-          <p className="text-xs text-[var(--ink)]/40 mt-1">using {cheapest.provider.name} over {priciest.provider.name} at {txPerMonth.toLocaleString()} tx/month</p>
+          <p className="text-xs text-[var(--ink)]/40 mt-1">
+            {tie ? `Both charge about ${fmt(cheapest.perTx)} per transaction at this amount` : `using ${cheapest.provider.name} over ${priciest.provider.name} at ${txPerMonth.toLocaleString()} tx/month`}
+          </p>
           <CurrencyApprox ngn={Math.max(0, monthlySavings)} className="block text-xs text-[var(--ink-faint)] mt-1.5" />
         </div>
 
@@ -212,7 +223,7 @@ export function FintechFeesCalculator() {
             <form onSubmit={handleEmailSubmit} noValidate>
               <label htmlFor={emailId} className="block text-xs font-semibold text-[var(--ink)]/70 mb-2">
                 Your email <span className="text-[var(--brand)]">*</span>
-                <span className="font-normal text-[var(--ink)]/35 ml-1">— required to get a copy</span>
+                <span className="font-normal text-[var(--ink)]/35 ml-1">(optional) — get a copy</span>
               </label>
               <div className="flex gap-2">
                 <div className="flex-1 min-w-0">
@@ -243,7 +254,7 @@ export function FintechFeesCalculator() {
         </div>
 
         <p className="text-[10px] text-[var(--ink)]/30 leading-relaxed">
-          Rates as publicly listed by each provider as of 2026 — confirm current pricing on paystack.com / flutterwave.com before deciding; providers change rates without much notice.
+          Fees as each provider publishes them, read from their pricing pages and refreshed daily. VAT is shown where the provider states it; your account may have a negotiated rate.
         </p>
 
         <div className="space-y-2">

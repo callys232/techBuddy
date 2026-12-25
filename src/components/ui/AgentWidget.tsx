@@ -38,6 +38,23 @@ interface QuoteSummary {
 /* ── Helpers ─────────────────────────────────────────────────────────────── */
 
 const SCOPE_RE = /---SCOPE_START---\s*([\s\S]*?)\s*---SCOPE_END---/;
+const MARKERS = ["---SCOPE_START---", "---QUOTE_START---", "---CUT_OFF---"];
+
+/** What the visitor should see while a reply streams: everything before the
+ *  hidden data block, without a half-arrived marker at the very end. */
+function visibleText(buffer: string): string {
+  let out = buffer;
+  for (const m of MARKERS) {
+    const i = out.indexOf(m);
+    if (i >= 0) out = out.slice(0, i);
+  }
+  for (const m of MARKERS) {
+    for (let k = m.length - 1; k >= 3; k--) {
+      if (out.endsWith(m.slice(0, k))) { out = out.slice(0, -k); break; }
+    }
+  }
+  return out.trimEnd();
+}
 /* Keep backward-compat with old QUOTE format */
 const QUOTE_RE = /---QUOTE_START---\s*([\s\S]*?)\s*---QUOTE_END---/;
 
@@ -103,23 +120,6 @@ function buildWaText(q: QuoteSummary, wa: string) {
   return `https://wa.me/${wa}?text=${encodeURIComponent(lines)}`;
 }
 
-function buildEmailBody(q: QuoteSummary) {
-  return [
-    `Hi TechBuddy team,\n`,
-    `Here's my project brief:\n`,
-    `Business need: ${q.businessNeed}`,
-    q.targetUser    ? `Target user: ${q.targetUser}` : "",
-    q.coreFeature   ? `Core feature: ${q.coreFeature}` : "",
-    `Services needed: ${q.recommendedServices.join(", ")}`,
-    q.phase1.length ? `Phase 1: ${q.phase1.join(", ")}` : "",
-    q.phase2.length ? `Phase 2: ${q.phase2.join(", ")}` : "",
-    `Estimated range: ${fmt(q.estimatedRange.min)} – ${fmt(q.estimatedRange.max)}`,
-    `Timeline: ${q.timeline}`,
-    q.africanContextNotes ? `Notes: ${q.africanContextNotes}` : "",
-    `\nPlease get back to me.\n\nThanks`,
-  ].filter(Boolean).join("\n");
-}
-
 function buildQuoteFormUrl(q: QuoteSummary) {
   const params = new URLSearchParams({
     need:      q.businessNeed,
@@ -179,7 +179,9 @@ export function AgentWidget() {
   const [input,     setInput]     = useState("");
   const [loading,   setLoading]   = useState(false);
   const [quote,     setQuote]     = useState<QuoteSummary | null>(null);
-  const [emailSent, setEmailSent] = useState(false);
+  const [contact,   setContact]   = useState({ name: "", email: "", phone: "" });
+  const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [sendError, setSendError] = useState("");
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef  = useRef<HTMLInputElement>(null);
@@ -225,6 +227,8 @@ export function AgentWidget() {
         }),
       });
 
+      if (res.status === 503) throw new Error("unavailable");
+      if (res.status === 429) throw new Error("busy");
       if (!res.ok || !res.body) throw new Error("Stream failed");
 
       const reader  = res.body.getReader();
@@ -236,29 +240,40 @@ export function AgentWidget() {
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
 
+        const shown = visibleText(buffer);
         setMessages((prev) => {
           const next = [...prev];
-          next[next.length - 1] = { role: "assistant", content: buffer };
+          next[next.length - 1] = { role: "assistant", content: shown, pending: !shown };
           return next;
         });
       }
 
       /* Parse scope out of final buffer */
       const { clean, quote: parsedQuote } = parseScope(buffer);
-      if (parsedQuote) {
-        setMessages((prev) => {
-          const next = [...prev];
-          next[next.length - 1] = { role: "assistant", content: clean };
-          return next;
-        });
-        setQuote(parsedQuote);
-      }
-    } catch {
+      const cutOff = buffer.includes("---CUT_OFF---") || (buffer.includes("---SCOPE_START---") && !parsedQuote);
+      setMessages((prev) => {
+        const next = [...prev];
+        const text = parsedQuote ? visibleText(clean) : visibleText(buffer);
+        next[next.length - 1] = {
+          role: "assistant",
+          content: cutOff
+            ? `${text}${text ? "\n\n" : ""}My summary got cut off. Reply "summary" and I'll send it again.`
+            : text || "Sorry, I didn't get that. Could you say it another way?",
+        };
+        return next;
+      });
+      if (parsedQuote) setQuote(parsedQuote);
+    } catch (err) {
+      const kind = err instanceof Error ? err.message : "";
       setMessages((prev) => {
         const next = [...prev];
         next[next.length - 1] = {
           role:    "assistant",
-          content: "Sorry, something went wrong. Please try again or chat with us on WhatsApp.",
+          content: kind === "unavailable"
+            ? "I'm not available right now. Message us on WhatsApp and a person will help you scope this."
+            : kind === "busy"
+            ? "You're typing faster than I can think! Give it a minute, then send that again."
+            : "Sorry, I lost my connection. Please try again, or chat with us on WhatsApp.",
         };
         return next;
       });
@@ -271,19 +286,30 @@ export function AgentWidget() {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   };
 
-  const sendQuoteEmail = async () => {
-    if (!quote) return;
-    await fetch("/api/contact", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({
-        name:       "AI Scope",
-        email:      "noreply@techbuddy.ng",
-        department: "General",
-        message:    buildEmailBody(quote),
-      }),
-    }).catch(() => null);
-    setEmailSent(true);
+  const sendBrief = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quote || sendState === "sending") return;
+    if (contact.name.trim().length < 2) { setSendState("error"); setSendError("Please add your name."); return; }
+    if (!contact.email.trim() && !contact.phone.trim()) { setSendState("error"); setSendError("Add an email or WhatsApp number so we can reply."); return; }
+    setSendState("sending");
+    setSendError("");
+    try {
+      const res = await fetch("/api/agent/brief", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({
+          ...contact,
+          scope: quote,
+          notes: messages.filter((m) => m.role === "user").map((m) => m.content).slice(-10),
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? "We couldn't send this. Try WhatsApp instead.");
+      setSendState("sent");
+    } catch (err) {
+      setSendState("error");
+      setSendError(err instanceof Error ? err.message : "We couldn't send this. Try WhatsApp instead.");
+    }
   };
 
   return (
@@ -466,35 +492,51 @@ export function AgentWidget() {
 
                   {/* Action buttons */}
                   <div className="flex flex-col gap-2 pt-1">
-                    {/* WhatsApp + Email row */}
-                    <div className="flex gap-2">
-                      <a
-                        href={buildWaText(quote, WA)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-white text-[12px] font-semibold hover:bg-emerald-600 transition-colors active:scale-95"
-                      >
-                        <IconBrandWhatsapp size={14} />
-                        WhatsApp brief
-                      </a>
-                      <button
-                        type="button"
-                        onClick={sendQuoteEmail}
-                        disabled={emailSent}
-                        className={[
-                          "flex-1 flex h-9 items-center justify-center gap-1.5 rounded-full text-[12px] font-semibold transition-all active:scale-95",
-                          emailSent
-                            ? "bg-emerald-500/10 text-emerald-400 cursor-default"
-                            : "border border-[var(--border)] text-[var(--ink)]/70 hover:border-[var(--brand)] hover:text-[var(--brand)]",
-                        ].join(" ")}
-                      >
-                        {emailSent ? (
-                          <><IconCheck size={13} /> Sent!</>
-                        ) : (
-                          <><IconMail size={14} /> Email team</>
-                        )}
-                      </button>
-                    </div>
+                    {/* Send to the team: needs a way to reply */}
+                    {sendState === "sent" ? (
+                      <p className="flex items-start gap-2 rounded-xl bg-emerald-500/10 px-3 py-2.5 text-[12px] text-emerald-400">
+                        <IconCheck size={14} className="mt-0.5 shrink-0" />
+                        Sent. We&apos;ll get back to you {contact.email ? `at ${contact.email}` : "on WhatsApp"} soon.
+                      </p>
+                    ) : (
+                      <form onSubmit={sendBrief} noValidate className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--page)]/40 p-3">
+                        <p className="text-[12px] font-semibold text-[var(--ink)]">Send this to the team</p>
+                        <input
+                          aria-label="Your name" placeholder="Your name" autoComplete="name"
+                          value={contact.name} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
+                          className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none"
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            aria-label="Email" type="email" placeholder="Email" autoComplete="email"
+                            value={contact.email} onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
+                            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none"
+                          />
+                          <input
+                            aria-label="WhatsApp number" type="tel" placeholder="or WhatsApp no." autoComplete="tel"
+                            value={contact.phone} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+                            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none"
+                          />
+                        </div>
+                        {sendState === "error" && <p className="text-[11.5px] text-rose-400">{sendError}</p>}
+                        <button
+                          type="submit" disabled={sendState === "sending"}
+                          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--brand)]/50 text-[12px] font-semibold text-[var(--brand)] hover:bg-[var(--brand)]/10 disabled:opacity-50 transition-colors"
+                        >
+                          <IconMail size={14} /> {sendState === "sending" ? "Sending…" : "Send to TechBuddy"}
+                        </button>
+                      </form>
+                    )}
+
+                    <a
+                      href={buildWaText(quote, WA)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-white text-[12px] font-semibold hover:bg-emerald-600 transition-colors active:scale-95"
+                    >
+                      <IconBrandWhatsapp size={14} />
+                      Or send it on WhatsApp
+                    </a>
 
                     {/* Start quote form CTA */}
                     <a

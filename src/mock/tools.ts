@@ -134,7 +134,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "whatsapp-bot-builder",
     icon: "🤖",
     title: "WhatsApp Bot Flow Builder",
-    desc: "Design your WhatsApp auto-reply flow — keywords, menus and responses — then send it to our team to deploy on WhatsApp Business API.",
+    desc: "Design a WhatsApp auto-reply menu, or a customer game: lucky dice, a quiz, word of the day or a prize wheel. Play it in a live preview, then we deploy it.",
     badge: "New",
     href: "/tools/whatsapp-bot-builder",
   },
@@ -383,30 +383,7 @@ export const TIMELINE_INTEGRATIONS: TimelineOption[] = [
    pricing on paystack.com / flutterwave.com before relying on this for a
    real financial decision; providers change rates without much notice. ── */
 
-export interface FeeProvider {
-  id: string;
-  name: string;
-  localRate: number;       // fraction, e.g. 0.015 = 1.5%
-  localFlatFeeNgn: number; // added on top of the percentage, local cards
-  localCapNgn: number;     // fee never exceeds this, local cards
-  localFreeUnderNgn: number; // transactions at/under this pay zero fee (0 = no such threshold)
-  intlRate: number;
-  intlFlatFeeNgn: number;
-}
-
-export const FEE_PROVIDERS: FeeProvider[] = [
-  { id: "paystack",    name: "Paystack",    localRate: 0.015, localFlatFeeNgn: 100, localCapNgn: 2000, localFreeUnderNgn: 2500, intlRate: 0.039, intlFlatFeeNgn: 100 },
-  { id: "flutterwave", name: "Flutterwave", localRate: 0.014, localFlatFeeNgn: 0,   localCapNgn: 2000, localFreeUnderNgn: 0,    intlRate: 0.038, intlFlatFeeNgn: 0   },
-];
-
-/** Per-transaction fee in NGN for a given provider, amount, and card type. */
-export function computeProviderFee(provider: FeeProvider, amountNgn: number, cardType: "local" | "intl"): number {
-  if (cardType === "local") {
-    if (provider.localFreeUnderNgn > 0 && amountNgn <= provider.localFreeUnderNgn) return 0;
-    return Math.min(amountNgn * provider.localRate + provider.localFlatFeeNgn, provider.localCapNgn);
-  }
-  return amountNgn * provider.intlRate + provider.intlFlatFeeNgn;
-}
+/* Fintech fee rates now live in src/lib/feeRates.ts (read daily from the providers' pages). */
 
 /* ── Downtime cost calculator data ───────────────────────────────────────── */
 

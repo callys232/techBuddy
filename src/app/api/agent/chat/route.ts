@@ -129,7 +129,7 @@ export async function POST(req: Request) {
 
   const stream = client.messages.stream({
     model:      AI_MODEL,
-    max_tokens: 2048, // thinking counts toward this, so leave room
+    max_tokens: 4096, // thinking counts toward this; the final turn also carries the scope JSON
     output_config: { effort: "medium" },
     system:     SYSTEM_PROMPT,
     messages,
@@ -145,6 +145,8 @@ export async function POST(req: Request) {
             event.delta.type === "text_delta"
           ) {
             controller.enqueue(enc.encode(event.delta.text));
+          } else if (event.type === "message_delta" && event.delta.stop_reason === "max_tokens") {
+            controller.enqueue(enc.encode("\n\n---CUT_OFF---"));
           } else if (event.type === "message_delta" && event.delta.stop_reason === "refusal") {
             controller.enqueue(enc.encode("\n\nI can't help with that one here. For anything else about your project, message us on WhatsApp."));
           }

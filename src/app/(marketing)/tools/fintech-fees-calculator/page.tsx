@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { FintechFeesCalculator } from "@/components/sections/FintechFeesCalculator";
 import { ToolShell } from "@/components/tools/ToolShell";
 import { toolMetadata } from "@/lib/toolMetadata";
+import { getFeeRates } from "@/lib/feeRates";
+
+/* Re-read the providers' pricing pages at most once a day. */
+export const revalidate = 86400;
 
 const BASE: Metadata = {
   title: "Fintech Fees Calculator — Paystack vs Flutterwave",
@@ -19,10 +23,11 @@ const BASE: Metadata = {
 
 export const metadata: Metadata = toolMetadata("fintech-fees-calculator", BASE);
 
-export default function FintechFeesCalculatorPage() {
+export default async function FintechFeesCalculatorPage() {
+  const rates = await getFeeRates();
   return (
     <ToolShell slug="fintech-fees-calculator">
-      <FintechFeesCalculator />
+      <FintechFeesCalculator rates={rates} />
     </ToolShell>
   );
 }
