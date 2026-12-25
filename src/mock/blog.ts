@@ -13,6 +13,8 @@ export interface BlogPost {
   readTime: number;
   slug: string;
   date: string;
+  /** The free tool this post explains, shown as a call to action. */
+  tool?: { href: string; label: string };
 }
 
 export interface BlogTab {
@@ -31,6 +33,113 @@ export const BLOG_TABS: BlogTab[] = [
 ];
 
 export const ALL_POSTS: BlogPost[] = [
+  {
+    image: "/placeholder.png",
+    category: "Nigeria Tech",
+    title: "PAYE in 2026: How Nigeria's New Tax Bands Change Your Take-Home Pay",
+    excerpt: "The first ₦800,000 is now tax-free, rent relief replaces the old allowance, and the top rate only starts above ₦50 million. Here's how to work out your own PAYE under the Nigeria Tax Act 2025.",
+    body: [
+      "Since 1 January 2026, salaries in Nigeria have been taxed under the Nigeria Tax Act 2025. The headline change is a new set of bands: the first ₦800,000 of taxable income a year is taxed at 0%, the next slice up to ₦3 million at 15%, then 18% up to ₦12 million, 21% up to ₦25 million, 23% up to ₦50 million, and 25% only on taxable income above ₦50 million.",
+      "Taxable income isn't the same as gross pay. You start with everything you earn in the year, then take off your pension contribution (8% of basic, housing and transport), any National Housing Fund deduction (2.5% of basic, which several advisers now read as voluntary), and rent relief. Rent relief is new: you can deduct 20% of the rent you pay each year, up to ₦500,000. The old consolidated relief allowance, which gave everyone ₦200,000 plus 20% of gross pay, no longer exists.",
+      "A worked example: someone earning ₦500,000 a month, all of it basic, housing and transport, and paying ₦1.2 million rent a year. Gross pay is ₦6 million. Pension is ₦480,000 and rent relief is ₦240,000, so taxable income is ₦5.28 million. The first ₦800,000 is free, the next ₦2.2 million is taxed at 15% (₦330,000), and the remaining ₦2.28 million at 18% (₦410,400). That's ₦740,400 a year, or about ₦61,700 a month.",
+      "Who pays more and who pays less? People on lower and middle incomes generally pay less, because of the tax-free first ₦800,000, and anyone on the ₦70,000 minimum wage or below pays nothing. Some higher earners pay more, because the generous old relief allowance has gone. The only way to know for your own pay is to run the numbers.",
+      "To claim rent relief, declare your annual rent to your employer's payroll team and keep your tenancy agreement and rent receipts. If your payslip doesn't match what you expect, ask payroll which deductions they apply: the difference is usually pension, NHF or a rent declaration that hasn't been made.",
+    ],
+    tool: { href: "/tools/paye-calculator", label: "Work out your take-home pay" },
+    author: { name: "TechBuddy Team", avatar: "/placeholder.png" },
+    readTime: 6,
+    slug: "paye-2026-new-tax-bands-explained",
+    date: "2026-12-22",
+  },
+  {
+    image: "/placeholder.png",
+    category: "Startup Tech",
+    title: "Is Your Business a 'Small Company'? The 0% Company Tax Rule Explained",
+    excerpt: "Under the Nigeria Tax Act 2025, small companies pay no company income tax and no development levy. Here's the test, the catch for professional firms, and why you still have to file.",
+    body: [
+      "The Nigeria Tax Act 2025 gives small companies a 0% company income tax rate. They're also outside the new 4% development levy and capital gains tax. For many Nigerian SMEs, that's the single biggest change in the reforms.",
+      "To qualify, a company must meet both conditions: turnover of ₦100 million or less in the year, and total fixed assets of ₦250 million or less. One caution: the approved print copy of the Act says ₦100 million, but some published versions and advisers cite ₦50 million. If your turnover sits between the two, get advice before relying on the exemption.",
+      "Professional services firms are excluded whatever their size. If you run a law, accounting, consulting or similar practice, you pay company tax at the normal rate even if you're small.",
+      "Companies that don't qualify pay 30% company income tax on their profit and a 4% development levy on assessable profit. The levy replaces several older charges, such as the tertiary education tax, so check your old tax workings don't count it twice.",
+      "A 0% rate is not an exemption from paperwork. Small companies still need to register for tax, keep proper records and file an annual return. Good bookkeeping is also how you prove you're under the thresholds if you're ever asked.",
+    ],
+    tool: { href: "/tools/small-business-tax-check", label: "Check your business" },
+    author: { name: "TechBuddy Team", avatar: "/placeholder.png" },
+    readTime: 5,
+    slug: "small-company-0-percent-tax-nigeria",
+    date: "2026-12-19",
+  },
+  {
+    image: "/placeholder.png",
+    category: "Startup Tech",
+    title: "Margin vs Markup: The Pricing Mistake That Quietly Eats Your Profit",
+    excerpt: "A 50% markup is only a 33% margin. Mixing the two up is one of the most common reasons small businesses underprice. Here's how to price with the numbers that matter.",
+    body: [
+      "Margin and markup both describe profit, but against different numbers. Margin is profit as a share of the selling price. Markup is profit as a share of what the item cost you. If something costs ₦7,000 and you sell it for ₦10,000, your profit is ₦3,000: a 30% margin, but a 43% markup.",
+      "The mistake happens when a business wants a 30% margin and adds 30% to cost instead. ₦7,000 plus 30% is ₦9,100, which is only a 23% margin. Across hundreds of sales, that gap is the difference between growing and standing still.",
+      "To price for a target margin, divide your cost by one minus the margin. For a 30% margin on a ₦7,000 cost: ₦7,000 ÷ 0.7 = ₦10,000.",
+      "Make sure 'cost' really is the full cost of one sale. That means the item itself, packaging, delivery you don't charge for, and payment fees. Card and transfer fees from Paystack or Flutterwave come out of every order, so they belong in the cost.",
+      "Finally, keep VAT separate. If you're registered to charge VAT, the 7.5% you add goes to the government. It should never be counted as profit or used to make your margin look better.",
+    ],
+    tool: { href: "/tools/profit-margin-calculator", label: "Check your margins" },
+    author: { name: "TechBuddy Team", avatar: "/placeholder.png" },
+    readTime: 4,
+    slug: "profit-margin-vs-markup",
+    date: "2026-12-16",
+  },
+  {
+    image: "/placeholder.png",
+    category: "Tools",
+    title: "How to Make a WhatsApp Click-to-Chat Link (and Where to Put It)",
+    excerpt: "A wa.me link opens a chat with your business in one tap, with a message already typed. Here's the correct format for Nigerian numbers and the places it gets the most use.",
+    body: [
+      "Many Nigerian customers would rather send a WhatsApp message than fill in a form. A click-to-chat link removes the step of saving your number: they tap it, and a chat with you opens.",
+      "The official format is https://wa.me/ followed by your number in full international format, with no plus sign, spaces or leading zero. So 0803 123 4567 becomes https://wa.me/2348031234567. Add ?text= and a message to have it typed in for them, such as 'Hi, I'd like to order'. Customers can still edit it before sending.",
+      "The most common mistake is keeping the leading zero (wa.me/2340803…), which gives a broken link. Always test your link on a phone that doesn't have your number saved.",
+      "Good places for the link: your Instagram and TikTok bios, the main button on your website, your Google Business profile and your email signature. Turn the same link into a QR code and print it on packaging, receipts, flyers and your shop counter.",
+      "If messages start arriving faster than you can answer, a WhatsApp bot can reply to common questions, take orders and hand complex chats to a person.",
+    ],
+    tool: { href: "/tools/whatsapp-link-generator", label: "Make your link and QR code" },
+    author: { name: "TechBuddy Team", avatar: "/placeholder.png" },
+    readTime: 3,
+    slug: "whatsapp-click-to-chat-link-guide",
+    date: "2026-12-12",
+  },
+  {
+    image: "/placeholder.png",
+    category: "Tools",
+    title: "VAT in Nigeria: How to Add or Remove 7.5% the Right Way",
+    excerpt: "VAT stays at 7.5% under the 2026 tax rules. Here's the one-line maths for adding it, taking it out of a total, and showing it properly on a receipt.",
+    body: [
+      "Value Added Tax in Nigeria remains 7.5% under the Nigeria Tax Act 2025. What changed is mostly which goods and services are exempt or zero-rated, not the rate itself.",
+      "To add VAT to a price, multiply by 1.075. A ₦10,000 service becomes ₦10,750, of which ₦750 is VAT.",
+      "To find the VAT inside a total, divide by 1.075 rather than taking 7.5% off. ₦10,750 ÷ 1.075 = ₦10,000, so the VAT is ₦750. Taking 7.5% off ₦10,750 gives the wrong answer (₦806), a common mistake when people work backwards from a price.",
+      "On receipts and invoices, show the amount before VAT, the VAT and the total separately. Only charge VAT if your business is registered to collect it, and remember that the VAT you collect belongs to the government, minus any VAT you can reclaim on your own purchases.",
+    ],
+    tool: { href: "/tools/vat-receipt-maker", label: "Use the VAT calculator" },
+    author: { name: "TechBuddy Team", avatar: "/placeholder.png" },
+    readTime: 3,
+    slug: "vat-in-nigeria-add-or-remove",
+    date: "2026-12-09",
+  },
+  {
+    image: "/placeholder.png",
+    category: "Security",
+    title: "Does Your Small Business Need a Privacy Policy? What the NDPA Expects",
+    excerpt: "If you collect customers' names, phone numbers or addresses, the Nigeria Data Protection Act 2023 expects you to explain how you use them. Here's what a privacy policy should cover.",
+    body: [
+      "The Nigeria Data Protection Act 2023 applies to any organisation that handles personal data about people in Nigeria, not just big tech companies. If you take orders on WhatsApp, deliver to addresses or keep a customer list, you're handling personal data.",
+      "The Act expects you to tell people, clearly and before you collect their data, who you are, what you collect, why, and what their rights are. A privacy policy linked from your website and forms is the usual way to do that.",
+      "A good policy covers: your business name and contact details; the data you collect; each reason you use it and the legal basis (such as a contract with the customer, a legal duty, or their consent for marketing); who you share it with, like payment and delivery partners; whether data goes outside Nigeria; how long you keep it; how you protect it; and how people can use their rights.",
+      "Those rights include getting a copy of their data, having it corrected or deleted, objecting to marketing, withdrawing consent and complaining to the Nigeria Data Protection Commission. If you have a data breach that puts people at risk, you must report it to the Commission within 72 hours.",
+      "Write it in plain English and keep it true. A policy copied from a foreign website that mentions services you don't use, or misses ones you do, is worse than a short honest one. Businesses that handle sensitive data such as health details or BVNs should have their policy reviewed by a lawyer.",
+    ],
+    tool: { href: "/tools/privacy-policy-generator", label: "Generate your privacy policy" },
+    author: { name: "TechBuddy Team", avatar: "/placeholder.png" },
+    readTime: 5,
+    slug: "ndpa-privacy-policy-small-business",
+    date: "2026-12-05",
+  },
   {
     image: "/placeholder.png",
     category: "Web Dev",

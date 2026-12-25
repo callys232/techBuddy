@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/client";
 import { getResendClient } from "@/lib/email/resend";
 import { emailWasSent } from "@/lib/leads";
+
+const EXTRA_TOOL_LABELS: Record<string, string> = {
+  "paye-calculator": "PAYE Calculator",
+  "small-business-tax-check": "Small Business Tax Check",
+  "profit-margin-calculator": "Profit Margin Calculator",
+};
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { escapeDeep } from "@/lib/html";
 import { validateEmail } from "@/lib/validate";
@@ -259,7 +265,7 @@ export async function POST(req: Request) {
                                           ? "Repo Health Scan"
                                           : tool === "hire-rate-calculator"
                                             ? "Nigerian Tech Hire Rate Calculator"
-                                            : tool;
+                                            : (EXTRA_TOOL_LABELS[tool] ?? tool);
 
   const sourceLabel =
     source === "email-capture"

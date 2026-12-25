@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { IconArrowRight } from "@tabler/icons-react";
-import { BlogContent } from "@/components/sections/BlogContent";
+import { BlogContent, BlogList } from "@/components/sections/BlogContent";
 import { PageHero } from "@/components/layout/PageHero";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 import { ALL_POSTS } from "@/mock/blog";
@@ -60,7 +60,7 @@ export default function BlogPage() {
       <RevealSection>
         <section className="pb-[var(--section-y)]">
           <div className="shell">
-            <Suspense fallback={null}>
+            <Suspense fallback={<BlogList />}>
               <BlogContent />
             </Suspense>
           </div>

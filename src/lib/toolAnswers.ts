@@ -11,6 +11,8 @@ import { NDPR_QUESTIONS, scoreNDPR, type NDPRAnswer } from "@/mock/ndpr";
 import { cleanTimelineSelections, computeTimeline } from "@/mock/timeline";
 import { cleanCostSelection } from "@/lib/toolChain";
 import { PROJECT_TYPES, FEATURE_ADDONS, TIMELINE_MULTIPLIERS } from "@/mock/tools";
+import { checkCompany, computePaye, fmtNaira, fmtPct, marginFromPrice, priceForMargin } from "@/lib/tax/nigeria";
+import { cleanCompanyAnswers, cleanMarginAnswers, cleanPayeAnswers } from "@/lib/tax/answers";
 
 type Answers = Record<string, string>;
 type Raw = Record<string, unknown> | null | undefined;
@@ -99,6 +101,26 @@ export function resultHeadline(slug: string, raw: Raw): Headline | null {
       const mult = TIMELINE_MULTIPLIERS.find((t) => t.id === (c.timeline ?? "short"))?.mult ?? 1;
       const mid = (base.base + add) * mult;
       return { title: `${base.label}: ${fmtNgn(mid * 0.85)} – ${fmtNgn(mid * 1.2)}`, subtitle: `${c.features?.length ?? 0} features. Estimate your own build in 2 minutes.` };
+    }
+    case "paye-calculator": {
+      const a = cleanPayeAnswers(raw);
+      if (!a) return null;
+      const r = computePaye(a);
+      if (r.annualGross <= 0) return null;
+      return { title: `Take-home pay: ${fmtNaira(r.monthlyNet)} a month`, subtitle: `PAYE of ${fmtNaira(r.monthlyTax)} under Nigeria's 2026 tax bands. Work out yours.` };
+    }
+    case "small-business-tax-check": {
+      const a = cleanCompanyAnswers(raw);
+      if (!a) return null;
+      const v = checkCompany(a).verdict;
+      return { title: v === "not-small" ? "Not a small company: 30% tax applies" : "Small company: 0% company income tax", subtitle: "Check your business under the Nigeria Tax Act 2025." };
+    }
+    case "profit-margin-calculator": {
+      const a = cleanMarginAnswers(raw);
+      if (!a) return null;
+      const r = a.mode === "price" ? marginFromPrice(a.cost, a.price) : priceForMargin(a.cost, a.target / 100);
+      if (r.price <= 0) return null;
+      return { title: `Profit margin: ${fmtPct(r.margin)}`, subtitle: `Selling at ${fmtNaira(r.price)} with a ${fmtPct(r.markup)} markup. Check your prices.` };
     }
     default:
       return null;

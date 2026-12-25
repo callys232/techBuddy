@@ -88,6 +88,16 @@ export default async function BlogPostPage({ params }: Props) {
           ))}
         </div>
 
+        {post.tool && (
+          <Link href={post.tool.href} className="card mt-10 flex items-center justify-between gap-4 p-6 transition-colors hover:border-[var(--brand)]">
+            <span>
+              <span className="block text-[12.5px] uppercase tracking-wide text-[var(--ink-faint)]">Free tool</span>
+              <span className="font-display text-lg font-bold text-[var(--ink)]">{post.tool.label}</span>
+            </span>
+            <span aria-hidden className="text-xl text-[var(--brand)]">→</span>
+          </Link>
+        )}
+
         {/* Tags / related */}
         <div className="mt-12 flex flex-wrap gap-2">
           {["Nigeria Tech", post.category, "TechBuddy"].map((tag) => (

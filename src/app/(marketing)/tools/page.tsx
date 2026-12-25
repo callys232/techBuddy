@@ -40,18 +40,24 @@ const GROUPS: { title: string; intro: string; slugs: string[] }[] = [
   {
     title: "Running your business",
     intro: "Everyday tools for getting paid, getting found and serving customers.",
-    slugs: ["invoice-generator", "fintech-fees-calculator", "whatsapp-bot-builder", "qr-code-generator", "name-generator", "business-plan-generator"],
+    slugs: ["invoice-generator", "vat-receipt-maker", "profit-margin-calculator", "fintech-fees-calculator", "whatsapp-link-generator", "whatsapp-bot-builder", "qr-code-generator", "name-generator", "business-plan-generator"],
+  },
+  {
+    title: "Tax and compliance",
+    intro: "Work out your tax under the 2026 rules and get your data protection basics right.",
+    slugs: ["paye-calculator", "small-business-tax-check", "privacy-policy-generator", "ndpr-checker"],
   },
   {
     title: "Checking what you already have",
     intro: "Find out what's wrong with your site, code or compliance before it costs you.",
-    slugs: ["free-audit", "premium-audit", "repo-health-scan", "ndpr-checker", "downtime-cost-calculator"],
+    slugs: ["free-audit", "premium-audit", "repo-health-scan", "downtime-cost-calculator"],
   },
 ];
 
 const GROUP_ART: { motif: ArtMotif; palette: ArtPalette; label: string }[] = [
   { motif: "stack", palette: "electric", label: "Plan" },
   { motif: "pay", palette: "forest", label: "Run" },
+  { motif: "compare", palette: "sky", label: "Tax" },
   { motif: "rescue", palette: "jam", label: "Check" },
   { motif: "growth", palette: "sun", label: "Grow" },
   { motif: "orbit", palette: "violet", label: "More" },
