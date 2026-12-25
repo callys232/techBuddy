@@ -18,8 +18,10 @@ import { ContactForm } from "@/components/sections/ContactForm";
 import { LagosClock } from "@/components/contact/LagosClock";
 import { SCOPING_WEEK } from "@/content/offers";
 import { OFFICE_HOURS } from "@/content/contact";
+import { CONTACT_EMAIL, waHref } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact TechBuddy — tell us what you need, we'll point you the right way",
   description:
     "New project, fixing an app, hiring engineers, joining our network or pitching an idea: pick what you need and go straight to the right person. Or just WhatsApp us.",
@@ -28,13 +30,12 @@ export const metadata: Metadata = {
     "book discovery call", "app developer quote",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Contact TechBuddy",
     description: "Pick what you need and go straight to the right person, or just WhatsApp us.",
   },
 };
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
-const EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@techbuddy.ng";
 const CAL = process.env.NEXT_PUBLIC_CAL_URL;
 
 /** Each need goes to the page and form built for it, not a shared inbox. */
@@ -65,7 +66,7 @@ export default async function ContactPage({
   const { topic } = await searchParams;
   const prefill = topic ? TOPICS[topic] : undefined;
   const callHref =
-    CAL ?? `https://wa.me/${WA}?text=${encodeURIComponent("Hi TechBuddy! I'd like to book a discovery call.")}`;
+    CAL ?? waHref("Hi TechBuddy! I'd like to book a discovery call.");
 
   return (
     <div className="bg-[var(--page)]">
@@ -85,7 +86,7 @@ export default async function ContactPage({
               <LagosClock />
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 lg:flex">
                 <a
-                  href={`https://wa.me/${WA}?text=${encodeURIComponent("Hi TechBuddy! I'd like to talk about a project.")}`}
+                  href={waHref("Hi TechBuddy! I'd like to talk about a project.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-[14px] font-semibold text-white"
@@ -95,9 +96,11 @@ export default async function ContactPage({
                 <a href={callHref} target="_blank" rel="noopener noreferrer" className="btn-ghost h-12 px-5 text-[14px]">
                   <IconCalendar size={17} /> Book a free call
                 </a>
-                <a href={`mailto:${EMAIL}`} className="btn-ghost h-12 px-5 text-[14px]">
-                  <IconMail size={17} /> Email
-                </a>
+                {CONTACT_EMAIL && (
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="btn-ghost h-12 px-5 text-[14px]">
+                    <IconMail size={17} /> Email
+                  </a>
+                )}
               </div>
             </div>
           </div>

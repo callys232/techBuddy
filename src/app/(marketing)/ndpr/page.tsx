@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { PageVectors } from "@/components/bg/PageVectors";
 import Link from "next/link";
 import { RevealSection } from "@/components/ui/ScrollReveal";
+import { ContactEmail } from "@/components/ui/ContactEmail";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/ndpr" },
   title: "Data Protection Statement (NDPA 2023)",
   description: "How TechBuddy handles personal data under the Nigeria Data Protection Act 2023 and the NDPC's GAID 2025.",
 };
@@ -17,7 +19,7 @@ export default function NdprPage() {
       <div className="relative z-10 mx-auto max-w-3xl px-[var(--container-px)] py-[var(--section-y)]">
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">Legal · Compliance</span>
         <h1 className="mt-3 font-display text-4xl font-extrabold text-[var(--ink)] mb-2">Data Protection Statement</h1>
-        <p className="text-sm text-[var(--ink)]/40 mb-10">Last updated: {LAST_UPDATED}</p>
+        <p className="text-sm text-[var(--ink-faint)] mb-10">Last updated: {LAST_UPDATED}</p>
 
         <div className="space-y-10 text-[var(--ink)]/75 text-[15px] leading-[1.85]">
 
@@ -37,7 +39,7 @@ export default function NdprPage() {
                 },
                 {
                   title: "Consent management",
-                  body: "Where we rely on consent, it is freely given, specific, informed, and unambiguous. We record consent timestamps and policy versions. Consent can be withdrawn at any time via email to privacy@techbuddy.ng.",
+                  body: "Where we rely on consent, it is freely given, specific, informed, and unambiguous. We record consent timestamps and policy versions. Consent can be withdrawn at any time by contacting us through the details at the bottom of this page.",
                 },
                 {
                   title: "Data minimisation",
@@ -105,7 +107,7 @@ export default function NdprPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">Complaints</h2>
             <p>
-              If you believe we have not handled your data in accordance with the NDPA, please contact us first at <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong>. You also have the right to lodge a complaint directly with the Nigeria Data Protection Commission (NDPC) at <strong className="text-[var(--ink)]">ndpc.gov.ng</strong>.
+              If you believe we have not handled your data in accordance with the NDPA, please contact us first through <ContactEmail />. You also have the right to lodge a complaint directly with the Nigeria Data Protection Commission (NDPC) at <strong className="text-[var(--ink)]">ndpc.gov.ng</strong>.
             </p>
           </section>
           </RevealSection>
@@ -114,7 +116,7 @@ export default function NdprPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">Contact</h2>
             <p>
-              Data Protection Officer: <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong><br />
+              Data protection contact: <ContactEmail /><br />
               TechBuddy Africa · Lagos, Nigeria
             </p>
           </section>

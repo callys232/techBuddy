@@ -31,7 +31,7 @@ export default function NotFound() {
       <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--ink)] mb-4">
         Lost in the Build
       </h1>
-      <p className="text-[var(--ink)]/50 max-w-sm mb-10 leading-relaxed">
+      <p className="text-[var(--ink-faint)] max-w-sm mb-10 leading-relaxed">
         Our stickman jumped past this one. The page you&apos;re looking for doesn&apos;t exist or has moved.
       </p>
 
@@ -50,7 +50,7 @@ export default function NotFound() {
         </Link>
       </div>
 
-      <div className="mt-16 flex flex-wrap gap-6 justify-center text-sm text-[var(--ink)]/30">
+      <div className="mt-16 flex flex-wrap gap-6 justify-center text-sm text-[var(--ink-faint)]">
         {["/services", "/portfolio", "/blog", "/quote"].map((href) => (
           <Link key={href} href={href} className="hover:text-[var(--brand)] transition-colors">
             {href}

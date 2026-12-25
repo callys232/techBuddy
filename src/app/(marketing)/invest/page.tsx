@@ -8,6 +8,7 @@ import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
 import { INVEST_SCHEMES } from "@/mock/invest";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/invest" },
   title: "Build now, pay differently — equity and revenue-share builds",
   description:
     "Strong idea, not much cash? For a small number of founders each year we build in exchange for equity or a share of revenue. See if you're a fit, then apply in ten minutes.",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     "technical co-founder alternative", "non-dilutive grant help",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Build now, pay differently | TechBuddy",
     description: "Equity, revenue-share and grant support for founders with strong ideas.",
   },

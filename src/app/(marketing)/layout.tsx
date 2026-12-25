@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { AgentWidget } from "@/components/ui/AgentWidget";
+import { AgentWidgetLazy as AgentWidget } from "@/components/ui/AgentWidgetLazy";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";

@@ -184,6 +184,13 @@ function RefreshIcon() {
   );
 }
 
+async function requestNews(): Promise<NormalizedArticle[]> {
+  const res = await fetch("/api/news");
+  if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+  const data: NewsApiResponse = await res.json();
+  return data.articles;
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function NewsFeed() {
@@ -193,24 +200,23 @@ export function NewsFeed() {
   const [activeFilter, setActiveFilter] = useState<FilterLabel>("All");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const fetchNews = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/news");
-      if (!res.ok) throw new Error(`Server responded with ${res.status}`);
-      const data: NewsApiResponse = await res.json();
-      setArticles(data.articles);
-    } catch {
-      setError("Unable to load news right now.");
-    } finally {
-      setLoading(false);
-    }
+  // State is only set once the request settles, never synchronously in the effect.
+  const showNews = useCallback((request: Promise<NormalizedArticle[]>) => {
+    request
+      .then((list) => { setArticles(list); setError(null); })
+      .catch(() => setError("Unable to load news right now."))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
-    fetchNews();
-  }, [fetchNews]);
+    showNews(requestNews());
+  }, [showNews]);
+
+  const fetchNews = () => {
+    setLoading(true);
+    setError(null);
+    showNews(requestNews());
+  };
 
   const filtered =
     activeFilter === "All"
@@ -270,7 +276,7 @@ export function NewsFeed() {
 
       {!loading && !error && filtered.length === 0 && (
         <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-          <p className="text-sm text-[var(--ink)]/50">No articles found for this filter.</p>
+          <p className="text-sm text-[var(--ink-faint)]">No articles found for this filter.</p>
         </div>
       )}
 

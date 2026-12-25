@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
@@ -32,7 +33,7 @@ export function renderOgImage({ eyebrow, title, subtitle, badge = "Free to use" 
           )}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 26, color: "#F2F0EB99" }}>
-          <span>techbuddy.ng</span>
+          <span>{SITE_HOST}</span>
           <span style={{ display: "flex", color: "#F5A623" }}>{badge}</span>
         </div>
       </div>

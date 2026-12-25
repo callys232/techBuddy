@@ -12,6 +12,7 @@ import { RevealSection } from "@/components/ui/ScrollReveal";
 const CAREER_TOOLS = Object.values(TOOL_PAGES).filter((t) => t.audience === "career");
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/talent" },
   title: "Talent — Hire engineers through TechBuddy, or join our network",
   description:
     "Need extra hands on your product? We match you with engineers we've vetted ourselves and stay accountable for the work. Engineers: apply to join our project network.",
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     "freelance developer jobs Nigeria", "join developer network",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Hire engineers through TechBuddy, or join our network",
     description: "Vetted engineers for your team, with TechBuddy accountable for the work.",
   },

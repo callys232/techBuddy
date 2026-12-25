@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { contactSchema } from "@/lib/validations/contact";
-import { createServerClient } from "@/lib/supabase/client";
 import { sendContactAlertToTeam } from "@/lib/email/send";
+import { storeRow, emailWasSent, deliveryFailed, badRequest } from "@/lib/leads";
 
 export async function POST(req: Request) {
   const allowed = await checkRateLimit("contact", getClientIp(req), 5);
@@ -10,19 +10,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Too many requests — try again in a minute." }, { status: 429 });
   }
 
-  try {
-    const body = await req.json();
-    const data = contactSchema.parse(body);
+  const parsed = contactSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return badRequest(parsed.error);
+  const data = parsed.data;
 
-    const supabase = createServerClient();
-    const { error } = await supabase.from("contact_messages").insert(data);
-    if (error) throw error;
+  // Either one reaching a person counts; neither means the message is lost.
+  const [stored, emailed] = await Promise.all([
+    storeRow("contact_messages", data),
+    sendContactAlertToTeam(data).then(emailWasSent, () => false),
+  ]);
+  if (!stored && !emailed) return deliveryFailed();
 
-    await sendContactAlertToTeam(data).catch(() => null);
-
-    return NextResponse.json({ ok: true });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ ok: false, error: message }, { status: 400 });
-  }
+  return NextResponse.json({ ok: true });
 }

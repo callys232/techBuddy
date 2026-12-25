@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { ALL_TEMPLATES } from "@/mock/templates";
+import { SITE_URL } from "@/lib/site";
 
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY ?? "";
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://techbuddy.ng";
+const BASE_URL = SITE_URL;
 
 export async function POST(req: Request) {
   if (!PAYSTACK_SECRET) {

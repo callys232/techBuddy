@@ -4,9 +4,9 @@ import { spendPoints, awardPoints, fulfillReward, POINTS_REWARDS, type RewardId 
 import { getVerifiedEmail } from "@/lib/auth";
 import { getResendClient } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/html";
+import { EMAIL_FROM, TEAM_EMAIL } from "@/lib/email/config";
 
-const FROM = process.env.EMAIL_FROM ?? "TechBuddy <noreply@techbuddy.ng>";
-const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
+const FROM = EMAIL_FROM;
 
 /** A short code the customer quotes and the team can look up in the ledger. */
 function discountCode(): string {

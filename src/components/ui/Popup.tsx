@@ -61,7 +61,7 @@ export function Popup({ isOpen, onClose, title, children, size = "md" }: PopupPr
           )}
           <button
             onClick={onClose}
-            className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)]/50 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all"
+            className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink-faint)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all"
             aria-label="Close"
           >
             <IconX size={15} />

@@ -13,6 +13,7 @@ import { RevealSection } from "@/components/ui/ScrollReveal";
 import { FAQS } from "@/mock/faqs";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: { absolute: "TechBuddy — Software that makes running your business easier" },
   description:
     "Websites, apps, payment systems and automations for founders and growing businesses. Fixed price before we start, a working demo every week, and you own the code.",
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
     "business automation", "website redesign",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "TechBuddy — Software that makes running your business easier",
     description:
       "Tell us what's slowing your business down. We'll build the software that fixes it — fixed price, weekly demos, you own the code.",

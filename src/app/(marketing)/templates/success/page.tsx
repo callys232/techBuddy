@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageVectors } from "@/components/bg/PageVectors";
+import { waHref } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/templates/success" },
   title: "Purchase Successful — Check Your Email",
   description: "Your template purchase was successful. GitHub repository access will be sent within 1 hour.",
 };
@@ -19,7 +21,7 @@ export default async function TemplatePurchaseSuccessPage({ searchParams }: Prop
       <div className="min-h-screen bg-[var(--page)] flex flex-col items-center justify-center px-[var(--container-px)] text-center">
         <p className="font-mono text-red-400 text-xs uppercase tracking-[0.25em] mb-4">Payment issue</p>
         <h1 className="font-display text-4xl font-extrabold text-[var(--ink)] mb-4">Payment not completed</h1>
-        <p className="text-[var(--ink)]/50 max-w-sm mb-8">
+        <p className="text-[var(--ink-faint)] max-w-sm mb-8">
           {error === "payment_failed"
             ? "The payment was not completed. No charge was made."
             : "Something went wrong verifying your payment. Contact us if you were charged."}
@@ -36,7 +38,7 @@ export default async function TemplatePurchaseSuccessPage({ searchParams }: Prop
     );
   }
 
-  const waMessage = encodeURIComponent(`Hi! I just purchased the ${name ?? "template"} template. My email is ${email ?? ""}.`);
+  const waLink = waHref(`Hi! I just purchased the ${name ?? "template"} template. My email is ${email ?? ""}.`);
 
   return (
     <div className="relative overflow-hidden min-h-screen bg-[var(--page)] flex flex-col items-center justify-center px-[var(--container-px)] text-center">
@@ -52,7 +54,7 @@ export default async function TemplatePurchaseSuccessPage({ searchParams }: Prop
       <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--ink)] mb-4">
         {name ? `${name} is yours!` : "Purchase complete!"}
       </h1>
-      <p className="text-[var(--ink)]/50 max-w-md mb-10 leading-relaxed">
+      <p className="text-[var(--ink-faint)] max-w-md mb-10 leading-relaxed">
         GitHub repository access will be sent to{" "}
         <span className="text-[var(--brand)] font-mono">{email ?? "your email"}</span>{" "}
         within <strong className="text-[var(--ink)]/70">1 hour</strong>. Check your spam folder if you don&apos;t see it.
@@ -67,14 +69,14 @@ export default async function TemplatePurchaseSuccessPage({ searchParams }: Prop
           <div key={step.n} className="glass rounded-[var(--radius-card)] border border-[var(--border)] p-5 text-left">
             <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-widest mb-2">{step.n}</p>
             <p className="font-heading font-semibold text-[var(--ink)] mb-1">{step.title}</p>
-            <p className="text-xs text-[var(--ink)]/45">{step.body}</p>
+            <p className="text-xs text-[var(--ink-faint)]">{step.body}</p>
           </div>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-4 justify-center">
         <a
-          href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000"}?text=${waMessage}`}
+          href={waLink}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-500 px-7 font-semibold text-white hover:bg-emerald-600 transition-colors active:scale-95"

@@ -15,6 +15,7 @@ import { RevealSection } from "@/components/ui/ScrollReveal";
 import { ScopingWeek } from "@/components/home/ScopingWeek";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pricing" },
   title: "Pricing — What It Costs to Build with TechBuddy",
   description:
     "Transparent pricing for web apps, mobile products, AI integration, fintech, and maintenance — quoted in Naira, USD or GBP. No hidden fees.",

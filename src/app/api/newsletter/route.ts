@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { newsletterSchema } from "@/lib/validations/contact";
-import { createServerClient } from "@/lib/supabase/client";
+import { storeRow, deliveryFailed, badRequest } from "@/lib/leads";
 import { getResendClient } from "@/lib/email/resend";
+import { SITE_URL } from "@/lib/site";
+import { fromAs } from "@/lib/email/config";
 
 export async function POST(req: Request) {
   const allowed = await checkRateLimit("newsletter", getClientIp(req), 5);
@@ -10,25 +12,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Too many requests — try again in a minute." }, { status: 429 });
   }
 
-  try {
-    const body = await req.json();
-    const data = newsletterSchema.parse(body);
+  const parsed = newsletterSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return badRequest(parsed.error);
+  const data = parsed.data;
 
-    const supabase = createServerClient();
-    const { error } = await supabase
-      .from("newsletter_subs")
-      .upsert(
-        { email: data.email, tags: data.tags ?? [], status: "active" },
-        { onConflict: "email" },
-      );
-    if (error) throw error;
+  // A subscription only exists if it was saved; no list, no "you're in".
+  const stored = await storeRow("newsletter_subs", { email: data.email, tags: data.tags ?? [], status: "active" }, { onConflict: "email" });
+  if (!stored) return deliveryFailed();
+
+  {
 
     /* Welcome email */
     const resend = getResendClient();
     if (resend) {
       await resend.emails
         .send({
-          from: "TechBuddy Africa <noreply@techbuddy.ng>",
+          from: fromAs("TechBuddy Africa"),
           to: data.email,
           subject: "Welcome to the TechBuddy newsletter",
           html: `
@@ -41,16 +40,13 @@ export async function POST(req: Request) {
             <li>Free resources and tools for founders and engineers</li>
           </ul>
           <p>No spam. Unsubscribe any time by replying "unsubscribe" to any email.</p>
-          <p>In the meantime, explore our <a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng"}/blog">blog</a> or get a <a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng"}/quote">free project quote</a>.</p>
+          <p>In the meantime, explore our <a href="${SITE_URL}/blog">blog</a> or get a <a href="${SITE_URL}/quote">free project quote</a>.</p>
           <p>— TechBuddy Africa</p>
         `,
         })
         .catch(() => null);
     }
 
-    return NextResponse.json({ ok: true });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ ok: false, error: message }, { status: 400 });
   }
+  return NextResponse.json({ ok: true });
 }

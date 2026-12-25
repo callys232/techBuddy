@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { IconArrowRight, IconBrandWhatsapp, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import type { ContactInput } from "@/lib/validations/contact";
+import { waHref } from "@/lib/site";
+import { serverError } from "@/lib/validate";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 export type EnquiryField =
   | { kind: "text" | "url" | "tel"; name: string; label: string; placeholder?: string; required?: boolean }
@@ -49,6 +50,7 @@ export function EnquiryForm({
   const [email, setEmail] = useState("");
   const [values, setValues] = useState<Record<string, string | string[]>>(initialValues ?? {});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errMsg, setErrMsg] = useState("");
   const [missing, setMissing] = useState<string | null>(null);
 
   const setValue = (key: string, v: string | string[]) => setValues((s) => ({ ...s, [key]: v }));
@@ -86,9 +88,10 @@ export function EnquiryForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, department, message }),
       });
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) { setErrMsg(await serverError(res)); setStatus("error"); return; }
       setStatus("success");
     } catch {
+      setErrMsg("You seem to be offline. Check your connection and try again.");
       setStatus("error");
     }
   };
@@ -173,7 +176,7 @@ export function EnquiryForm({
 
       {missing && <p className="text-[14px] text-[var(--bad)]">Please answer: {missing}</p>}
       {status === "error" && (
-        <p className="text-[14px] text-[var(--bad)]">That didn&apos;t send. Please try again, or message us on WhatsApp.</p>
+        <p role="alert" className="text-[14px] text-[var(--bad)]">{errMsg}</p>
       )}
 
       <button type="submit" disabled={status === "loading"} className="btn-primary h-12 w-full text-[15px] disabled:opacity-60">
@@ -184,7 +187,7 @@ export function EnquiryForm({
 
       {whatsappText && (
         <a
-          href={`https://wa.me/${WA}?text=${encodeURIComponent(whatsappText)}`}
+          href={waHref(whatsappText)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex min-h-11 items-center justify-center gap-2 text-[14px] text-[var(--ink-muted)] hover:text-[#25D366]"

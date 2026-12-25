@@ -449,6 +449,15 @@ a.wash:hover, .wash-lift:hover { transform: translateY(-2px); }
 }
 .fade-up { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* For above-the-fold text: slides up but never starts invisible, so the
+   browser counts it as painted at first paint (largest-paint timing). */
+@keyframes riseIn {
+  from { transform: translateY(14px); }
+  to   { transform: translateY(0); }
+}
+.rise-in { animation: riseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .rise-in { animation: none; } }
+
 /* Hero visual motion — gentle, and switched off by prefers-reduced-motion above. */
 @keyframes hvFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes hvBar   { from { transform: scaleY(0.15); } to { transform: scaleY(1); } }
@@ -648,11 +657,12 @@ a.wash:hover, .wash-lift:hover { transform: translateY(-2px); }
 }
 @keyframes hero-caret { 50% { opacity: 0; } }
 
-.hero-spin { animation: hero-spin 60s linear infinite; transform-origin: center; transform-box: fill-box; }
+.hero-spin { animation: hero-spin 60s linear infinite; transform-origin: center; will-change: rotate; }
 @keyframes hero-spin { to { rotate: 360deg; } }
-.hero-blob { animation: hero-blob 16s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.hero-blob { animation: hero-blob 16s ease-in-out infinite; transform-origin: center; will-change: translate, scale; }
 .hero-blob-2 { animation-duration: 21s; animation-direction: reverse; }
 @keyframes hero-blob { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: -30px 24px; scale: 1.08; } }
+@media (prefers-reduced-motion: reduce) { .hero-blob, .hero-spin { animation: none; } }
 
 /* Parallax depth for hero layers (HeroParallax sets --px/--py). */
 .hv-depth-1, .hv-depth-2, .hv-depth-3 { transition: translate .4s cubic-bezier(.2,.7,.2,1); }

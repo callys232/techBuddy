@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { IconArrowRight, IconBrandWhatsapp } from "@tabler/icons-react";
 import { ART_PALETTES, GeoArt, type ArtMotif, type ArtPalette } from "@/components/art/GeoArt";
+import { waHref } from "@/lib/site";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 type Action = { label: string; href: string } | { whatsapp: string; label?: string };
 
@@ -98,7 +98,7 @@ function BandButton({ action, solid = false, ink, bg }: { action: Action; solid?
   if ("whatsapp" in action) {
     return (
       <a
-        href={`https://wa.me/${WA}?text=${encodeURIComponent(action.whatsapp)}`}
+        href={waHref(action.whatsapp)}
         target="_blank"
         rel="noopener noreferrer"
         className={cls}

@@ -1,8 +1,11 @@
 ﻿import type { Metadata } from "next";
 import { PageVectors } from "@/components/bg/PageVectors";
 import { RevealSection } from "@/components/ui/ScrollReveal";
+import { ContactEmail } from "@/components/ui/ContactEmail";
+import { SITE_HOST } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description: "How TechBuddy collects, stores, and protects your personal data in compliance with the Nigeria Data Protection Act 2023.",
 };
@@ -17,13 +20,13 @@ export default function PrivacyPage() {
         {/* Header */}
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">Legal</span>
         <h1 className="mt-3 font-display text-4xl font-extrabold text-[var(--ink)] mb-2">Privacy Policy</h1>
-        <p className="text-sm text-[var(--ink)]/40 mb-10">Last updated: {LAST_UPDATED}</p>
+        <p className="text-sm text-[var(--ink-faint)] mb-10">Last updated: {LAST_UPDATED}</p>
 
         <div className="prose-custom space-y-10 text-[var(--ink)]/75 text-[15px] leading-[1.85]">
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">1. Who we are</h2>
             <p>
-              TechBuddy Africa ("we", "our", "us") is a digital product studio registered in Nigeria. We operate the website at techbuddy.ng and related subdomains. Our contact address is: hello@techbuddy.ng.
+              TechBuddy Africa (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;) is a digital product studio registered in Nigeria. We operate the website at {SITE_HOST}. You can reach us through <ContactEmail />.
             </p>
           </section>
 
@@ -101,12 +104,12 @@ export default function PrivacyPage() {
             <ul className="mt-3 space-y-2 list-disc list-inside text-[var(--ink)]/65">
               <li>Access the personal data we hold about you</li>
               <li>Correct inaccurate or incomplete data</li>
-              <li>Request erasure of your data ("right to be forgotten")</li>
+              <li>Request erasure of your data (&ldquo;right to be forgotten&rdquo;)</li>
               <li>Withdraw consent at any time (for consent-based processing)</li>
               <li>Object to processing based on legitimate interests</li>
               <li>Lodge a complaint with the Nigeria Data Protection Commission (NDPC), Nigeria&apos;s data protection regulator</li>
             </ul>
-            <p className="mt-3">To exercise any of these rights, email us at <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong>. We will respond within 30 days.</p>
+            <p className="mt-3">To exercise any of these rights, contact us through <ContactEmail />. We will respond within 30 days.</p>
           </section>
           </RevealSection>
 
@@ -114,7 +117,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">8. Changes to this policy</h2>
             <p>
-              We may update this policy from time to time. We will notify subscribers by email of material changes at least 14 days before they take effect. The "last updated" date at the top of this page always reflects the current version.
+              We may update this policy from time to time. We will notify subscribers by email of material changes at least 14 days before they take effect. The &ldquo;last updated&rdquo; date at the top of this page always reflects the current version.
             </p>
           </section>
           </RevealSection>
@@ -123,8 +126,8 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">9. Contact</h2>
             <p>
-              Data Controller: TechBuddy Africa ·hello@techbuddy.ng ·Lagos, Nigeria<br />
-              Data Protection Officer: privacy@techbuddy.ng
+              Data Controller: TechBuddy Africa · Lagos, Nigeria<br />
+              Data protection contact: <ContactEmail />
             </p>
           </section>
           </RevealSection>

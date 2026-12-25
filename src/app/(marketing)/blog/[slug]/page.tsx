@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/blog/${slug}` },
     openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
       title: post.title,
       description: post.excerpt,
       type: "article",
@@ -46,7 +48,7 @@ export default async function BlogPostPage({ params }: Props) {
       </div>
       <article className="relative mx-auto max-w-3xl px-[var(--container-px)] py-[var(--section-y)]">
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-[var(--ink)]/40 mb-8">
+        <nav className="flex items-center gap-2 text-sm text-[var(--ink-faint)] mb-8">
           <Link href="/blog" className="hover:text-[var(--brand)] transition-colors">Blog</Link>
           <span>/</span>
           <span className="text-[var(--brand)]">{post.category}</span>
@@ -63,7 +65,7 @@ export default async function BlogPostPage({ params }: Props) {
         </h1>
 
         {/* Meta */}
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ink)]/45">
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ink-faint)]">
           <span className="font-medium text-[var(--ink)]/65">{post.author.name}</span>
           <span className="w-1 h-1 rounded-full bg-[var(--ink)]/20" />
           <time dateTime={post.date}>{formattedDate}</time>
@@ -91,7 +93,7 @@ export default async function BlogPostPage({ params }: Props) {
           {["Nigeria Tech", post.category, "TechBuddy"].map((tag) => (
             <span
               key={tag}
-              className="font-mono text-xs rounded-full border border-[var(--border)] px-3 py-1 text-[var(--ink)]/50"
+              className="font-mono text-xs rounded-full border border-[var(--border)] px-3 py-1 text-[var(--ink-faint)]"
             >
               #{tag.toLowerCase().replace(/\s+/g, "-")}
             </span>
@@ -106,7 +108,7 @@ export default async function BlogPostPage({ params }: Props) {
           <p className="font-display text-xl font-bold text-[var(--ink)] mb-2">
             Need help implementing this?
           </p>
-          <p className="text-sm text-[var(--ink)]/50 mb-6 max-w-xs mx-auto">
+          <p className="text-sm text-[var(--ink-faint)] mb-6 max-w-xs mx-auto">
             Our engineers have shipped production systems across every topic we write about.
           </p>
           <Link
@@ -119,7 +121,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         {/* Back link */}
         <div className="mt-10 text-center">
-          <Link href="/blog" className="text-sm text-[var(--ink)]/40 hover:text-[var(--brand)] transition-colors">
+          <Link href="/blog" className="text-sm text-[var(--ink-faint)] hover:text-[var(--brand)] transition-colors">
             ← Back to all articles
           </Link>
         </div>

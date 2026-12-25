@@ -26,6 +26,7 @@ import {
 } from "@tabler/icons-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { NAV_LINKS } from "@/mock/navigation";
+import { waHref } from "@/lib/site";
 
 /* ── Nav metadata (UI-layer, not in mock) ───────────────────────────────────── */
 
@@ -62,7 +63,6 @@ const NAV_DESC: Record<string, string> = {
   "/contact": "Book a call · 24 hr reply",
 };
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 /* ── Component ──────────────────────────────────────────────────────────────── */
 
@@ -137,7 +137,7 @@ export function Navbar() {
                   "font-heading text-[13px] font-medium transition-colors duration-150",
                   active
                     ? "text-[var(--brand)] bg-[var(--brand)]/8"
-                    : "text-[var(--ink)]/50 hover:text-[var(--ink)] hover:bg-[var(--surface)]/40",
+                    : "text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface)]/40",
                 ].join(" ")}
               >
                 {label}
@@ -230,7 +230,7 @@ export function Navbar() {
                         {label}
                       </span>
                       {desc && (
-                        <span className="block font-body text-[11.5px] text-[var(--ink)]/38 mt-0.5">
+                        <span className="block font-body text-[11.5px] text-[var(--ink-faint)] mt-0.5">
                           {desc}
                         </span>
                       )}
@@ -251,7 +251,7 @@ export function Navbar() {
                 Account
               </Link>
               <a
-                href={`https://wa.me/${WA}`}
+                href={waHref()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost h-11 text-[13px]"

@@ -10,6 +10,7 @@ import {
 import { FOOTER_LINKS, SOCIAL_LINKS } from "@/mock/navigation";
 import { CatalystTechLogo } from "@/components/ui/Logo";
 import type { ComponentType } from "react";
+import { CONTACT_EMAIL, waHref } from "@/lib/site";
 
 const SOCIAL_ICON_MAP: Record<string, ComponentType<{ size: number }>> = {
   x: IconBrandX,
@@ -19,8 +20,6 @@ const SOCIAL_ICON_MAP: Record<string, ComponentType<{ size: number }>> = {
 };
 
 /* NEXT_PUBLIC_ so it can be shown in the page — TEAM_EMAIL is server-only. */
-const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@techbuddy.ng";
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 export function Footer() {
   return (
@@ -43,16 +42,18 @@ export function Footer() {
                 Get a free quote <IconArrowRight size={14} />
               </Link>
               <a
-                href={`https://wa.me/${WA}`}
+                href={waHref()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] hover:text-[#25D366] transition-colors"
               >
                 <IconBrandWhatsapp size={16} /> WhatsApp
               </a>
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">
-                {CONTACT_EMAIL}
-              </a>
+              {CONTACT_EMAIL && (
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">
+                  {CONTACT_EMAIL}
+                </a>
+              )}
             </div>
 
             {SOCIAL_LINKS.length > 0 && (

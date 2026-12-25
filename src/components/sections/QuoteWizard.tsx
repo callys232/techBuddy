@@ -24,6 +24,7 @@ import {
 } from "@/mock/quote";
 import { formatPriceRange } from "@/mock/templates";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
+import { serverError } from "@/lib/validate";
 
 interface FormData {
   pains: string[];
@@ -120,10 +121,14 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
           attribution: getAttribution(),
         }),
       });
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) {
+        setToast({ type: "error", message: await serverError(res) });
+        setSubmitting(false);
+        return;
+      }
       router.push("/quote/confirm");
     } catch {
-      setToast({ type: "error", message: "Something went wrong. Please try again." });
+      setToast({ type: "error", message: "You seem to be offline. Check your connection and try again." });
       setSubmitting(false);
     }
   };
@@ -146,7 +151,7 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
                 <h2 className="font-display text-2xl font-bold text-[var(--ink)] mb-2">
                   What&apos;s your main challenge?
                 </h2>
-                <p className="text-sm text-[var(--ink)]/50">Select all that apply.</p>
+                <p className="text-sm text-[var(--ink-faint)]">Select all that apply.</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {PAIN_CHIPS.map((chip) => (
@@ -171,7 +176,7 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
                 onChange={(e) => setForm((f) => ({ ...f, details: e.target.value }))}
                 maxLength={1000}
                 placeholder="Or describe it in your own words..."
-                className="w-full rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors resize-none"
+                className="w-full rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors resize-none"
               />
             </div>
           )}
@@ -183,7 +188,7 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
                 <h2 className="font-display text-2xl font-bold text-[var(--ink)] mb-2">
                   Start with a template?
                 </h2>
-                <p className="text-sm text-[var(--ink)]/50">Or go fully custom.</p>
+                <p className="text-sm text-[var(--ink-faint)]">Or go fully custom.</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {QUOTE_TEMPLATES.map((t) => (
@@ -222,7 +227,7 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
 
               {/* Live computed estimate — updates as template/features change */}
               <div className="rounded-xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 px-5 py-4">
-                <p className="text-xs text-[var(--ink)]/50 mb-1">Based on your template and features so far</p>
+                <p className="text-xs text-[var(--ink-faint)] mb-1">Based on your template and features so far</p>
                 <p className="font-display text-xl font-extrabold text-[var(--brand)]">
                   {formatPriceRange(estimate)}
                 </p>
@@ -244,7 +249,7 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
                   onChange={(e) => setForm((f) => ({ ...f, budget: Number(e.target.value) }))}
                   className="w-full accent-[var(--brand)]"
                 />
-                <div className="flex justify-between text-xs text-[var(--ink)]/30 mt-1">
+                <div className="flex justify-between text-xs text-[var(--ink-faint)] mt-1">
                   <span>₦500k</span><span>₦50M+</span>
                 </div>
               </div>
@@ -293,9 +298,9 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
 
               <div>
                 <label className="text-sm font-semibold text-[var(--ink)] block mb-1">
-                  Preferred brand colors <span className="text-[var(--ink)]/35 font-normal">(pick up to 3)</span>
+                  Preferred brand colors <span className="text-[var(--ink-faint)] font-normal">(pick up to 3)</span>
                 </label>
-                <p className="text-xs text-[var(--ink)]/40 mb-3">We&apos;ll design your first mockup around these.</p>
+                <p className="text-xs text-[var(--ink-faint)] mb-3">We&apos;ll design your first mockup around these.</p>
                 <div className="flex flex-wrap gap-3">
                   {BRAND_COLOR_SWATCHES.map((c) => {
                     const on = form.colors.includes(c.hex);
@@ -338,26 +343,26 @@ export function QuoteWizard({ prefill = null }: { prefill?: QuotePrefill | null 
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder="Your name *"
-                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
+                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors"
                 />
                 <input
                   value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                   type="email"
                   placeholder="Email *"
-                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
+                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors"
                 />
                 <input
                   value={form.whatsapp}
                   onChange={(e) => setForm((f) => ({ ...f, whatsapp: e.target.value }))}
                   placeholder="WhatsApp number *"
-                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
+                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors"
                 />
                 <input
                   value={form.company}
                   onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
                   placeholder="Company / project name"
-                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
+                  className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors"
                 />
               </div>
               <select

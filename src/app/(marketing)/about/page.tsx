@@ -9,6 +9,7 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { FounderSection } from "@/components/home/HomeProof";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About TechBuddy — Who we are and how we work",
   description:
     "TechBuddy is a Lagos-based software studio that builds websites, apps, payment systems and automations for founders and growing businesses — with a fixed price up front and weekly demos.",

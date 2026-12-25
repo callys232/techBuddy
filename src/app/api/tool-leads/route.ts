@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/client";
 import { getResendClient } from "@/lib/email/resend";
+import { emailWasSent } from "@/lib/leads";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { escapeDeep } from "@/lib/html";
 import { validateEmail } from "@/lib/validate";
+import { SITE_URL } from "@/lib/site";
+import { TEAM_EMAIL, fromAs } from "@/lib/email/config";
 
-const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
 
 /* ── Formatters ──────────────────────────────────────────────────────────────── */
 
@@ -279,10 +280,13 @@ export async function POST(req: Request) {
       : null;
 
   /* ── 1. Save to Supabase (and newsletter subscribe) ────────────── */
+  let stored = false;
+  let alerted = false;
+  let emailed = false;
   try {
     const supabase = createServerClient();
 
-    await supabase.from("tool_leads").insert({
+    const { error: insertError } = await supabase.from("tool_leads").insert({
       tool,
       email: email ?? null,
       source,
@@ -291,6 +295,7 @@ export async function POST(req: Request) {
       subscribed,
       attribution,
     });
+    stored = !insertError;
 
     if (subscribed && email) {
       await supabase
@@ -309,9 +314,9 @@ export async function POST(req: Request) {
 
   const resend = getResendClient();
   if (resend) {
-    await resend.emails
+    alerted = !TEAM_EMAIL ? false : await resend.emails
       .send({
-        from: `TechBuddy Tools <noreply@techbuddy.ng>`,
+        from: fromAs("TechBuddy Tools"),
         to: TEAM_EMAIL,
         subject: teamSubject,
         html: `
@@ -335,7 +340,7 @@ export async function POST(req: Request) {
         </div>
       `,
       })
-      .catch(() => null);
+      .then(emailWasSent, () => false);
 
     /* ── 4. User confirmation email (only when email provided) ────── */
     if (email) {
@@ -344,9 +349,9 @@ export async function POST(req: Request) {
           ? `${SITE_URL}/quote?service=${encodeURIComponent((selections.projectType as string) ?? "")}&budget=${encodeURIComponent(String(result.mid ?? ""))}`
           : `${SITE_URL}/quote?timeline=${result.totalMin ?? ""}-${result.totalMax ?? ""}`;
 
-      await resend.emails
+      emailed = await resend.emails
         .send({
-          from: "TechBuddy Africa <noreply@techbuddy.ng>",
+          from: fromAs("TechBuddy Africa"),
           to: email,
           subject: `Your ${toolLabel} estimate — keep it handy`,
           html: `
@@ -380,9 +385,11 @@ export async function POST(req: Request) {
           </div>
         `,
         })
-        .catch(() => null);
+        .then(emailWasSent, () => false);
     }
   }
 
-  return NextResponse.json({ ok: true });
+  // "ok" only when the lead reached the team somewhere; "emailed" when the
+  // visitor's own copy went out. The page uses these to tell the truth.
+  return NextResponse.json({ ok: stored || alerted, emailed });
 }

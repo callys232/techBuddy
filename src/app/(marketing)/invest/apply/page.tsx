@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { IconCheck, IconArrowLeft } from "@tabler/icons-react";
+import { serverError } from "@/lib/validate";
 
 /* Can't export metadata from a client component — handled via route segment config */
 export const dynamic = "force-dynamic";
@@ -43,11 +44,11 @@ export default function InvestApplyPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error("submit failed");
+      if (!res.ok) { setErr(await serverError(res)); setStatus("error"); return; }
       setStatus("success");
     } catch {
       setStatus("error");
-      setErr("Something went wrong. Please try again or email us directly.");
+      setErr("You seem to be offline. Check your connection and try again.");
     }
   };
 
@@ -62,7 +63,7 @@ export default function InvestApplyPage() {
           <p className="text-[var(--ink-muted)] mb-2">
             We&apos;ll review your pitch and get back to you within 5 business days. Check your email for a confirmation.
           </p>
-          <p className="text-sm text-[var(--ink)]/35 mb-8">Sent to {form.email}</p>
+          <p className="text-sm text-[var(--ink-faint)] mb-8">Sent to {form.email}</p>
           <Link
             href="/invest"
             className="btn-primary h-11 px-7 text-sm"
@@ -105,7 +106,7 @@ export default function InvestApplyPage() {
               <input
                 type="text" value={form.name} onChange={set("name")} required
                 placeholder="Amara Okafor"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
               />
             </div>
             <div>
@@ -115,7 +116,7 @@ export default function InvestApplyPage() {
               <input
                 type="email" value={form.email} onChange={set("email")} required
                 placeholder="amara@startup.ng"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
               />
             </div>
           </div>
@@ -129,7 +130,7 @@ export default function InvestApplyPage() {
               <input
                 type="text" value={form.company} onChange={set("company")}
                 placeholder="FinPay Nigeria"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
               />
             </div>
             <div>
@@ -188,7 +189,7 @@ export default function InvestApplyPage() {
             <textarea
               value={form.pitch} onChange={set("pitch")} required rows={5}
               placeholder="We're building a B2B payment platform for logistics companies in Nigeria. Existing solutions require 48-hour bank transfers; ours settles in 2 minutes via Paystack…"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors resize-none"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors resize-none"
             />
           </div>
 
@@ -201,7 +202,7 @@ export default function InvestApplyPage() {
               <input
                 type="text" value={form.funding} onChange={set("funding")}
                 placeholder="₦0 (bootstrapped)"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
               />
             </div>
             <div>
@@ -211,7 +212,7 @@ export default function InvestApplyPage() {
               <input
                 type="url" value={form.url} onChange={set("url")}
                 placeholder="https://pitch.com/v/your-deck"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors"
               />
             </div>
           </div>

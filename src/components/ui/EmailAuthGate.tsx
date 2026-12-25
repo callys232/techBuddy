@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { IconMail, IconLoader2, IconAlertCircle, IconCheck } from "@tabler/icons-react";
-import { getSupabase } from "@/lib/supabase/client";
+import Link from "next/link";
+import { getSupabase, HAS_SUPABASE } from "@/lib/supabase/client";
 
 /**
  * Real magic-link sign-in, not a trust-me email text field. Several premium
@@ -52,6 +53,13 @@ export function EmailAuthGate({ children }: { children: (email: string) => React
   }
 
   if (email) return <>{children(email)}</>;
+  if (!HAS_SUPABASE) return (
+      <div className="card max-w-sm mx-auto p-8 text-center">
+        <p className="font-heading font-semibold text-[var(--ink)] mb-2">Sign-in is coming soon</p>
+        <p className="text-sm text-[var(--ink-muted)]">Accounts aren&apos;t switched on yet, so this part of the site can&apos;t open. The free tools work without an account.</p>
+        <Link href="/tools" className="btn-ghost mt-5 inline-flex h-10 px-5 text-[13px]">Browse the free tools</Link>
+      </div>
+  );
 
   if (sent) {
     return (

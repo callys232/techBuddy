@@ -8,8 +8,10 @@ import { GeoArt, PALETTE_TINT, type ArtMotif, type ArtPalette } from "@/componen
 import { IconArrowRight } from "@tabler/icons-react";
 import { FREE_TOOLS, type FreeTool } from "@/mock/tools";
 import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
+import { HAS_SUPABASE } from "@/lib/supabase/client";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools" },
   title: "Free tools for founders and small businesses",
   description:
     `${FREE_TOOLS.length} tools to plan a build, run your business and check what you already have: cost estimator, payment fee calculator, invoice and QR generators, website audit and more. Most are free with no sign-up.`,
@@ -20,6 +22,7 @@ export const metadata: Metadata = {
     "MVP scope", "NDPR checker",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Free tools for founders and small businesses | TechBuddy",
     description: "Plan a build, run your business, and check what you already have — most tools are free with no sign-up.",
   },
@@ -164,12 +167,13 @@ export default function ToolsPage() {
         </Fragment>
       ))}
 
+      {HAS_SUPABASE && (
       <section className="py-16">
         <div className="shell">
           <div className="card p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
               <h2 className="font-display text-xl text-[var(--ink)]">Unlock premium tools with points</h2>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">Earn points as you use free tools. No subscription.</p>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">Earn points by watching short sponsored videos. No subscription.</p>
             </div>
             <Link href="/store" className="btn-ghost h-11 px-6 text-[13px] shrink-0">
               Visit the store <IconArrowRight size={14} />
@@ -177,6 +181,7 @@ export default function ToolsPage() {
           </div>
         </div>
       </section>
+      )}
 
       <HomeFinalCTA />
     </div>

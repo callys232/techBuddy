@@ -3,19 +3,19 @@ import { getResendClient } from "@/lib/email/resend";
 import { QuoteAlert } from "./templates/QuoteAlert";
 import { QuoteConfirmation } from "./templates/QuoteConfirmation";
 import { ContactAlert } from "./templates/ContactAlert";
+import { EMAIL_FROM, TEAM_EMAIL } from "@/lib/email/config";
 
 /* Must be a domain verified in Resend. Every other route sends from
- * techbuddy.ng; this file used techbuddy.ng, so quote/contact emails
+ * the same domain; this file used another, so quote/contact emails
  * were rejected whenever only one domain was verified (and the callers
  * swallow the error, so it failed silently). */
-const FROM = process.env.EMAIL_FROM ?? "TechBuddy <noreply@techbuddy.ng>";
-const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
+const FROM = EMAIL_FROM;
 
 export async function sendQuoteAlertToTeam(
   data: Parameters<typeof QuoteAlert>[0],
 ) {
   const resend = getResendClient();
-  if (!resend) {
+  if (!resend || !TEAM_EMAIL) {
     return null;
   }
 
@@ -47,7 +47,7 @@ export async function sendContactAlertToTeam(
   data: Parameters<typeof ContactAlert>[0],
 ) {
   const resend = getResendClient();
-  if (!resend) {
+  if (!resend || !TEAM_EMAIL) {
     return null;
   }
 

@@ -8,8 +8,8 @@ import { ResultActions } from "@/components/tools/ResultActions";
 import { quoteHref } from "@/lib/toolShare";
 import { costToTimelineParams, type CostSelection } from "@/lib/toolChain";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
+import { waHref } from "@/lib/site";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 function fmt(n: number) {
   return "₦" + Math.round(n).toLocaleString("en-NG");
@@ -51,7 +51,7 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
       `Estimate: ${fmt(low)} – ${fmt(high)}`,
       `I'd like to get an exact quote.`,
     ].filter(Boolean).join("\n");
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+    window.open(waHref(msg), "_blank");
   };
 
   const summary = selectionsSummary();
@@ -92,12 +92,12 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
             <p className="font-heading font-semibold text-[var(--ink)]">Features you need</p>
             {features.length > 0 && (
               <button type="button" onClick={() => setFeatures([])}
-                className="text-xs text-[var(--ink)]/35 hover:text-rose-400 transition-colors">
+                className="text-xs text-[var(--ink-faint)] hover:text-rose-400 transition-colors">
                 Clear all ({features.length})
               </button>
             )}
           </div>
-          <p className="text-xs text-[var(--ink)]/40 mb-3">Select all that apply — click again to remove</p>
+          <p className="text-xs text-[var(--ink-faint)] mb-3">Select all that apply — click again to remove</p>
           <div className="flex flex-wrap gap-2">
             {FEATURE_ADDONS.map((f) => {
               const on = features.includes(f.id);
@@ -107,12 +107,12 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
                     "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 sm:py-1.5 text-xs font-medium transition-all active:scale-95",
                     on
                       ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
-                      : "border-[var(--border)] text-[var(--ink)]/55 hover:border-[var(--brand)]/40",
+                      : "border-[var(--border)] text-[var(--ink-faint)] hover:border-[var(--brand)]/40",
                   ].join(" ")}>
                   {f.label}
                   {on
                     ? <span className="opacity-60 hover:opacity-100 font-bold leading-none">×</span>
-                    : <span className="opacity-40 text-[10px]">+{(f.cost / 1000).toFixed(0)}k</span>
+                    : <span className="text-[11px] text-[var(--ink-faint)]">+{(f.cost / 1000).toFixed(0)}k</span>
                   }
                 </button>
               );
@@ -130,11 +130,11 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
                   "rounded-xl border px-3 py-3 text-xs font-medium text-left transition-all",
                   timeline === t.id
                     ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
-                    : "border-[var(--border)] text-[var(--ink)]/55 hover:border-[var(--brand)]/40",
+                    : "border-[var(--border)] text-[var(--ink-faint)] hover:border-[var(--brand)]/40",
                 ].join(" ")}>
                 {t.label}
-                {t.id === "asap"    && <span className="block text-[10px] mt-1 opacity-60">+40% urgency fee</span>}
-                {t.id === "relaxed" && <span className="block text-[10px] mt-1 opacity-60">12% discount</span>}
+                {t.id === "asap"    && <span className="block text-[11px] mt-1 text-[var(--ink-faint)]">+40% urgency fee</span>}
+                {t.id === "relaxed" && <span className="block text-[11px] mt-1 text-[var(--ink-faint)]">12% discount</span>}
               </button>
             ))}
           </div>
@@ -150,12 +150,12 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
             Estimated range
           </p>
           <p className="font-display text-3xl font-extrabold text-[var(--ink)] leading-none mb-1">{fmt(low)}</p>
-          <p className="font-display text-lg text-[var(--ink)]/40">– {fmt(high)}</p>
+          <p className="font-display text-lg text-[var(--ink-faint)]">– {fmt(high)}</p>
           <CurrencyApprox ngn={low} ngnMax={high} className="block text-xs text-[var(--ink-faint)] mt-1.5" />
         </div>
 
         {/* Breakdown */}
-        <div className="space-y-2 text-xs text-[var(--ink)]/50">
+        <div className="space-y-2 text-xs text-[var(--ink-faint)]">
           <div className="flex justify-between">
             <span>Base ({PROJECT_TYPES.find((p) => p.id === projectType)?.label})</span>
             <span>{fmt(base)}</span>
@@ -178,7 +178,7 @@ export function CostEstimator({ initial = null, carriedFrom = null }: { initial?
           </div>
         </div>
 
-        <p className="text-[10px] text-[var(--ink)]/30 leading-relaxed">
+        <p className="text-[10px] text-[var(--ink-faint)] leading-relaxed">
           Ballpark estimate based on average project complexity. Your actual quote may vary.
         </p>
 

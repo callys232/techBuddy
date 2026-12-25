@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
 import "./globals.css";
+import { SITE_URL, CONTACT_EMAIL } from "@/lib/site";
 
 /* ── Fonts — self-hosted at build time by next/font, no runtime request ── */
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -36,11 +37,9 @@ export const metadata: Metadata = {
     "web development Nigeria",
     "React Next.js development",
   ],
-  authors: [{ name: "TechBuddy", url: "https://techbuddy.ng" }],
+  authors: [{ name: "TechBuddy", url: SITE_URL }],
   creator: "TechBuddy",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_NG",
@@ -62,7 +61,6 @@ export const metadata: Metadata = {
   },
 };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -75,7 +73,7 @@ const organizationJsonLd = {
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
-    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@techbuddy.ng",
+    ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : { url: `${SITE_URL}/contact` }),
     availableLanguage: ["en"],
   },
 };

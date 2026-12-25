@@ -12,7 +12,7 @@
   /* ── Ink tiers ─────────────────────────────────────────────────── */
   --ink:       #0A0F1A;
   --ink-muted: #4B5768;
-  --ink-faint: #8693A5;
+  --ink-faint: #5F6B7E; /* ≥4.5:1 on every light surface */
 
   /* ── Hairline border ───────────────────────────────────────────── */
   --border:        rgba(10, 15, 26, 0.10);
@@ -96,7 +96,7 @@
 
   --ink:       #EEF2F7;
   --ink-muted: #96A3B6;
-  --ink-faint: #5E6B7E;
+  --ink-faint: #7A889C; /* ≥4.5:1 on every dark surface */
 
   --border:        rgba(148, 163, 184, 0.13);
   --border-strong: rgba(148, 163, 184, 0.24);

@@ -15,6 +15,13 @@ const SOURCE_TABS = [
   { id: "external", label: "External references" },
 ];
 
+async function requestGithubTemplates(): Promise<ExternalTemplate[]> {
+  const res = await fetch("/api/templates");
+  if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+  const data: { templates?: ExternalTemplate[] } = await res.json();
+  return data.templates ?? [];
+}
+
 export function TemplatesContent() {
   const [sourceTab, setSourceTab]   = useState("ours");
   const [filterTab, setFilterTab]   = useState("all");
@@ -24,26 +31,26 @@ export function TemplatesContent() {
   const [ghLoading, setGhLoading]              = useState(true);
   const [ghLive, setGhLive]                    = useState(false);
 
-  const fetchGithub = useCallback(async () => {
-    setGhLoading(true);
-    try {
-      const res = await fetch("/api/templates");
-      if (!res.ok) throw new Error(`Server responded with ${res.status}`);
-      const data: { templates: ExternalTemplate[] } = await res.json();
-      if (data.templates?.length) {
-        setGithubTemplates(data.templates);
-        setGhLive(true);
-      }
-    } catch {
-      // keep fallback list — silent, matches the news feed's degrade-gracefully pattern
-    } finally {
-      setGhLoading(false);
-    }
+  // State is only set once the request settles, never synchronously in the effect.
+  const showGithub = useCallback((request: Promise<ExternalTemplate[]>) => {
+    request
+      .then((list) => {
+        if (list.length) { setGithubTemplates(list); setGhLive(true); }
+      })
+      .catch(() => {
+        // keep fallback list — silent, matches the news feed's degrade-gracefully pattern
+      })
+      .finally(() => setGhLoading(false));
   }, []);
 
   useEffect(() => {
-    fetchGithub();
-  }, [fetchGithub]);
+    showGithub(requestGithubTemplates());
+  }, [showGithub]);
+
+  const fetchGithub = () => {
+    setGhLoading(true);
+    showGithub(requestGithubTemplates());
+  };
 
   const externalTemplates = [...THEMEFOREST_TEMPLATES, ...githubTemplates];
 
@@ -95,7 +102,7 @@ export function TemplatesContent() {
               type="button"
               onClick={fetchGithub}
               disabled={ghLoading}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1 text-[11px] font-semibold text-[var(--ink)]/50 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all disabled:opacity-40"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1 text-[11px] font-semibold text-[var(--ink-faint)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all disabled:opacity-40"
             >
               <IconRefresh size={11} className={ghLoading ? "animate-spin" : ""} />
               {ghLive ? "Live from GitHub" : "Refresh"}

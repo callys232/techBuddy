@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { serverError } from "@/lib/validate";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -18,6 +19,7 @@ export function ContactForm({
 }: { initialDepartment?: string; initialMessage?: string } = {}) {
   const [form, setForm] = useState({ name: "", email: "", department: initialDepartment, message: initialMessage });
   const [status, setStatus] = useState<Status>("idle");
+  const [errMsg, setErrMsg] = useState("");
 
   const set = (field: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -33,10 +35,11 @@ export function ContactForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) { setErrMsg(await serverError(res)); setStatus("error"); return; }
       setStatus("success");
       setForm({ name: "", email: "", department: "", message: "" });
     } catch {
+      setErrMsg("You seem to be offline. Check your connection and try again.");
       setStatus("error");
     }
   };
@@ -66,7 +69,7 @@ export function ContactForm({
           onChange={set("name")}
           type="text"
           placeholder="Your name"
-          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors"
         />
         <input
           required
@@ -74,7 +77,7 @@ export function ContactForm({
           onChange={set("email")}
           type="email"
           placeholder="your@email.com"
-          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors"
         />
       </div>
 
@@ -97,11 +100,11 @@ export function ContactForm({
         onChange={set("message")}
         rows={5}
         placeholder="What's slowing you down? A few lines is plenty."
-        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors resize-none"
+        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors resize-none"
       />
 
       {status === "error" && (
-        <p className="text-sm text-red-400">Something went wrong — please try again.</p>
+        <p role="alert" className="text-sm text-red-400">{errMsg}</p>
       )}
 
       <button

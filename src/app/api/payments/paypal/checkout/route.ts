@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getPaypalAccessToken, paypalConfigured, PAYPAL_API } from "@/lib/paypal";
+import { SITE_URL } from "@/lib/site";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
+const BASE_URL = SITE_URL;
 
 /* $5/month — same USD-priced Resume Premium plan as Stripe. PayPal requires a
  * Product + Billing Plan to exist before a subscription can reference them. */

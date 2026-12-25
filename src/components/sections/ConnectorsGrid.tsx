@@ -54,7 +54,7 @@ export function ConnectorsGrid() {
                 </span>
                 <div className="min-w-0">
                   <p className="font-heading text-sm font-semibold text-[var(--ink)] truncate">{c.name}</p>
-                  <p className="text-[11px] text-[var(--ink)]/40 truncate">{c.category}</p>
+                  <p className="text-[11px] text-[var(--ink-faint)] truncate">{c.category}</p>
                 </div>
               </div>
             );

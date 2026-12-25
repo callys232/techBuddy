@@ -31,7 +31,7 @@ export function CategoryPicker({ value, onChange, label = "What industry are you
     <div>
       <p className="text-xs font-semibold text-[var(--ink)]/60 mb-2">
         {label}
-        <span className="font-normal text-[var(--ink)]/35 ml-1">— optional</span>
+        <span className="font-normal text-[var(--ink-faint)] ml-1">— optional</span>
       </p>
 
       {/* Selected chip — only visible when something is chosen */}
@@ -49,7 +49,7 @@ export function CategoryPicker({ value, onChange, label = "What industry are you
               ×
             </button>
           </div>
-          <span className="text-[10px] text-[var(--ink)]/30">click × to remove</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">click × to remove</span>
         </div>
       ) : null}
 
@@ -66,7 +66,7 @@ export function CategoryPicker({ value, onChange, label = "What industry are you
                 "rounded-full border px-3 py-1 text-[11px] font-medium transition-all active:scale-95",
                 selected
                   ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
-                  : "border-[var(--border)] text-[var(--ink)]/50 hover:border-[var(--brand)]/40 hover:text-[var(--ink)]",
+                  : "border-[var(--border)] text-[var(--ink-faint)] hover:border-[var(--brand)]/40 hover:text-[var(--ink)]",
               ].join(" ")}
             >
               {cat}

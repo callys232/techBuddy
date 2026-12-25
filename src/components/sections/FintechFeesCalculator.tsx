@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { IconCheck, IconBrandWhatsapp, IconAlertCircle, IconTrendingDown, IconExternalLink, IconRefresh } from "@tabler/icons-react";
 import type { FeeRate } from "@/lib/feeRates";
 import { feeFor } from "@/lib/feeMath";
-import { captureToolLead } from "@/lib/captureToolLead";
+import { captureToolLead, submitToolLead } from "@/lib/captureToolLead";
 import { validateEmail } from "@/lib/validate";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
+import { waHref } from "@/lib/site";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 function fmt(n: number) {
   return "₦" + Math.round(n).toLocaleString("en-NG");
@@ -71,9 +71,9 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
     e.preventDefault();
     if (!checkEmail() || capBusy) return;
     setCapBusy(true);
-    captureToolLead({ tool: "fintech-fees-calculator", source: "email-capture", email, selections: selectionsSummary(), result: resultSummary() });
-    await new Promise((r) => setTimeout(r, 500));
-    setCaptured(true);
+    const { emailed } = await submitToolLead({ tool: "fintech-fees-calculator", source: "email-capture", email, selections: selectionsSummary(), result: resultSummary() });
+    if (emailed) setCaptured(true);
+    else { setEmailTouched(true); setEmailError("We couldn't email it right now. Try again in a few minutes, or copy the page link."); }
     setCapBusy(false);
   };
 
@@ -91,7 +91,7 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
       `At ${txPerMonth} tx/month, that's ${fmt(monthlySavings)} saved vs ${priciest.provider.name}.`,
       `I'd like help integrating payments.`,
     ].join("\n");
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+    window.open(waHref(msg), "_blank");
   };
 
   const isEmailValid = !validateEmail(email);
@@ -112,9 +112,9 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
             className="w-full accent-[var(--brand)]"
           />
           <div className="flex items-center justify-between mt-2">
-            <span className="text-xs text-[var(--ink)]/35">₦1k</span>
+            <span className="text-xs text-[var(--ink-faint)]">₦1k</span>
             <span className="font-display text-xl font-extrabold text-[var(--brand)]">{fmt(amount)}</span>
-            <span className="text-xs text-[var(--ink)]/35">₦2M</span>
+            <span className="text-xs text-[var(--ink-faint)]">₦2M</span>
           </div>
         </div>
 
@@ -145,9 +145,9 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
             className="w-full accent-[var(--brand)]"
           />
           <div className="flex items-center justify-between mt-2">
-            <span className="text-xs text-[var(--ink)]/35">1</span>
+            <span className="text-xs text-[var(--ink-faint)]">1</span>
             <span className="font-display text-xl font-extrabold text-[var(--brand)]">{txPerMonth.toLocaleString()}</span>
-            <span className="text-xs text-[var(--ink)]/35">5,000</span>
+            <span className="text-xs text-[var(--ink-faint)]">5,000</span>
           </div>
         </div>
 
@@ -168,7 +168,7 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
                 )}
               </div>
               <p className="font-display text-2xl font-extrabold text-[var(--ink)]">{fmt(perTx)}</p>
-              <p className="text-xs text-[var(--ink)]/40 mt-1">
+              <p className="text-xs text-[var(--ink-faint)] mt-1">
                 per transaction{provider.vatOnFee > 0 && perTx > 0 ? ` + ${fmt(perTx * provider.vatOnFee)} VAT` : ""}
               </p>
               <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-muted)]">{provider.summary}</p>
@@ -191,13 +191,13 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
           <p className="font-display text-3xl font-extrabold text-[var(--ink)] leading-none mb-1">
             {tie ? "About the same" : fmt(Math.max(0, monthlySavings))}
           </p>
-          <p className="text-xs text-[var(--ink)]/40 mt-1">
+          <p className="text-xs text-[var(--ink-faint)] mt-1">
             {tie ? `Both charge about ${fmt(cheapest.perTx)} per transaction at this amount` : `using ${cheapest.provider.name} over ${priciest.provider.name} at ${txPerMonth.toLocaleString()} tx/month`}
           </p>
           <CurrencyApprox ngn={Math.max(0, monthlySavings)} className="block text-xs text-[var(--ink-faint)] mt-1.5" />
         </div>
 
-        <div className="space-y-2 text-xs text-[var(--ink)]/50">
+        <div className="space-y-2 text-xs text-[var(--ink-faint)]">
           <div className="flex justify-between">
             <span>{cheapest.provider.name} — per tx</span>
             <span>{fmt(cheapest.perTx)}</span>
@@ -223,7 +223,7 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
             <form onSubmit={handleEmailSubmit} noValidate>
               <label htmlFor={emailId} className="block text-xs font-semibold text-[var(--ink)]/70 mb-2">
                 Your email <span className="text-[var(--brand)]">*</span>
-                <span className="font-normal text-[var(--ink)]/35 ml-1">(optional) — get a copy</span>
+                <span className="font-normal text-[var(--ink-faint)] ml-1">(optional) — get a copy</span>
               </label>
               <div className="flex gap-2">
                 <div className="flex-1 min-w-0">
@@ -234,7 +234,7 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
                     placeholder="you@company.ng"
                     className={[
                       "w-full rounded-lg border bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink)]",
-                      "placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
+                      "placeholder:text-[var(--ink-faint)] focus:outline-none focus:ring-1 transition-colors",
                       emailTouched && emailError
                         ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
                         : isEmailValid && emailTouched
@@ -253,7 +253,7 @@ export function FintechFeesCalculator({ rates }: { rates: FeeRate[] }) {
           )}
         </div>
 
-        <p className="text-[10px] text-[var(--ink)]/30 leading-relaxed">
+        <p className="text-[10px] text-[var(--ink-faint)] leading-relaxed">
           Fees as each provider publishes them, read from their pricing pages and refreshed daily. VAT is shown where the provider states it; your account may have a negotiated rate.
         </p>
 

@@ -28,6 +28,7 @@ function readPrefill(sp: Record<string, string | string[] | undefined>): QuotePr
 }
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/quote" },
   title: "Get a Free Quote",
   description: "Tell us what's slowing you down. Four short steps, about two minutes, and a real reply within a working day.",
 };

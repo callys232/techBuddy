@@ -219,14 +219,14 @@ export function scorePMF(answers: Record<string, string>): {
 
   const strengths = qScores.filter((x) => x.score >= 70).sort((a, b) => b.score - a.score);
   const gaps      = qScores.filter((x) => x.score < 50).sort((a, b) => a.score - b.score)
-    .map(({ q, score }) => ({ q, score, advice: getAdvice(q.id, score) }));
+    .map(({ q, score }) => ({ q, score, advice: getAdvice(q.id) }));
 
   const topAction = getTopAction(grade, gaps[0]?.q.id);
 
   return { score, grade, gradeLabel, gradeColor, sections, strengths, gaps, topAction };
 }
 
-function getAdvice(qId: string, score: number): string {
+function getAdvice(qId: string): string {
   const map: Record<string, string> = {
     retention:       "Run exit surveys with churned users this week. Ask one question: 'What made you stop using the product?' Patterns in the answers tell you what to fix.",
     churn:           "Identify the moment users disengage. Use PostHog or Mixpanel to find the drop-off point in your user journey and fix that specific screen or flow.",

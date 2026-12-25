@@ -16,13 +16,18 @@ const SIZE: Record<NonNullable<Props["size"]>, string> = {
   lg: "h-9",
 };
 
+/* Displayed height in px for each size. Giving next/image the real display
+   size (not the 1600×577 source) makes it serve a ~100px file, not a 3840px one. */
+const HEIGHT_PX: Record<NonNullable<Props["size"]>, number> = { sm: 20, md: 28, lg: 36 };
+const RATIO = 1600 / 577;
+
 export function CatalystTechLogo({ size = "md", className = "" }: Props) {
   return (
     <Image
       src="/logo-mark.png"
       alt="TechBuddy"
-      width={1600}
-      height={577}
+      width={Math.round(HEIGHT_PX[size] * RATIO)}
+      height={HEIGHT_PX[size]}
       priority
       className={["w-auto select-none", SIZE[size], className].join(" ")}
     />

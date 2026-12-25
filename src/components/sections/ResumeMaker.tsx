@@ -78,7 +78,7 @@ function Field({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:outline-none focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)]/30 transition-colors py-2 px-3 ${icon ? "pl-9" : ""}`}
+          className={`w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)]/30 transition-colors py-2 px-3 ${icon ? "pl-9" : ""}`}
         />
       </div>
     </div>
@@ -96,7 +96,7 @@ function TextArea({ label, value, onChange, placeholder, rows = 3 }: {
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         rows={rows}
-        className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:outline-none focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)]/30 transition-colors py-2 px-3 resize-none"
+        className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)]/30 transition-colors py-2 px-3 resize-none"
       />
     </div>
   );
@@ -106,8 +106,8 @@ function EntryCard({ label, onRemove, children }: { label: string; onRemove: () 
   return (
     <div className="bg-[var(--page)] border border-[var(--border)] rounded-lg p-4 space-y-3 relative">
       <div className="flex items-center justify-between mb-1">
-        <p className="text-xs font-semibold text-[var(--ink)]/50 uppercase tracking-wide">{label}</p>
-        <button onClick={onRemove} className="text-[var(--ink)]/30 hover:text-rose-400 transition-colors" aria-label="Remove">
+        <p className="text-xs font-semibold text-[var(--ink-faint)] uppercase tracking-wide">{label}</p>
+        <button onClick={onRemove} className="text-[var(--ink-faint)] hover:text-rose-400 transition-colors" aria-label="Remove">
           <IconTrash size={14} />
         </button>
       </div>
@@ -120,7 +120,7 @@ function AddButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center justify-center gap-2 border border-dashed border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink)]/50 hover:text-[var(--brand)] rounded-lg py-3 text-sm transition-colors"
+      className="w-full flex items-center justify-center gap-2 border border-dashed border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink-faint)] hover:text-[var(--brand)] rounded-lg py-3 text-sm transition-colors"
     >
       <IconPlus size={15} />
       {label}
@@ -164,19 +164,19 @@ function AuthModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-[var(--page)] border border-[var(--border)] rounded-[var(--radius-card)] p-6 w-full max-w-sm shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-[var(--ink)]/40 hover:text-[var(--ink)] transition-colors" aria-label="Close"><IconX size={18} /></button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-[var(--ink-faint)] hover:text-[var(--ink)] transition-colors" aria-label="Close"><IconX size={18} /></button>
         {sent ? (
           <div className="text-center py-4">
             <div className="w-12 h-12 rounded-full bg-[var(--brand)]/15 flex items-center justify-center mx-auto mb-4"><IconCheck size={24} className="text-[var(--brand)]" /></div>
             <p className="font-heading font-semibold text-[var(--ink)] mb-2">Check your email</p>
-            <p className="text-sm text-[var(--ink)]/50">We sent a magic link to <strong>{email}</strong>. Click it to verify and your PDF will download automatically.</p>
+            <p className="text-sm text-[var(--ink-faint)]">We sent a magic link to <strong>{email}</strong>. Click it to verify and your PDF will download automatically.</p>
           </div>
         ) : (
           <>
             <div className="mb-5">
               <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.2em] mb-2">Free to use</p>
               <h2 className="font-heading font-bold text-[var(--ink)] text-lg mb-1">Download requires a free account</h2>
-              <p className="text-sm text-[var(--ink)]/50 leading-relaxed">Create your free account to download your resume as a PDF. No credit card needed.</p>
+              <p className="text-sm text-[var(--ink-faint)] leading-relaxed">Create your free account to download your resume as a PDF. No credit card needed.</p>
             </div>
             <form onSubmit={handleSubmit} className="space-y-3">
               <Field label="Full name" value={name} onChange={setName} placeholder="Adaeze Okafor" icon={<IconUser size={14} />} />
@@ -186,7 +186,7 @@ function AuthModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () 
                 {busy ? <IconLoader2 size={16} className="animate-spin" /> : <IconMail size={16} />}
                 {busy ? "Creating account…" : "Create free account"}
               </button>
-              <p className="text-center text-[11px] text-[var(--ink)]/35">We&apos;ll send a magic link — no password needed.</p>
+              <p className="text-center text-[11px] text-[var(--ink-faint)]">We&apos;ll send a magic link — no password needed.</p>
             </form>
           </>
         )}
@@ -277,10 +277,10 @@ function UpgradeModal({ email, onClose }: { email: string; onClose: () => void }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-[var(--page)] border border-[var(--border)] rounded-[var(--radius-card)] p-6 w-full max-w-sm shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-[var(--ink)]/40 hover:text-[var(--ink)] transition-colors" aria-label="Close"><IconX size={18} /></button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-[var(--ink-faint)] hover:text-[var(--ink)] transition-colors" aria-label="Close"><IconX size={18} /></button>
         <div className="w-12 h-12 rounded-full bg-amber-400/15 flex items-center justify-center mb-4"><IconCrown size={22} className="text-amber-400" /></div>
         <h2 className="font-heading font-bold text-[var(--ink)] text-lg mb-1">Resume Premium</h2>
-        <p className="text-sm text-[var(--ink)]/50 leading-relaxed mb-4">
+        <p className="text-sm text-[var(--ink-faint)] leading-relaxed mb-4">
           Unlock the Executive and Technical templates, plus AI-powered resume suggestions.
         </p>
         <ul className="space-y-2 mb-5">
@@ -303,7 +303,7 @@ function UpgradeModal({ email, onClose }: { email: string; onClose: () => void }
                   }`}
                 >
                   <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink)]">{p.icon}{p.label}</span>
-                  <span className="text-[11px] text-[var(--ink)]/45">{p.price}</span>
+                  <span className="text-[11px] text-[var(--ink-faint)]">{p.price}</span>
                 </button>
               ))}
             </div>
@@ -321,7 +321,7 @@ function UpgradeModal({ email, onClose }: { email: string; onClose: () => void }
 
             {pointsCost !== null && (
               <>
-                <div className="flex items-center gap-2 my-4"><div className="h-px flex-1 bg-[var(--border)]" /><span className="text-[11px] text-[var(--ink)]/35">or</span><div className="h-px flex-1 bg-[var(--border)]" /></div>
+                <div className="flex items-center gap-2 my-4"><div className="h-px flex-1 bg-[var(--border)]" /><span className="text-[11px] text-[var(--ink-faint)]">or</span><div className="h-px flex-1 bg-[var(--border)]" /></div>
                 <button
                   onClick={handleRedeem}
                   disabled={!canRedeem || redeeming}
@@ -330,14 +330,14 @@ function UpgradeModal({ email, onClose }: { email: string; onClose: () => void }
                   {redeeming ? <IconLoader2 size={16} className="animate-spin" /> : <IconStarFilled size={15} className="text-amber-400" />}
                   {redeeming ? "Redeeming…" : `Redeem ${pointsCost} points for 1 month`}
                 </button>
-                <p className="text-center text-[11px] text-[var(--ink)]/35 mt-1.5">
+                <p className="text-center text-[11px] text-[var(--ink-faint)] mt-1.5">
                   {pointsBalance !== null ? `You have ${pointsBalance} points` : "Loading your points…"}
                   {pointsBalance !== null && !canRedeem ? ` — need ${pointsCost - pointsBalance} more` : ""}
                 </p>
               </>
             )}
 
-            <p className="text-center text-[11px] text-[var(--ink)]/35 mt-3">Secure checkout. Cancel anytime.</p>
+            <p className="text-center text-[11px] text-[var(--ink-faint)] mt-3">Secure checkout. Cancel anytime.</p>
           </>
         )}
       </div>
@@ -643,7 +643,7 @@ export function ResumeMaker() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-[var(--ink)]/60 mb-1.5">
-                    Skills<span className="ml-2 text-[var(--ink)]/30 font-normal">Press Enter or comma to add</span>
+                    Skills<span className="ml-2 text-[var(--ink-faint)] font-normal">Press Enter or comma to add</span>
                   </label>
                   <div className="min-h-[48px] flex flex-wrap gap-2 bg-[var(--page)] border border-[var(--border)] rounded-lg p-2.5 cursor-text focus-within:border-[var(--brand)] focus-within:ring-1 focus-within:ring-[var(--brand)]/30 transition-colors" onClick={() => skillInputRef.current?.focus()}>
                     {data.skills.map((skill) => (
@@ -657,11 +657,11 @@ export function ResumeMaker() {
                       onChange={(e) => setSkillInput(e.target.value)} onKeyDown={onSkillKeyDown}
                       onBlur={() => skillInput.trim() && addSkill(skillInput)}
                       placeholder={data.skills.length === 0 ? "Type a skill and press Enter…" : ""}
-                      className="flex-1 min-w-[120px] bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 outline-none"
+                      className="flex-1 min-w-[120px] bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none"
                     />
                   </div>
                 </div>
-                {data.skills.length > 0 && <p className="text-xs text-[var(--ink)]/40">{data.skills.length} skill{data.skills.length !== 1 ? "s" : ""} added</p>}
+                {data.skills.length > 0 && <p className="text-xs text-[var(--ink-faint)]">{data.skills.length} skill{data.skills.length !== 1 ? "s" : ""} added</p>}
               </div>
             )}
 
@@ -702,7 +702,7 @@ export function ResumeMaker() {
             {activeTab === "summary" && (
               <div className="space-y-3">
                 <TextArea label="Professional summary" value={data.summary} onChange={(v) => setField("summary", v)} placeholder="A 2–4 sentence overview of your background, expertise, and what you bring to a role…" rows={7} />
-                <p className="text-xs text-[var(--ink)]/40">{data.summary.length} characters · Aim for 200–400 for best results</p>
+                <p className="text-xs text-[var(--ink-faint)]">{data.summary.length} characters · Aim for 200–400 for best results</p>
 
                 {/* AI suggestions — Resume Premium feature */}
                 <div className="border-t border-[var(--border)] pt-4">
@@ -737,14 +737,14 @@ export function ResumeMaker() {
               {downloading ? <IconLoader2 size={16} className="animate-spin" /> : <IconDownload size={16} />}
               {downloading ? "Generating PDF…" : "Download PDF"}
             </button>
-            <p className="text-center text-[11px] text-[var(--ink)]/30 mt-2">Free · No watermarks · No signup required to edit</p>
+            <p className="text-center text-[11px] text-[var(--ink-faint)] mt-2">Free · No watermarks · No signup required to edit</p>
           </div>
         </div>
 
         {/* ── Preview panel ────────────────────────────────────────────── */}
         <div className="w-full lg:w-3/5 flex flex-col gap-3 sticky top-6">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-[var(--ink)]/50 font-medium shrink-0">Template:</span>
+            <span className="text-xs text-[var(--ink-faint)] font-medium shrink-0">Template:</span>
             <div className="flex gap-1.5 flex-wrap">
               {RESUME_TEMPLATES.map((t) => {
                 const locked = t.premium && !hasPremiumTemplates;
@@ -772,7 +772,7 @@ export function ResumeMaker() {
                 <div className="w-3 h-3 rounded-full bg-amber-400/60" />
                 <div className="w-3 h-3 rounded-full bg-green-400/60" />
               </div>
-              <span className="text-xs text-[var(--ink)]/30 font-mono">resume-preview · {template}</span>
+              <span className="text-xs text-[var(--ink-faint)] font-mono">resume-preview · {template}</span>
             </div>
             <div className="overflow-auto max-h-[800px]">
               <Preview data={data} />

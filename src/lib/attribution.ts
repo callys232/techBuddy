@@ -7,7 +7,7 @@
  * to that post. Attached to quote + tool-lead submissions server-side.
  *
  * Link convention for Reddit posts (see docs/reddit-playbook.md):
- *   https://techbuddy.ng/tools/x?utm_source=reddit&utm_medium=post&utm_campaign=<subreddit>&utm_content=<post-slug>
+ *   https://<your site>/tools/x?utm_source=reddit&utm_medium=post&utm_campaign=<subreddit>&utm_content=<post-slug>
  */
 
 const KEY = "tb_attribution";

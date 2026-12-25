@@ -4,10 +4,12 @@ import { PortfolioContent } from "@/components/sections/PortfolioContent";
 import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/portfolio" },
   title: "Our work — how we approach real business problems",
   description:
     "Concept builds across fintech, logistics, health, education and retail that show how TechBuddy designs software around real constraints.",
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Our work | TechBuddy",
     description: "Concept builds that show how we design software around real business problems.",
   },

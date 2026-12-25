@@ -1,3 +1,4 @@
+import { SITE_HOST } from "@/lib/site";
 import {
   Html, Head, Body, Container, Heading, Text, Button, Hr
 } from "@react-email/components";
@@ -30,7 +31,7 @@ export function QuoteConfirmation({ name, calLink = "https://cal.com" }: QuoteCo
             Book a Discovery Call
           </Button>
           <Text style={{ color: "#F2F0EB40", fontSize: 12, marginTop: 32 }}>
-            TechBuddy · Lagos, Nigeria · hello@techbuddy.ng
+            TechBuddy · Lagos, Nigeria · {SITE_HOST}
           </Text>
         </Container>
       </Body>

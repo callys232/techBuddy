@@ -48,7 +48,7 @@ function AnswersSidebar({ answers, questions, step }: {
   return (
     <div className="hidden lg:block w-56 shrink-0">
       <div className="sticky top-24 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4">
-        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--ink)]/35 mb-3">Your answers</p>
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--ink-faint)] mb-3">Your answers</p>
         <div className="space-y-2.5">
           {filled.map((q) => {
             const val = answers[q.id];
@@ -57,7 +57,7 @@ function AnswersSidebar({ answers, questions, step }: {
               : q.options?.find((o) => o.id === val)?.label ?? val;
             return (
               <div key={q.id}>
-                <p className="text-[10px] text-[var(--ink)]/35 leading-snug">{q.question}</p>
+                <p className="text-[10px] text-[var(--ink-faint)] leading-snug">{q.question}</p>
                 <p className="text-[11px] font-semibold text-[var(--brand)] leading-snug mt-0.5 line-clamp-2">{display}</p>
               </div>
             );
@@ -125,14 +125,14 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
           <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-1">
             {flatAnswers.description || "Your product"}
           </h2>
-          <p className="text-sm text-[var(--ink)]/45 mb-4">
+          <p className="text-sm text-[var(--ink-faint)] mb-4">
             {flatAnswers["core-action"] ? `Core feature: ${flatAnswers["core-action"]}` : ""}
           </p>
           <div className="flex flex-wrap gap-3 text-xs">
-            <span className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1 text-[var(--ink)]/55">
+            <span className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1 text-[var(--ink-faint)]">
               <IconClock size={11} /> {result.weekRange} weeks estimated
             </span>
-            <span className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1 text-[var(--ink)]/55">
+            <span className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1 text-[var(--ink-faint)]">
               Stack: {result.stackHint}
             </span>
           </div>
@@ -157,14 +157,14 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
           <h3 className="font-display font-bold text-emerald-400 mb-1 flex items-center gap-2">
             <IconCheck size={16} /> Build in Phase 1 ({result.phase1.length} features)
           </h3>
-          <p className="text-xs text-[var(--ink)]/40 mb-4">These are the features without which your product cannot deliver its core value.</p>
+          <p className="text-xs text-[var(--ink-faint)] mb-4">These are the features without which your product cannot deliver its core value.</p>
           <div className="space-y-3">
             {result.phase1.map((f) => (
               <div key={f.feature} className="flex items-start gap-3">
                 <PhaseBadge phase={1} />
                 <div>
                   <p className="font-heading font-semibold text-[var(--ink)] text-sm leading-snug">{f.feature}</p>
-                  <p className="text-xs text-[var(--ink)]/40 mt-0.5 leading-relaxed">{f.reason}</p>
+                  <p className="text-xs text-[var(--ink-faint)] mt-0.5 leading-relaxed">{f.reason}</p>
                 </div>
               </div>
             ))}
@@ -176,14 +176,14 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
           <h3 className="font-display font-bold text-sky-400 mb-1 flex items-center gap-2">
             <IconArrowRight size={16} /> Build after you have paying users ({result.phase2.length} features)
           </h3>
-          <p className="text-xs text-[var(--ink)]/40 mb-4">
+          <p className="text-xs text-[var(--ink-faint)] mb-4">
             These are real features your users will want — just not before you&apos;ve validated the core.
           </p>
           <div className="space-y-2">
             {result.phase2.map((f) => (
               <div key={f.feature} className="flex items-start gap-3">
                 <PhaseBadge phase={2} />
-                <p className="text-sm text-[var(--ink)]/55 leading-snug">{f.feature}</p>
+                <p className="text-sm text-[var(--ink-faint)] leading-snug">{f.feature}</p>
               </div>
             ))}
           </div>
@@ -196,7 +196,7 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
           </h3>
           <div className="space-y-1.5">
             {result.neverBuild.map((item) => (
-              <div key={item} className="flex items-start gap-2 text-xs text-[var(--ink)]/45">
+              <div key={item} className="flex items-start gap-2 text-xs text-[var(--ink-faint)]">
                 <IconX size={10} className="text-rose-400 shrink-0 mt-0.5" />
                 {item}
               </div>
@@ -238,7 +238,7 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
             Question {step + 1} of {Q_COUNT}
           </span>
           {isMulti && (
-            <span className="text-[10px] font-mono text-[var(--ink)]/30 bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-mono text-[var(--ink-faint)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
               Select all that apply
             </span>
           )}
@@ -258,7 +258,7 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
             <h2 className="font-display text-xl font-extrabold text-[var(--ink)] mb-1 leading-snug">
               {currentQ?.question}
             </h2>
-            <p className="text-sm text-[var(--ink)]/40 mb-6 leading-relaxed">{currentQ?.subtitle}</p>
+            <p className="text-sm text-[var(--ink-faint)] mb-6 leading-relaxed">{currentQ?.subtitle}</p>
 
             {/* Text input */}
             {isText && (
@@ -270,10 +270,10 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
                   placeholder={currentQ?.placeholder}
                   maxLength={currentQ?.maxLength}
                   rows={3}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/25 focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors resize-none"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors resize-none"
                 />
                 <div className="flex justify-end mt-1">
-                  <span className="text-[10px] text-[var(--ink)]/25">
+                  <span className="text-[10px] text-[var(--ink-faint)]">
                     {(currentVal as string)?.length ?? 0} / {currentQ?.maxLength}
                   </span>
                 </div>
@@ -296,7 +296,7 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
                       ].join(" ")}>
                       <span>
                         <span className="block font-heading font-semibold text-[var(--ink)] text-sm group-hover:text-[var(--brand)] transition-colors">{opt.label}</span>
-                        {opt.hint && <span className="block text-xs text-[var(--ink)]/40 mt-0.5">{opt.hint}</span>}
+                        {opt.hint && <span className="block text-xs text-[var(--ink-faint)] mt-0.5">{opt.hint}</span>}
                       </span>
                       <span className={["flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all",
                         sel ? "bg-[var(--brand)] border-[var(--brand)]" : "border-[var(--border)]",
@@ -330,7 +330,7 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
                       </span>
                       <span>
                         <span className="block font-heading font-semibold text-[var(--ink)] text-sm">{opt.label}</span>
-                        {opt.hint && <span className="block text-xs text-[var(--ink)]/40 mt-0.5">{opt.hint}</span>}
+                        {opt.hint && <span className="block text-xs text-[var(--ink-faint)] mt-0.5">{opt.hint}</span>}
                       </span>
                     </button>
                   );
@@ -343,7 +343,7 @@ export function MVPScopeGenerator({ shared = null }: { shared?: Record<string, s
         {/* Nav */}
         <div className="flex items-center justify-between mt-10 pt-6 border-t border-[var(--border)]">
           <button type="button" onClick={back} disabled={step === 0}
-            className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all">
+            className="text-sm text-[var(--ink-faint)] hover:text-[var(--ink)] disabled:opacity-0 transition-all">
             ← Back
           </button>
           <button type="button" onClick={next} disabled={!canAdvance}

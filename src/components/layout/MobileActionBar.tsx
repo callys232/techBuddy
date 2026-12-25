@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconArrowRight, IconBrandWhatsapp, IconMessageChatbot } from "@tabler/icons-react";
+import { waHref } from "@/lib/site";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 /** Pages where the bar would only get in the way: the visitor is already acting. */
 const HIDDEN_ON = ["/quote", "/contact"];
@@ -45,7 +45,7 @@ export function MobileActionBar() {
           Get a free quote <IconArrowRight size={16} />
         </Link>
         <a
-          href={`https://wa.me/${WA}?text=${encodeURIComponent("Hi TechBuddy! I'd like to talk about a project.")}`}
+          href={waHref("Hi TechBuddy! I'd like to talk about a project.")}
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={shown ? 0 : -1}

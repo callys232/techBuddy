@@ -46,7 +46,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
 function SectionBar({ name, score, color }: { name: string; score: number; color: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-32 shrink-0 text-xs text-[var(--ink)]/45 text-right">{name}</span>
+      <span className="w-32 shrink-0 text-xs text-[var(--ink-faint)] text-right">{name}</span>
       <div className="flex-1 h-4 bg-[var(--page)] rounded-full overflow-hidden">
         <motion.div
           className={`h-full rounded-full ${color}`}
@@ -55,7 +55,7 @@ function SectionBar({ name, score, color }: { name: string; score: number; color
           transition={{ duration: 0.6, ease: "easeOut" }}
         />
       </div>
-      <span className="w-10 text-xs font-mono text-[var(--ink)]/45 text-right">{score}%</span>
+      <span className="w-10 text-xs font-mono text-[var(--ink-faint)] text-right">{score}%</span>
     </div>
   );
 }
@@ -131,7 +131,7 @@ export function PMFScorer({ shared = null }: { shared?: Record<string, string> |
                     <p className="font-heading font-semibold text-[var(--ink)] text-sm">{q.question}</p>
                     <span className="font-mono text-xs text-amber-400 shrink-0">{score}/100</span>
                   </div>
-                  <p className="text-xs text-[var(--ink)]/50 leading-relaxed">{advice}</p>
+                  <p className="text-xs text-[var(--ink-faint)] leading-relaxed">{advice}</p>
                 </div>
               ))}
             </div>
@@ -146,7 +146,7 @@ export function PMFScorer({ shared = null }: { shared?: Record<string, string> |
             </h3>
             <div className="space-y-1">
               {result.strengths.map(({ q }) => (
-                <div key={q.id} className="flex items-center gap-2 text-xs text-[var(--ink)]/55">
+                <div key={q.id} className="flex items-center gap-2 text-xs text-[var(--ink-faint)]">
                   <IconCheck size={11} className="text-emerald-400 shrink-0" />
                   {q.question}
                 </div>
@@ -186,7 +186,7 @@ export function PMFScorer({ shared = null }: { shared?: Record<string, string> |
         <span className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.2em]">
           {currentQ?.section}
         </span>
-        <span className="text-xs text-[var(--ink)]/30">{step + 1} / {PMF_QUESTIONS.length}</span>
+        <span className="text-xs text-[var(--ink-faint)]">{step + 1} / {PMF_QUESTIONS.length}</span>
       </div>
       <div className="w-full bg-[var(--border)] rounded-full h-1.5 mb-2">
         <motion.div className="bg-[var(--brand)] h-1.5 rounded-full" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} />
@@ -206,7 +206,7 @@ export function PMFScorer({ shared = null }: { shared?: Record<string, string> |
           <h2 className="font-display text-xl font-extrabold text-[var(--ink)] mb-2 leading-snug">
             {currentQ?.question}
           </h2>
-          <p className="text-sm text-[var(--ink)]/45 mb-6 leading-relaxed">{currentQ?.subtitle}</p>
+          <p className="text-sm text-[var(--ink-faint)] mb-6 leading-relaxed">{currentQ?.subtitle}</p>
 
           <div className="space-y-3">
             {currentQ?.options.map((opt) => {
@@ -224,7 +224,7 @@ export function PMFScorer({ shared = null }: { shared?: Record<string, string> |
                   </span>
                   <div>
                     <span className="block font-heading font-semibold text-[var(--ink)] text-sm">{opt.label}</span>
-                    {opt.hint && <span className="block text-xs text-[var(--ink)]/40 mt-0.5">{opt.hint}</span>}
+                    {opt.hint && <span className="block text-xs text-[var(--ink-faint)] mt-0.5">{opt.hint}</span>}
                   </div>
                 </button>
               );
@@ -235,7 +235,7 @@ export function PMFScorer({ shared = null }: { shared?: Record<string, string> |
 
       <div className="flex items-center justify-between mt-10 pt-6 border-t border-[var(--border)]">
         <button type="button" onClick={back} disabled={step === 0}
-          className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all">← Back</button>
+          className="text-sm text-[var(--ink-faint)] hover:text-[var(--ink)] disabled:opacity-0 transition-all">← Back</button>
         <button type="button" onClick={next} disabled={!canAdvance}
           className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-heading font-semibold text-sm text-[var(--page)] hover:opacity-90 disabled:opacity-30 transition-all active:scale-95">
           {isLast ? "See my score →" : "Continue →"}

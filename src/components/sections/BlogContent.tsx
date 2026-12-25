@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { TabGroup } from "@/components/ui/TabGroup";
 import { BlogCard } from "@/components/ui/BlogCard";
 import { BLOG_TABS, ALL_POSTS } from "@/mock/blog";
+import { serverError } from "@/lib/validate";
 
 export function BlogContent() {
   const searchParams = useSearchParams();
@@ -14,6 +15,7 @@ export function BlogContent() {
   const [activeTab, setActiveTab] = useState(initialTab);
   const [subEmail, setSubEmail] = useState("");
   const [subStatus, setSubStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [subErr, setSubErr] = useState("");
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,10 +27,11 @@ export function BlogContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: subEmail }),
       });
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) { setSubErr(await serverError(res, "Couldn't sign you up. Try again in a few minutes.")); setSubStatus("error"); return; }
       setSubStatus("success");
       setSubEmail("");
     } catch {
+      setSubErr("You seem to be offline. Check your connection and try again.");
       setSubStatus("error");
     }
   };
@@ -81,7 +84,7 @@ export function BlogContent() {
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--page)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none"
               />
               {subStatus === "error" && (
-                <p className="mt-2 text-[13px] text-[var(--bad)]">Something went wrong. Try again.</p>
+                <p role="alert" className="mt-2 text-[13px] text-[var(--bad)]">{subErr}</p>
               )}
               <button
                 type="submit"

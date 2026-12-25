@@ -1,9 +1,12 @@
+/** The slice of Sanity's validation rule these schemas use. */
+type Rule = { required: () => unknown };
+
 export const service = {
   name: "service",
   title: "Service",
   type: "document",
   fields: [
-    { name: "title", title: "Title", type: "string", validation: (R: any) => R.required() },
+    { name: "title", title: "Title", type: "string", validation: (R: Rule) => R.required() },
     { name: "slug", title: "Slug", type: "slug", options: { source: "title" } },
     { name: "tagline", title: "Tagline", type: "string" },
     { name: "icon", title: "Icon (Tabler name)", type: "string" },
