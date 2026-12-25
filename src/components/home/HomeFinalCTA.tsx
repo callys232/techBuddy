@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { IconArrowRight, IconBrandWhatsapp } from "@tabler/icons-react";
+import { waHref } from "@/lib/site";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 export function HomeFinalCTA() {
   return (
@@ -34,7 +34,7 @@ export function HomeFinalCTA() {
                 Get a free quote <IconArrowRight size={15} />
               </Link>
               <a
-                href={`https://wa.me/${WA}?text=${encodeURIComponent("Hi TechBuddy! I'd like to talk about a project.")}`}
+                href={waHref("Hi TechBuddy! I'd like to talk about a project.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost h-12 px-7 text-[15px]"

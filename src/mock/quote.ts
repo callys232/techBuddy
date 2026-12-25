@@ -11,10 +11,10 @@ export interface QuoteTemplate {
 }
 
 export const WIZARD_STEPS: WizardStep[] = [
-  { label: "Pain Points" },
-  { label: "Template" },
-  { label: "Scope" },
-  { label: "Contact" },
+  { label: "Challenge" },
+  { label: "Starting point" },
+  { label: "Scope & budget" },
+  { label: "Your details" },
 ];
 
 export const PAIN_CHIPS: string[] = [

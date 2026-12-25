@@ -22,7 +22,7 @@ export default function MarketingError({
       <h2 className="font-display text-4xl font-extrabold text-[var(--ink)] mb-4">
         Page failed to load
       </h2>
-      <p className="text-[var(--ink)]/50 max-w-sm mb-10 leading-relaxed">
+      <p className="text-[var(--ink-faint)] max-w-sm mb-10 leading-relaxed">
         An unexpected error occurred on this page. Try refreshing or contact us if the issue persists.
       </p>
       <div className="flex flex-wrap gap-4 justify-center">

@@ -91,13 +91,13 @@ export function RepoHealthScan() {
     <div className="max-w-2xl mx-auto">
       <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 mb-8">
         <div className="relative flex-1">
-          <IconBrandGithub size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink)]/30" />
+          <IconBrandGithub size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-faint)]" />
           <input
             type="text"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="github.com/owner/repo"
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-11 pr-4 py-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:outline-none focus:border-[var(--brand)]"
+            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-11 pr-4 py-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--brand)]"
           />
         </div>
         <button type="submit" disabled={busy || !url.trim()} className="btn-primary h-[50px] px-7 text-sm shrink-0">
@@ -117,8 +117,8 @@ export function RepoHealthScan() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="font-heading font-bold text-[var(--ink)] text-lg">{result.fullName}</p>
-              {result.description && <p className="text-sm text-[var(--ink)]/50 mt-1">{result.description}</p>}
-              <div className="flex items-center gap-4 mt-2 text-xs text-[var(--ink)]/40">
+              {result.description && <p className="text-sm text-[var(--ink-faint)] mt-1">{result.description}</p>}
+              <div className="flex items-center gap-4 mt-2 text-xs text-[var(--ink-faint)]">
                 <span className="flex items-center gap-1"><IconStarFilled size={11} className="text-amber-400" />{result.stars.toLocaleString()}</span>
                 <span>{result.forks.toLocaleString()} forks</span>
                 <span>{result.openIssues.toLocaleString()} open issues</span>

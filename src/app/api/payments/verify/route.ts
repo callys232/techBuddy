@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getResendClient } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/html";
+import { SITE_URL, waHref } from "@/lib/site";
+import { TEAM_EMAIL, fromAs } from "@/lib/email/config";
 
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY ?? "";
-const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://techbuddy.ng";
+const BASE_URL = SITE_URL;
 
 export async function GET(req: NextRequest) {
   const reference =
@@ -36,19 +37,19 @@ export async function GET(req: NextRequest) {
   if (resend) {
     await Promise.all([
       resend.emails.send({
-        from: "TechBuddy <noreply@techbuddy.ng>",
+        from: fromAs("TechBuddy"),
         to: email,
         subject: `🎉 Your ${templateName} template is ready`,
         html: `
           <p>Hi ${buyerName},</p>
           <p>Thanks for purchasing <strong>${templateName}</strong>!</p>
           <p>Our team will send your GitHub repository access invite to this email within 1 hour.</p>
-          <p>In the meantime, feel free to <a href="https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? ""}">WhatsApp us</a> if you have any questions.</p>
+          <p>In the meantime, feel free to <a href="${waHref().startsWith("/") ? SITE_URL + waHref() : waHref()}">WhatsApp us</a> if you have any questions.</p>
           <p>— TechBuddy Team</p>
         `,
       }),
       resend.emails.send({
-        from: "TechBuddy Payments <noreply@techbuddy.ng>",
+        from: fromAs("TechBuddy Payments"),
         to: TEAM_EMAIL,
         subject: `New template purchase: ${templateName}`,
         html: `

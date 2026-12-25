@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Document, Page, View, Text, StyleSheet, renderToBuffer, Font } from "@react-pdf/renderer";
+import { Document, Page, Text, StyleSheet, renderToBuffer, Font } from "@react-pdf/renderer";
 
 Font.registerHyphenationCallback((word) => [word]);
 

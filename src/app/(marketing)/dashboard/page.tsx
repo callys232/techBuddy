@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DashboardContent } from "@/components/sections/DashboardContent";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/dashboard" },
   title: "Your Dashboard — TechBuddy",
   description: "Track your Resume Premium subscription, points balance, and rewards.",
   robots: { index: false, follow: false },

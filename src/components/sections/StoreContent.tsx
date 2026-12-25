@@ -100,23 +100,20 @@ export function StoreContent() {
     })();
   }, []);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch("/api/store/products");
-      const json = await res.json();
-      setProducts(json.products ?? []);
-    } catch {
-      setProducts([]);
-    }
+  // State is only set once each request settles, never synchronously in the effect.
+  const load = useCallback(() => {
+    fetch("/api/store/products")
+      .then((res) => res.json())
+      .then((json) => setProducts(json.products ?? []))
+      .catch(() => setProducts([]));
     if (email) {
-      try {
-        const res = await authFetch("/api/account/summary");
-        const json = await res.json();
-        setBalance(json.points?.balance ?? 0);
-        setOwned(new Set((json.purchases ?? []).map((p: { slug: string }) => p.slug)));
-      } catch {
-        setBalance(0);
-      }
+      authFetch("/api/account/summary")
+        .then((res) => res.json())
+        .then((json) => {
+          setBalance(json.points?.balance ?? 0);
+          setOwned(new Set((json.purchases ?? []).map((p: { slug: string }) => p.slug)));
+        })
+        .catch(() => setBalance(0));
     }
   }, [email]);
 

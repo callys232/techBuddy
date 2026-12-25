@@ -4,11 +4,13 @@ import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconCheck, IconBrandWhatsapp, IconAlertCircle } from "@tabler/icons-react";
 import { HIRE_ROLES, HIRE_SENIORITY, HIRE_RATE_BANDS } from "@/mock/tools";
-import { captureToolLead } from "@/lib/captureToolLead";
+import { useRememberedInputs, isObj, oneOf } from "@/lib/rememberInputs";
+import { captureToolLead, submitToolLead } from "@/lib/captureToolLead";
 import { validateEmail } from "@/lib/validate";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
+import { waHref } from "@/lib/site";
+import { MobileResultBar } from "@/components/tools/MobileResultBar";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 function fmt(n: number) {
   return "₦" + Math.round(n).toLocaleString("en-NG");
@@ -30,6 +32,17 @@ export function HireRateCalculator() {
 
   const [role,      setRole]      = useState(HIRE_ROLES[0].id);
   const [seniority, setSeniority] = useState(HIRE_SENIORITY[1].id);
+  useRememberedInputs(
+    "hire-rate",
+    { role, seniority },
+    (s) => { setRole(s.role); setSeniority(s.seniority); },
+    (raw) => {
+      if (!isObj(raw)) return null;
+      const r = oneOf(raw.role, HIRE_ROLES.map((x) => x.id));
+      const sn = oneOf(raw.seniority, HIRE_SENIORITY.map((x) => x.id));
+      return r && sn ? { role: r, seniority: sn } : null;
+    },
+  );
   const [email,        setEmail]        = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailError,   setEmailError]   = useState<string | null>(null);
@@ -60,9 +73,9 @@ export function HireRateCalculator() {
     e.preventDefault();
     if (!checkEmail() || capBusy) return;
     setCapBusy(true);
-    captureToolLead({ tool: "hire-rate-calculator", source: "email-capture", email, selections: selectionsSummary(), result: resultSummary() });
-    await new Promise((r) => setTimeout(r, 500));
-    setCaptured(true);
+    const { emailed } = await submitToolLead({ tool: "hire-rate-calculator", source: "email-capture", email, selections: selectionsSummary(), result: resultSummary() });
+    if (emailed) setCaptured(true);
+    else { setEmailTouched(true); setEmailError("We couldn't email it right now. Try again in a few minutes, or copy the page link."); }
     setCapBusy(false);
   };
 
@@ -80,7 +93,7 @@ export function HireRateCalculator() {
       `${seniorityObj.label} ${roleObj.label}: ${fmt(min)} – ${fmt(max)}/month`,
       `I'd like to talk about hiring through your talent network.`,
     ].join("\n");
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+    window.open(waHref(msg), "_blank");
   };
 
   const isEmailValid = !validateEmail(email);
@@ -117,10 +130,10 @@ export function HireRateCalculator() {
                   "rounded-xl border px-3 py-3 text-xs font-medium text-left transition-all",
                   seniority === s.id
                     ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
-                    : "border-[var(--border)] text-[var(--ink)]/55 hover:border-[var(--brand)]/40",
+                    : "border-[var(--border)] text-[var(--ink-faint)] hover:border-[var(--brand)]/40",
                 ].join(" ")}>
                 {s.label}
-                <span className="block text-[10px] mt-1 opacity-60">{s.yearsRange}</span>
+                <span className="block text-[10px] mt-1 opacity-80">{s.yearsRange}</span>
               </button>
             ))}
           </div>
@@ -128,17 +141,18 @@ export function HireRateCalculator() {
       </div>
 
       {/* ── Right: result card ──────────────────────────────────────────────── */}
-      <div className="card p-6 sticky top-24 space-y-5">
+      <MobileResultBar targetId="tool-result" label="Typical monthly rate" value={`${fmt(min)} – ${fmt(max)}`} />
+      <div id="tool-result" className="card p-6 sticky top-24 scroll-mt-24 space-y-5">
         <div>
           <p className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.25em] mb-4">
             Typical monthly rate
           </p>
           <p className="font-display text-2xl font-extrabold text-[var(--ink)] leading-none mb-1">{fmt(min)}</p>
-          <p className="font-display text-lg text-[var(--ink)]/40">– {fmt(max)}</p>
+          <p className="font-display text-lg text-[var(--ink-faint)]">– {fmt(max)}</p>
           <CurrencyApprox ngn={min} ngnMax={max} className="block text-xs text-[var(--ink-faint)] mt-1.5" />
         </div>
 
-        <div className="space-y-2 text-xs text-[var(--ink)]/50">
+        <div className="space-y-2 text-xs text-[var(--ink-faint)]">
           <div className="flex justify-between">
             <span>{seniorityObj.label} {roleObj.label}</span>
             <span>{seniorityObj.yearsRange}</span>
@@ -160,7 +174,7 @@ export function HireRateCalculator() {
             <form onSubmit={handleEmailSubmit} noValidate>
               <label htmlFor={emailId} className="block text-xs font-semibold text-[var(--ink)]/70 mb-2">
                 Your email <span className="text-[var(--brand)]">*</span>
-                <span className="font-normal text-[var(--ink)]/35 ml-1">— required to get a copy</span>
+                <span className="font-normal text-[var(--ink-faint)] ml-1">— required to get a copy</span>
               </label>
               <div className="flex gap-2">
                 <div className="flex-1 min-w-0">
@@ -171,7 +185,7 @@ export function HireRateCalculator() {
                     placeholder="you@company.ng"
                     className={[
                       "w-full rounded-lg border bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink)]",
-                      "placeholder:text-[var(--ink)]/30 focus:outline-none focus:ring-1 transition-colors",
+                      "placeholder:text-[var(--ink-faint)] focus:outline-none focus:ring-1 transition-colors",
                       emailTouched && emailError
                         ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
                         : isEmailValid && emailTouched
@@ -190,7 +204,7 @@ export function HireRateCalculator() {
           )}
         </div>
 
-        <p className="text-[10px] text-[var(--ink)]/30 leading-relaxed">
+        <p className="text-[10px] text-[var(--ink-faint)] leading-relaxed">
           General Lagos/Abuja market estimate, 2026 — not a survey result. Actual offers vary by company stage, exact skill set, and whether the role pays in a foreign currency.
         </p>
 

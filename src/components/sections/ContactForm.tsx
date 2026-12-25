@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { serverError } from "@/lib/validate";
 
 type Status = "idle" | "loading" | "success" | "error";
+
+const labelCls = "mb-1.5 block text-[14px] font-semibold text-[var(--ink)]";
 
 const DEPARTMENTS = [
   { value: "sales", label: "A new project" },
@@ -18,6 +21,8 @@ export function ContactForm({
 }: { initialDepartment?: string; initialMessage?: string } = {}) {
   const [form, setForm] = useState({ name: "", email: "", department: initialDepartment, message: initialMessage });
   const [status, setStatus] = useState<Status>("idle");
+  const uid = useId();
+  const [errMsg, setErrMsg] = useState("");
 
   const set = (field: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -33,10 +38,11 @@ export function ContactForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) { setErrMsg(await serverError(res)); setStatus("error"); return; }
       setStatus("success");
       setForm({ name: "", email: "", department: "", message: "" });
     } catch {
+      setErrMsg("You seem to be offline. Check your connection and try again.");
       setStatus("error");
     }
   };
@@ -60,48 +66,38 @@ export function ContactForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <input
-          required
-          value={form.name}
-          onChange={set("name")}
-          type="text"
-          placeholder="Your name"
-          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
-        />
-        <input
-          required
-          value={form.email}
-          onChange={set("email")}
-          type="email"
-          placeholder="your@email.com"
-          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors"
-        />
+        <div>
+          <label htmlFor={`${uid}-name`} className={labelCls}>Your name</label>
+          <input id={`${uid}-name`} required autoComplete="name" value={form.name} onChange={set("name")} type="text"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors" />
+        </div>
+        <div>
+          <label htmlFor={`${uid}-email`} className={labelCls}>Email</label>
+          <input id={`${uid}-email`} required autoComplete="email" inputMode="email" value={form.email} onChange={set("email")} type="email"
+            placeholder="you@company.com" className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors" />
+        </div>
       </div>
 
-      <select
-        required
-        value={form.department}
-        onChange={set("department")}
-        aria-label="What's this about?"
-        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none transition-colors"
-      >
-        <option value="">What&apos;s this about?</option>
-        {DEPARTMENTS.map((d) => (
-          <option key={d.value} value={d.value}>{d.label}</option>
-        ))}
-      </select>
+      <div>
+        <label htmlFor={`${uid}-dept`} className={labelCls}>What&apos;s this about?</label>
+        <select id={`${uid}-dept`} required value={form.department} onChange={set("department")}
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none transition-colors">
+          <option value="">Choose one</option>
+          {DEPARTMENTS.map((d) => (
+            <option key={d.value} value={d.value}>{d.label}</option>
+          ))}
+        </select>
+      </div>
 
-      <textarea
-        required
-        value={form.message}
-        onChange={set("message")}
-        rows={5}
-        placeholder="What's slowing you down? A few lines is plenty."
-        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none transition-colors resize-none"
-      />
+      <div>
+        <label htmlFor={`${uid}-msg`} className={labelCls}>Your message</label>
+        <textarea id={`${uid}-msg`} required value={form.message} onChange={set("message")} rows={5}
+          placeholder="What's slowing you down? A few lines is plenty."
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none transition-colors resize-none" />
+      </div>
 
       {status === "error" && (
-        <p className="text-sm text-red-400">Something went wrong — please try again.</p>
+        <p role="alert" className="text-sm text-red-400">{errMsg}</p>
       )}
 
       <button

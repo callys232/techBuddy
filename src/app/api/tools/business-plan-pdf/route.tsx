@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Document, Page, View, Text, StyleSheet, renderToBuffer, Font } from "@react-pdf/renderer";
 import { isEmailSubscribed } from "@/lib/subscription";
 import { getVerifiedEmail } from "@/lib/auth";
+import { SITE_HOST } from "@/lib/site";
 
 Font.registerHyphenationCallback((word) => [word]);
 
@@ -47,7 +48,7 @@ function BusinessPlanPDF({ idea, plan }: { idea: string; plan: BusinessPlan }) {
       <Page size="A4" style={s.cover}>
         <Text style={s.coverEyebrow}>Business Plan</Text>
         <Text style={s.coverTitle}>{idea}</Text>
-        <Text style={s.coverSub}>Prepared with TechBuddy — techbuddy.ng</Text>
+        <Text style={s.coverSub}>Prepared with TechBuddy — {SITE_HOST}</Text>
         <Text style={s.coverFooter}>{new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</Text>
       </Page>
       <Page size="A4" style={s.page}>

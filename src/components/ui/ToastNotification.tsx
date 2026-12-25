@@ -48,7 +48,7 @@ export function ToastNotification({ type, message, duration = 4000, onClose }: T
       <p className="flex-1 text-sm font-medium text-[var(--ink)]">{message}</p>
       <button
         onClick={onClose}
-        className="ml-2 text-[var(--ink)]/40 hover:text-[var(--ink)] transition-colors"
+        className="ml-2 text-[var(--ink-faint)] hover:text-[var(--ink)] transition-colors"
         aria-label="Dismiss"
       >
         <IconX size={14} />

@@ -9,7 +9,7 @@ export function ClassicPreview({ data }: { data: ResumeData }) {
   return (
     <div className="bg-white text-gray-900 p-8 min-h-[700px] font-serif text-[13px] leading-relaxed">
       <div className="border-b-2 border-gray-900 pb-4 mb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">{data.name || "Your Name"}</h1>
+        <h2 className="text-2xl font-bold tracking-tight text-gray-900">{data.name || "Your Name"}</h2>
         <p className="text-sm text-gray-600 mt-0.5">{data.title || "Your Title"}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-gray-500">
           {contact.map((c, i) => <span key={i}>{c}</span>)}
@@ -124,7 +124,7 @@ export function ModernPreview({ data }: { data: ResumeData }) {
           <div className="w-14 h-14 rounded-full bg-sky-400 flex items-center justify-center text-white text-xl font-bold mb-3">
             {(data.name || "?")[0]}
           </div>
-          <h1 className="text-lg font-bold leading-tight">{data.name || "Your Name"}</h1>
+          <h2 className="text-lg font-bold leading-tight">{data.name || "Your Name"}</h2>
           <p className="text-sky-300 text-xs mt-1">{data.title || "Your Title"}</p>
         </div>
 
@@ -246,7 +246,7 @@ export function MinimalPreview({ data }: { data: ResumeData }) {
   return (
     <div className="bg-white text-gray-900 p-10 min-h-[700px] font-mono text-[12px] leading-relaxed">
       <div className="mb-8">
-        <h1 className="text-3xl font-normal tracking-tight text-gray-900 mb-1">{data.name || "Your Name"}</h1>
+        <h2 className="text-3xl font-normal tracking-tight text-gray-900 mb-1">{data.name || "Your Name"}</h2>
         <p className="text-gray-400 text-sm">{data.title || "Your Title"}</p>
         <div className="flex flex-wrap gap-x-6 gap-y-1 mt-3 text-[11px] text-gray-400">
           {contact.map((c, i) => <span key={i}>{c}</span>)}
@@ -340,7 +340,7 @@ export function ExecutivePreview({ data }: { data: ResumeData }) {
   return (
     <div className="bg-white text-gray-900 p-10 min-h-[700px] font-serif text-[13px] leading-[1.7]">
       <div className="text-center mb-6">
-        <h1 className="text-[26px] font-bold tracking-[0.08em] uppercase text-gray-900">{data.name || "Your Name"}</h1>
+        <h2 className="text-[26px] font-bold tracking-[0.08em] uppercase text-gray-900">{data.name || "Your Name"}</h2>
         <p className="text-[13px] text-gray-500 mt-1 tracking-wide">{data.title || "Your Title"}</p>
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-3 text-[11px] text-gray-500">
           {contact.map((c, i) => (
@@ -430,7 +430,7 @@ export function TechnicalPreview({ data }: { data: ResumeData }) {
   return (
     <div className="bg-white text-gray-900 p-8 min-h-[700px] font-sans text-[12px] leading-relaxed">
       <div className="mb-5">
-        <h1 className="text-2xl font-extrabold text-gray-900">{data.name || "Your Name"}</h1>
+        <h2 className="text-2xl font-extrabold text-gray-900">{data.name || "Your Name"}</h2>
         <p className="text-emerald-600 text-sm font-medium mt-0.5">{data.title || "Your Title"}</p>
         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-500">
           {contact.map((c, i) => <span key={i}>{c}</span>)}
@@ -508,7 +508,7 @@ export function TechnicalPreview({ data }: { data: ResumeData }) {
 function TechSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-5">
-      <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-gray-400 mb-2">// {title}</h2>
+      <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-gray-400 mb-2">{"// "}{title}</h2>
       {children}
     </div>
   );

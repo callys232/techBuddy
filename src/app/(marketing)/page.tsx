@@ -6,13 +6,13 @@ import { ScopingWeek } from "@/components/home/ScopingWeek";
 import { HomePromises } from "@/components/home/HomePromises";
 import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
 import { FounderSection, ProofSection } from "@/components/home/HomeProof";
-import { HomeCostEstimator } from "@/components/sections/HomeCostEstimator";
 import { ToolsTeaser } from "@/components/sections/ToolsTeaser";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 import { FAQS } from "@/mock/faqs";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: { absolute: "TechBuddy — Software that makes running your business easier" },
   description:
     "Websites, apps, payment systems and automations for founders and growing businesses. Fixed price before we start, a working demo every week, and you own the code.",
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     "business automation", "website redesign",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "TechBuddy — Software that makes running your business easier",
     description:
       "Tell us what's slowing your business down. We'll build the software that fixes it — fixed price, weekly demos, you own the code.",
@@ -45,11 +46,12 @@ export default function HomePage() {
       <HomeHero />
       <HomeSituations />
       <ProofSection />
+      {/* How it works, then what we promise, then the low-risk way to start:
+          one call to action at the end of that story instead of one per section. */}
       <RevealSection><HomeProcess /></RevealSection>
-      <RevealSection delay={0.05}><ScopingWeek /></RevealSection>
-      <RevealSection delay={0.05}><HomeCostEstimator /></RevealSection>
       <HomePromises />
       <FounderSection />
+      <RevealSection delay={0.05}><ScopingWeek /></RevealSection>
       <RevealSection delay={0.05}><ToolsTeaser /></RevealSection>
       <RevealSection delay={0.05}><FAQSection /></RevealSection>
       <HomeFinalCTA />

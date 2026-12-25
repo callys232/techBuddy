@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { waHref } from "@/lib/site";
 import {
   IconX,
   IconSend,
@@ -124,7 +125,7 @@ function fmt(n: number) {
     : `₦${(n / 1_000).toFixed(0)}k`;
 }
 
-function buildWaText(q: QuoteSummary, wa: string) {
+function buildWaText(q: QuoteSummary) {
   const phase1Lines = q.phase1.length
     ? `\n\n📋 *Phase 1:*\n${q.phase1.map((f) => `• ${f}`).join("\n")}`
     : "";
@@ -146,7 +147,7 @@ function buildWaText(q: QuoteSummary, wa: string) {
     `\nI'd love to discuss this further!`,
   ].filter(Boolean).join("\n");
 
-  return `https://wa.me/${wa}?text=${encodeURIComponent(lines)}`;
+  return waHref(lines);
 }
 
 function buildQuoteFormUrl(q: QuoteSummary) {
@@ -200,7 +201,6 @@ const GREETING: Message = {
     "Hi! I'm TechBuddy's AI scoping assistant 🎯 A person on the team reads every scope you send.\n\nTell me: what problem are you trying to solve for your customers? (Don't tell me the solution yet — start with the problem.)",
 };
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 export function AgentWidget() {
   const [open,      setOpen]      = useState(false);
@@ -225,6 +225,20 @@ export function AgentWidget() {
     window.addEventListener("open-agent-widget", handler);
     return () => window.removeEventListener("open-agent-widget", handler);
   }, []);
+
+  /* Escape closes; on phones the sheet covers the page, so stop it scrolling behind. */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    const prev = document.body.style.overflow;
+    if (mobile) document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   /* Scroll to bottom on new messages */
   useEffect(() => {
@@ -358,11 +372,15 @@ export function AgentWidget() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
-            animate={{ opacity: 1, scale: 1,    y: 0  }}
-            exit={{   opacity: 0, scale: 0.92, y: 16  }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0  }}
+            exit={{   opacity: 0, y: 24  }}
             transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-            className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-20 right-4 z-50 flex flex-col w-[calc(100vw-2rem)] sm:w-[400px] max-h-[min(600px,calc(100dvh-7rem))] glass rounded-[24px] border border-[var(--border)] shadow-[0_24px_60px_rgba(0,0,0,0.4)] overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Project scoping assistant"
+            // Phones: a full-height sheet (dvh shrinks with the keyboard). Desktop: a floating card.
+            className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-[var(--page)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:inset-auto md:bottom-20 md:right-4 md:h-auto md:max-h-[min(600px,calc(100dvh-7rem))] md:w-[400px] md:rounded-[24px] md:border md:border-[var(--border)] md:bg-[color-mix(in_srgb,var(--surface)_85%,transparent)] md:p-0 md:shadow-[0_24px_60px_rgba(0,0,0,0.4)] md:backdrop-blur-md"
           >
             {/* Header */}
             <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--border)] shrink-0">
@@ -404,7 +422,7 @@ export function AgentWidget() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="ml-1 flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink)]/40 hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
+                className="ml-1 flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-faint)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
               >
                 <IconX size={15} />
               </button>
@@ -463,13 +481,13 @@ export function AgentWidget() {
                   {/* Target user + core feature */}
                   {quote.targetUser && (
                     <p className="text-[12px] text-[var(--ink)]/70 leading-snug">
-                      <span className="text-[var(--ink)]/40">For: </span>
+                      <span className="text-[var(--ink-faint)]">For: </span>
                       {quote.targetUser}
                     </p>
                   )}
                   {quote.coreFeature && (
                     <p className="text-[12px] text-[var(--ink)]/70 leading-snug">
-                      <span className="text-[var(--ink)]/40">Core: </span>
+                      <span className="text-[var(--ink-faint)]">Core: </span>
                       {quote.coreFeature}
                     </p>
                   )}
@@ -477,7 +495,7 @@ export function AgentWidget() {
                   {/* Phase 1 */}
                   {quote.phase1.length > 0 && (
                     <div className="space-y-1">
-                      <p className="font-mono text-[9px] uppercase tracking-widest text-[var(--ink)]/35 mb-1">
+                      <p className="font-mono text-[9px] uppercase tracking-widest text-[var(--ink-faint)] mb-1">
                         Phase 1 — Build first
                       </p>
                       {quote.phase1.map((f) => (
@@ -492,12 +510,12 @@ export function AgentWidget() {
                   {/* Phase 2 */}
                   {quote.phase2.length > 0 && (
                     <div className="space-y-1">
-                      <p className="font-mono text-[9px] uppercase tracking-widest text-[var(--ink)]/25 mb-1">
+                      <p className="font-mono text-[9px] uppercase tracking-widest text-[var(--ink-faint)] mb-1">
                         Coming next — Phase 2
                       </p>
                       {quote.phase2.map((f) => (
-                        <div key={f} className="flex items-start gap-2 text-[12px] text-[var(--ink)]/40">
-                          <IconCheck size={11} className="text-[var(--ink)]/25 shrink-0 mt-0.5" />
+                        <div key={f} className="flex items-start gap-2 text-[12px] text-[var(--ink-faint)]">
+                          <IconCheck size={11} className="text-[var(--ink-faint)] shrink-0 mt-0.5" />
                           {f}
                         </div>
                       ))}
@@ -516,9 +534,9 @@ export function AgentWidget() {
                     <span className="font-display text-lg font-extrabold text-[var(--brand)]">
                       {fmt(quote.estimatedRange.min)} – {fmt(quote.estimatedRange.max)}
                     </span>
-                    <span className="font-mono text-[10px] text-[var(--ink)]/35">{quote.timeline}</span>
+                    <span className="font-mono text-[10px] text-[var(--ink-faint)]">{quote.timeline}</span>
                   </div>
-                  <p className="text-[10.5px] leading-snug text-[var(--ink)]/45">
+                  <p className="text-[10.5px] leading-snug text-[var(--ink-faint)]">
                     Rough AI estimate, not a quote. The team confirms the price and timeline after a short call.
                   </p>
 
@@ -536,18 +554,18 @@ export function AgentWidget() {
                         <input
                           aria-label="Your name" placeholder="Your name" autoComplete="name"
                           value={contact.name} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
-                          className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none"
+                          className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none"
                         />
                         <div className="flex gap-2">
                           <input
                             aria-label="Email" type="email" placeholder="Email" autoComplete="email"
                             value={contact.email} onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
-                            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none"
+                            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none"
                           />
                           <input
                             aria-label="WhatsApp number" type="tel" placeholder="or WhatsApp no." autoComplete="tel"
                             value={contact.phone} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
-                            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/30 focus:border-[var(--brand)] focus:outline-none"
+                            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none"
                           />
                         </div>
                         {sendState === "error" && <p className="text-[11.5px] text-rose-400">{sendError}</p>}
@@ -561,7 +579,7 @@ export function AgentWidget() {
                     )}
 
                     <a
-                      href={buildWaText(quote, WA)}
+                      href={buildWaText(quote)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-white text-[12px] font-semibold hover:bg-emerald-600 transition-colors active:scale-95"
@@ -595,7 +613,7 @@ export function AgentWidget() {
                 onKeyDown={handleKey}
                 disabled={loading}
                 placeholder={loading ? "Thinking…" : "Describe your problem…"}
-                className="flex-1 bg-[var(--surface)] rounded-full px-4 py-2 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink)]/30 border border-[var(--border)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors disabled:opacity-40"
+                className="flex-1 bg-[var(--surface)] rounded-full px-4 py-2 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] border border-[var(--border)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)]/20 transition-colors disabled:opacity-40"
               />
               <button
                 type="button"

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { SITE_URL } from "@/lib/site";
 
 const STRIPE_SECRET = process.env.STRIPE_SECRET_KEY ?? "";
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
+const BASE_URL = SITE_URL;
 
 /* $5/month — Resume Premium, USD equivalent of the ₦2,500 Paystack plan.
  * Stripe doesn't settle in NGN, so this is the USD-priced sibling plan. */

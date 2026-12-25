@@ -4,9 +4,9 @@ import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { createServerClient } from "@/lib/supabase/client";
 import { getResendClient } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/html";
+import { EMAIL_FROM, TEAM_EMAIL } from "@/lib/email/config";
 
-const FROM = process.env.EMAIL_FROM ?? "TechBuddy <noreply@techbuddy.ng>";
-const TEAM_EMAIL = process.env.TEAM_EMAIL ?? "team@techbuddy.ng";
+const FROM = EMAIL_FROM;
 
 const str = (max: number) => z.string().trim().max(max);
 const list = z.array(str(200)).max(12).default([]);

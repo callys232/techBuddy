@@ -1,5 +1,20 @@
 import Link from "next/link";
 
+const POPULAR_TOOLS = [
+  { href: "/tools/paye-calculator", label: "PAYE tax calculator" },
+  { href: "/tools/cost-estimator", label: "App cost estimator" },
+  { href: "/tools/fintech-fees-calculator", label: "Payment fees calculator" },
+  { href: "/tools", label: "All free tools" },
+];
+
+const PAGES = [
+  { href: "/services", label: "Services" },
+  { href: "/portfolio", label: "Our work" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/blog", label: "Guides" },
+  { href: "/quote", label: "Get a quote" },
+];
+
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-[var(--page)] flex flex-col items-center justify-center px-[var(--container-px)] text-center">
@@ -31,7 +46,7 @@ export default function NotFound() {
       <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--ink)] mb-4">
         Lost in the Build
       </h1>
-      <p className="text-[var(--ink)]/50 max-w-sm mb-10 leading-relaxed">
+      <p className="text-[var(--ink-faint)] max-w-sm mb-10 leading-relaxed">
         Our stickman jumped past this one. The page you&apos;re looking for doesn&apos;t exist or has moved.
       </p>
 
@@ -50,13 +65,28 @@ export default function NotFound() {
         </Link>
       </div>
 
-      <div className="mt-16 flex flex-wrap gap-6 justify-center text-sm text-[var(--ink)]/30">
-        {["/services", "/portfolio", "/blog", "/quote"].map((href) => (
-          <Link key={href} href={href} className="hover:text-[var(--brand)] transition-colors">
-            {href}
-          </Link>
-        ))}
-      </div>
+      <nav aria-label="Popular pages" className="mt-14 w-full max-w-xl">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-faint)] mb-3">Popular free tools</p>
+        <div className="grid gap-2 sm:grid-cols-2 text-left">
+          {POPULAR_TOOLS.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="card-interactive flex min-h-12 items-center justify-between px-4 text-sm font-medium text-[var(--ink)]"
+            >
+              {label}
+              <span aria-hidden="true" className="text-[var(--brand)]">→</span>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-[var(--ink-muted)]">
+          {PAGES.map(({ href, label }) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-[var(--brand)] transition-colors">
+              {label}
+            </Link>
+          ))}
+        </div>
+      </nav>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   IconRefresh,
   IconShare2,
 } from "@tabler/icons-react";
-import { captureToolLead, type ToolSlug } from "@/lib/captureToolLead";
+import { captureToolLead, submitToolLead, type ToolSlug } from "@/lib/captureToolLead";
 import { resultPath } from "@/lib/toolShare";
 import { validateEmail } from "@/lib/validate";
 
@@ -81,12 +81,14 @@ export function ResultActions({ tool, answers, shareText, summary, selections = 
   const shareX = () => open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(link())}`);
   const shareLinkedIn = () => open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link())}`);
 
-  const sendEmail = (e: React.FormEvent) => {
+  const [sending, setSending] = useState(false);
+  const sendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     const err = validateEmail(email);
     setEmailError(err);
-    if (err) return;
-    captureToolLead({
+    if (err || sending) return;
+    setSending(true);
+    const { emailed } = await submitToolLead({
       tool,
       source: "email-capture",
       email,
@@ -94,7 +96,9 @@ export function ResultActions({ tool, answers, shareText, summary, selections = 
       selections,
       result: { ...summary, link: link() },
     });
-    setSent(true);
+    setSending(false);
+    if (emailed) setSent(true);
+    else setEmailError("We couldn't email it right now. Copy the link above instead, or try again later.");
   };
 
   const onPrimary = () => {
@@ -190,7 +194,7 @@ export function ResultActions({ tool, answers, shareText, summary, selections = 
                   aria-invalid={!!emailError}
                   className="h-11 min-w-0 flex-1 rounded-full border border-[var(--border-strong)] bg-transparent px-4 text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--brand)] focus:outline-none"
                 />
-                <button type="submit" className="btn-ghost h-11 shrink-0 px-5 text-[13px]">Send</button>
+                <button type="submit" disabled={sending} className="btn-ghost h-11 shrink-0 px-5 text-[13px] disabled:opacity-60">{sending ? "Sending…" : "Send"}</button>
               </div>
               {emailError && <p className="mt-2 text-[12.5px] text-rose-400">{emailError}</p>}
               <label className="mt-3 flex cursor-pointer items-start gap-2 text-[12.5px] text-[var(--ink-faint)]">

@@ -55,6 +55,10 @@ export function StepWizard({ steps, currentStep, onStepChange, children }: StepW
             </button>
           ))}
         </div>
+        {/* Phones hide the labels under the dots, so name the current step here. */}
+        <p className="mt-3 text-center text-[13px] text-[var(--ink-muted)] sm:hidden">
+          Step {currentStep + 1} of {steps.length} · <span className="font-semibold text-[var(--ink)]">{steps[currentStep]?.label}</span>
+        </p>
       </div>
 
       {/* Step panel */}

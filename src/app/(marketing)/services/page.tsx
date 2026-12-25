@@ -8,6 +8,7 @@ import { HeroTexture } from "@/components/layout/HeroTexture";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/services" },
   title: "What we build — websites, apps, payments & automation",
   description:
     "Websites, mobile apps, payment integrations, WhatsApp automation, AI tools, audits and maintenance — each scoped around the problem you need solved, with a fixed price before we start.",
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
     "security audit",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "What we build | TechBuddy",
     description:
       "Websites, apps, payments and automation — scoped around your problem, priced before we start.",

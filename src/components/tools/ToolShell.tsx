@@ -3,8 +3,8 @@ import { IconArrowRight, IconChevronDown, IconChevronRight } from "@tabler/icons
 import { HeroTexture } from "@/components/layout/HeroTexture";
 import { GeoArt, PALETTE_TINT } from "@/components/art/GeoArt";
 import { getToolPage, TOOL_PAGES } from "@/content/toolPages";
+import { SITE_URL } from "@/lib/site";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
 
 interface ToolShellProps {
   slug: string;

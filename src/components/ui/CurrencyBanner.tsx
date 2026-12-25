@@ -1,25 +1,25 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { IconWorld, IconX } from "@tabler/icons-react";
 import type { UserLocation } from "@/lib/geo";
 
 const DISMISS_KEY = "ta_currency_banner_dismissed";
 
-export function CurrencyBanner({ location }: { location: UserLocation }) {
-  const [dismissed, setDismissed] = useState(true); // start hidden — avoids SSR flash before localStorage check
+const noSubscribe = () => () => {};
 
-  useEffect(() => {
-    if (!location.countryCode || location.isNigeria) return;
-    setDismissed(localStorage.getItem(DISMISS_KEY) === "1");
-  }, [location.countryCode, location.isNigeria]);
+export function CurrencyBanner({ location }: { location: UserLocation }) {
+  // Hidden on the server and until localStorage is read, so it never flashes.
+  const savedDismissed = useSyncExternalStore(noSubscribe, () => localStorage.getItem(DISMISS_KEY) === "1", () => true);
+  const [closedNow, setClosedNow] = useState(false);
+  const dismissed = savedDismissed || closedNow;
 
   if (!location.countryCode || location.isNigeria || dismissed) return null;
 
   function dismiss() {
     localStorage.setItem(DISMISS_KEY, "1");
-    setDismissed(true);
+    setClosedNow(true);
   }
 
   return (
@@ -38,7 +38,7 @@ export function CurrencyBanner({ location }: { location: UserLocation }) {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="shrink-0 text-[var(--ink)]/30 hover:text-[var(--ink)] transition-colors"
+        className="shrink-0 text-[var(--ink-faint)] hover:text-[var(--ink)] transition-colors"
       >
         <IconX size={15} />
       </button>

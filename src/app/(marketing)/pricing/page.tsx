@@ -13,8 +13,10 @@ import { PRICING_TIERS } from "@/mock/services";
 import { getUserLocation } from "@/lib/geo";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 import { ScopingWeek } from "@/components/home/ScopingWeek";
+import { MobileFold } from "@/components/ui/MobileFold";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pricing" },
   title: "Pricing — What It Costs to Build with TechBuddy",
   description:
     "Transparent pricing for web apps, mobile products, AI integration, fintech, and maintenance — quoted in Naira, USD or GBP. No hidden fees.",
@@ -179,7 +181,8 @@ export default async function PricingPage() {
                   <p className="font-mono text-xs text-[var(--ink-faint)] mt-0.5">{tier.duration}</p>
                 </div>
                 <p className="text-xs text-[var(--ink-muted)] leading-relaxed mb-5">{tier.desc}</p>
-                <ul className="space-y-2 mb-6 flex-1">
+                <MobileFold count={tier.includes.length} className="mb-6 flex-1">
+                <ul className="space-y-2">
                   {tier.includes.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-xs text-[var(--ink)]/80">
                       <IconCheck size={12} className="text-[var(--brand)] shrink-0 mt-0.5" />
@@ -187,9 +190,10 @@ export default async function PricingPage() {
                     </li>
                   ))}
                 </ul>
+                </MobileFold>
                 <Link
                   href={`/quote?service=${encodeURIComponent(tier.name)}`}
-                  className={tier.highlight ? "btn-primary h-9 text-xs" : "btn-ghost h-9 text-xs"}
+                  className={tier.highlight ? "btn-primary h-11 text-xs" : "btn-ghost h-11 text-xs"}
                 >
                   {tier.cta}
                 </Link>

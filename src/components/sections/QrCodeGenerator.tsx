@@ -63,13 +63,13 @@ export function QrCodeGenerator() {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [color, setColor] = useState("#1E3A8A");
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [empty, setEmpty] = useState(true);
 
   const setField = (k: string, v: string) => setFields((prev) => ({ ...prev, [k]: v }));
 
+  const empty = !buildPayload(type, fields);
+
   useEffect(() => {
     const payload = buildPayload(type, fields);
-    setEmpty(!payload);
     if (!canvasRef.current) return;
     if (!payload) {
       const ctx = canvasRef.current.getContext("2d");
@@ -82,7 +82,6 @@ export function QrCodeGenerator() {
       color: { dark: color, light: "#FFFFFF" },
       errorCorrectionLevel: "M",
     }).catch(() => null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type, fields, color]);
 
   const download = async (format: "png" | "svg") => {
@@ -127,7 +126,7 @@ export function QrCodeGenerator() {
         </div>
 
         <div className="space-y-3">
-          {type === "url" && <Field label="URL" value={fields.url ?? ""} onChange={(v) => setField("url", v)} placeholder="https://techbuddy.ng" />}
+          {type === "url" && <Field label="URL" value={fields.url ?? ""} onChange={(v) => setField("url", v)} placeholder="https://example.com" />}
           {type === "text" && (
             <div>
               <label className="block text-xs font-medium text-[var(--ink-muted)] mb-1">Text</label>

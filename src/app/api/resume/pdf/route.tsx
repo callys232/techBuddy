@@ -458,11 +458,11 @@ function TechnicalPDF({ data }: { data: ResumeData }) {
           </View>
         )}
 
-        {data.summary && <View><Text style={tech.sectionTitle}>// Summary</Text><Text style={tech.body}>{data.summary}</Text></View>}
+        {data.summary && <View><Text style={tech.sectionTitle}>{"// Summary"}</Text><Text style={tech.body}>{data.summary}</Text></View>}
 
         {data.projects.length > 0 && (
           <View>
-            <Text style={tech.sectionTitle}>// Projects</Text>
+            <Text style={tech.sectionTitle}>{"// Projects"}</Text>
             {data.projects.map((p) => (
               <View key={p.id} style={tech.projBox}>
                 <View style={tech.row}><Text style={tech.bold}>{p.name}</Text>{p.link && <Text style={tech.link}>{p.link}</Text>}</View>
@@ -474,7 +474,7 @@ function TechnicalPDF({ data }: { data: ResumeData }) {
 
         {data.experience.length > 0 && (
           <View>
-            <Text style={tech.sectionTitle}>// Experience</Text>
+            <Text style={tech.sectionTitle}>{"// Experience"}</Text>
             {data.experience.map((e) => (
               <View key={e.id} style={tech.entry}>
                 <View style={tech.row}><Text style={tech.bold}>{e.role || "Role"} @ {e.company}</Text><Text style={tech.faint}>{e.period}</Text></View>
@@ -487,7 +487,7 @@ function TechnicalPDF({ data }: { data: ResumeData }) {
         <View style={tech.twoCol}>
           {data.education.length > 0 && (
             <View style={tech.col}>
-              <Text style={tech.sectionTitle}>// Education</Text>
+              <Text style={tech.sectionTitle}>{"// Education"}</Text>
               {data.education.map((ed) => (
                 <View key={ed.id} style={{ marginBottom: 6 }}>
                   <Text style={tech.bold}>{ed.degree || "Degree"}</Text>
@@ -498,7 +498,7 @@ function TechnicalPDF({ data }: { data: ResumeData }) {
           )}
           {data.certifications.length > 0 && (
             <View style={tech.col}>
-              <Text style={tech.sectionTitle}>// Certifications</Text>
+              <Text style={tech.sectionTitle}>{"// Certifications"}</Text>
               {data.certifications.map((c) => <Text key={c.id} style={tech.body}>{c.name} ({c.year})</Text>)}
             </View>
           )}

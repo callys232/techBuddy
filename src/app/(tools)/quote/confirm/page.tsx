@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CurrencyApprox } from "@/components/ui/CurrencyApprox";
+import { waHref } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/quote/confirm" },
   title: "Quote Received — We'll Be in Touch",
   description: "We received your quote request and will respond within 24 hours. Book a discovery call to fast-track your project.",
 };
@@ -29,8 +31,7 @@ const NEXT_STEPS = [
 ];
 
 export default function QuoteConfirmPage() {
-  const waNumber  = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
-  const waMessage = encodeURIComponent("Hi! I just submitted a quote request and would love to fast-track the discussion.");
+  const waLink = waHref("Hi! I just submitted a quote request and would love to fast-track the discussion.");
 
   return (
     <div className="min-h-screen bg-[var(--page)] px-[var(--container-px)] py-[var(--section-y)]">
@@ -50,7 +51,7 @@ export default function QuoteConfirmPage() {
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--ink)] mb-4">
             You&apos;re on the list!
           </h1>
-          <p className="text-[var(--ink)]/50 max-w-md mx-auto leading-relaxed">
+          <p className="text-[var(--ink-faint)] max-w-md mx-auto leading-relaxed">
             We&apos;ve received your brief and will send a detailed proposal to your email within 24 hours.
             In the meantime, book a discovery call to fast-track things.
           </p>
@@ -72,11 +73,11 @@ export default function QuoteConfirmPage() {
                   <div className="pt-3 pb-1">
                     <div className="flex flex-wrap items-center gap-3 mb-1">
                       <p className="font-heading font-semibold text-[var(--ink)]">{step.title}</p>
-                      <span className="inline-flex items-center rounded-full border border-[var(--border)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--ink)]/40">
+                      <span className="inline-flex items-center rounded-full border border-[var(--border)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--ink-faint)]">
                         {step.time}
                       </span>
                     </div>
-                    <p className="text-sm text-[var(--ink)]/50 leading-relaxed">{step.body}</p>
+                    <p className="text-sm text-[var(--ink-faint)] leading-relaxed">{step.body}</p>
                   </div>
                 </div>
               ))}
@@ -87,7 +88,7 @@ export default function QuoteConfirmPage() {
         {/* ── CTA actions ───────────────────────────────────────────────── */}
         <div className="grid sm:grid-cols-2 gap-4 mb-12">
           <a
-            href={`https://wa.me/${waNumber}?text=${waMessage}`}
+            href={waLink}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-col gap-2 glass rounded-[var(--radius-card)] p-6 hover:border-emerald-500/40 border border-[var(--border)] transition-colors group"
@@ -98,7 +99,7 @@ export default function QuoteConfirmPage() {
             <p className="font-heading font-semibold text-[var(--ink)] group-hover:text-emerald-400 transition-colors">
               Message us on WhatsApp
             </p>
-            <p className="text-xs text-[var(--ink)]/40">Skip the queue — chat directly with our team.</p>
+            <p className="text-xs text-[var(--ink-faint)]">Skip the queue — chat directly with our team.</p>
           </a>
 
           <div className="flex flex-col gap-2 glass rounded-[var(--radius-card)] p-6 border border-[var(--border)]">
@@ -109,8 +110,8 @@ export default function QuoteConfirmPage() {
               <line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
             <p className="font-heading font-semibold text-[var(--ink)]">Book a discovery call</p>
-            <p className="text-xs text-[var(--ink)]/40 mb-3">30 minutes to scope your project in detail.</p>
-            <div className="flex-1 flex items-center justify-center border border-dashed border-[var(--border)] rounded-lg py-4 text-[var(--ink)]/20 text-xs">
+            <p className="text-xs text-[var(--ink-faint)] mb-3">30 minutes to scope your project in detail.</p>
+            <div className="flex-1 flex items-center justify-center border border-dashed border-[var(--border)] rounded-lg py-4 text-[var(--ink-faint)] text-xs">
               Cal.com embed coming soon
             </div>
           </div>
@@ -126,7 +127,7 @@ export default function QuoteConfirmPage() {
               <p className="font-heading font-semibold text-[var(--ink)] mb-1">
                 Most clients continue with a maintenance plan after launch
               </p>
-              <p className="text-sm text-[var(--ink)]/45">
+              <p className="text-sm text-[var(--ink-faint)]">
                 From ₦150k/mo — updates, monitoring, priority support and monthly reports.
               </p>
               <CurrencyApprox ngn={150_000} className="block text-[11px] text-[var(--ink-faint)] mt-0.5" />
@@ -144,13 +145,13 @@ export default function QuoteConfirmPage() {
         <div className="text-center flex flex-wrap gap-6 justify-center">
           <Link
             href="/portfolio"
-            className="text-sm text-[var(--ink)]/40 hover:text-[var(--brand)] transition-colors"
+            className="text-sm text-[var(--ink-faint)] hover:text-[var(--brand)] transition-colors"
           >
             Browse our portfolio →
           </Link>
           <Link
             href="/"
-            className="text-sm text-[var(--ink)]/40 hover:text-[var(--brand)] transition-colors"
+            className="text-sm text-[var(--ink-faint)] hover:text-[var(--brand)] transition-colors"
           >
             Back to home →
           </Link>

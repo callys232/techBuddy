@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { POINTS_PER_USD } from "@/lib/points";
 import { getVerifiedEmail } from "@/lib/auth";
+import { SITE_URL } from "@/lib/site";
 
 const NOWPAYMENTS_API_KEY = process.env.NOWPAYMENTS_API_KEY ?? "";
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
+const BASE_URL = SITE_URL;
 
 const MIN_USD = 1;
 const MAX_USD = 500;

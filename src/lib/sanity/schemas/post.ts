@@ -1,10 +1,13 @@
+/** The slice of Sanity's validation rule these schemas use. */
+type Rule = { required: () => unknown };
+
 export const post = {
   name: "post",
   title: "Blog Post",
   type: "document",
   fields: [
-    { name: "title", title: "Title", type: "string", validation: (R: any) => R.required() },
-    { name: "slug", title: "Slug", type: "slug", options: { source: "title" }, validation: (R: any) => R.required() },
+    { name: "title", title: "Title", type: "string", validation: (R: Rule) => R.required() },
+    { name: "slug", title: "Slug", type: "slug", options: { source: "title" }, validation: (R: Rule) => R.required() },
     { name: "author", title: "Author", type: "reference", to: [{ type: "teamMember" }] },
     { name: "mainImage", title: "Cover Image", type: "image", options: { hotspot: true } },
     { name: "category", title: "Category", type: "reference", to: [{ type: "category" }] },
@@ -15,6 +18,6 @@ export const post = {
   ],
   preview: {
     select: { title: "title", author: "author.name", media: "mainImage" },
-    prepare: ({ title, author, media }: any) => ({ title, subtitle: author, media }),
+    prepare: ({ title, author, media }: { title?: string; author?: string; media?: unknown }) => ({ title, subtitle: author, media }),
   },
 };

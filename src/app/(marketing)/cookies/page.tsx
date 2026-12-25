@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { PageVectors } from "@/components/bg/PageVectors";
 import Link from "next/link";
 import { RevealSection } from "@/components/ui/ScrollReveal";
+import { ContactEmail } from "@/components/ui/ContactEmail";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cookies" },
   title: "Cookie Policy",
   description: "What cookies TechBuddy uses, why, and how to control them.",
 };
@@ -17,7 +19,7 @@ export default function CookiesPage() {
       <div className="relative z-10 mx-auto max-w-3xl px-[var(--container-px)] py-[var(--section-y)]">
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--brand)]">Legal</span>
         <h1 className="mt-3 font-display text-4xl font-extrabold text-[var(--ink)] mb-2">Cookie Policy</h1>
-        <p className="text-sm text-[var(--ink)]/40 mb-10">Last updated: {LAST_UPDATED}</p>
+        <p className="text-sm text-[var(--ink-faint)] mb-10">Last updated: {LAST_UPDATED}</p>
 
         <div className="space-y-10 text-[var(--ink)]/75 text-[15px] leading-[1.85]">
 
@@ -72,7 +74,7 @@ export default function CookiesPage() {
                       <div key={name} className="grid grid-cols-3 gap-4 px-4 py-3 text-xs">
                         <span className="font-mono text-[var(--brand)]">{name}</span>
                         <span className="text-[var(--ink)]/60 col-span-1">{purpose}</span>
-                        <span className="text-[var(--ink)]/40 text-right">{duration}</span>
+                        <span className="text-[var(--ink-faint)] text-right">{duration}</span>
                       </div>
                     ))}
                   </div>
@@ -90,9 +92,9 @@ export default function CookiesPage() {
             </p>
             <p className="mt-3">To opt out of analytics tracking, you can:</p>
             <ul className="mt-2 space-y-1.5 list-disc list-inside text-[var(--ink)]/65">
-              <li>Use your browser&apos;s "Do Not Track" setting (we honour this signal)</li>
+              <li>Use your browser&apos;s &ldquo;Do Not Track&rdquo; setting (we honour this signal)</li>
               <li>Install a browser ad blocker that blocks analytics scripts</li>
-              <li>Email <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong> to request removal of your analytics data</li>
+              <li>Contact us through <ContactEmail /> to request removal of your analytics data</li>
             </ul>
           </section>
           </RevealSection>
@@ -110,7 +112,7 @@ export default function CookiesPage() {
           <section>
             <h2 className="font-display text-xl font-bold text-[var(--ink)] mb-3">Contact</h2>
             <p>
-              Questions about our cookie use? Email <strong className="text-[var(--ink)]">privacy@techbuddy.ng</strong>.
+              Questions about our cookie use? Contact us through <ContactEmail />.
             </p>
           </section>
           </RevealSection>

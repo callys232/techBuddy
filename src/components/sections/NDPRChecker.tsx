@@ -39,7 +39,7 @@ function AnswerBtn({
       </span>
       <span>
         <span className="block font-heading font-semibold text-[var(--ink)] text-sm">{label}</span>
-        {hint && <span className="block text-xs text-[var(--ink)]/40 mt-0.5">{hint}</span>}
+        {hint && <span className="block text-xs text-[var(--ink-faint)] mt-0.5">{hint}</span>}
       </span>
     </button>
   );
@@ -130,9 +130,9 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
             <span className={`font-display text-lg font-bold ${result.gradeColor}`}>{result.gradeLabel}</span>
           </div>
           <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-[var(--border)] text-sm">
-            <div><p className="font-bold text-emerald-400">{result.passed.length}</p><p className="text-[var(--ink)]/40 text-xs">Passing</p></div>
-            <div><p className="font-bold text-amber-400">{result.partial.length}</p><p className="text-[var(--ink)]/40 text-xs">Partial</p></div>
-            <div><p className="font-bold text-rose-400">{result.failed.length}</p><p className="text-[var(--ink)]/40 text-xs">Failing</p></div>
+            <div><p className="font-bold text-emerald-400">{result.passed.length}</p><p className="text-[var(--ink-faint)] text-xs">Passing</p></div>
+            <div><p className="font-bold text-amber-400">{result.partial.length}</p><p className="text-[var(--ink-faint)] text-xs">Partial</p></div>
+            <div><p className="font-bold text-rose-400">{result.failed.length}</p><p className="text-[var(--ink-faint)] text-xs">Failing</p></div>
           </div>
         </div>
 
@@ -147,7 +147,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
               {result.critical.map((q) => (
                 <div key={q.id} className="border-l-2 border-rose-400/40 pl-4">
                   <p className="font-heading font-semibold text-[var(--ink)] text-sm">{q.question}</p>
-                  <p className="text-xs text-[var(--ink)]/50 mt-1 leading-relaxed">{q.failAdvice}</p>
+                  <p className="text-xs text-[var(--ink-faint)] mt-1 leading-relaxed">{q.failAdvice}</p>
                 </div>
               ))}
             </div>
@@ -165,7 +165,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
               {result.partial.map((q) => (
                 <div key={q.id} className="border-l-2 border-amber-400/40 pl-4">
                   <p className="font-heading font-semibold text-[var(--ink)] text-sm">{q.question}</p>
-                  <p className="text-xs text-[var(--ink)]/50 mt-1 leading-relaxed">{q.failAdvice}</p>
+                  <p className="text-xs text-[var(--ink-faint)] mt-1 leading-relaxed">{q.failAdvice}</p>
                 </div>
               ))}
             </div>
@@ -182,7 +182,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
               {result.failed.filter((q) => q.weight < 3).map((q) => (
                 <div key={q.id} className="border-l-2 border-[var(--border)] pl-4">
                   <p className="font-heading font-semibold text-[var(--ink)] text-sm">{q.question}</p>
-                  <p className="text-xs text-[var(--ink)]/50 mt-1 leading-relaxed">{q.failAdvice}</p>
+                  <p className="text-xs text-[var(--ink-faint)] mt-1 leading-relaxed">{q.failAdvice}</p>
                 </div>
               ))}
             </div>
@@ -197,7 +197,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
             </h3>
             <div className="space-y-1">
               {result.passed.map((q) => (
-                <div key={q.id} className="flex items-center gap-2 text-xs text-[var(--ink)]/55">
+                <div key={q.id} className="flex items-center gap-2 text-xs text-[var(--ink-faint)]">
                   <IconCheck size={11} className="text-emerald-400 shrink-0" />
                   {q.question}
                 </div>
@@ -237,7 +237,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
         <span className="font-mono text-[var(--brand)] text-[10px] uppercase tracking-[0.2em]">
           {currentQ?.section}
         </span>
-        <span className="text-xs text-[var(--ink)]/30">{step + 1} / {NDPR_QUESTIONS.length}</span>
+        <span className="text-xs text-[var(--ink-faint)]">{step + 1} / {NDPR_QUESTIONS.length}</span>
       </div>
       <div className="w-full bg-[var(--border)] rounded-full h-1.5 mb-8">
         <motion.div
@@ -274,7 +274,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
               <IconAlertCircle size={9} /> Critical NDPA requirement
             </span>
           )}
-          <p className="text-sm text-[var(--ink)]/45 mb-6 leading-relaxed">{currentQ?.guidance}</p>
+          <p className="text-sm text-[var(--ink-faint)] mb-6 leading-relaxed">{currentQ?.guidance}</p>
 
           <div className="space-y-3">
             <AnswerBtn value="yes" selected={currentAns === "yes"} onClick={() => answerQ("yes")}
@@ -293,7 +293,7 @@ export function NDPRChecker({ shared = null }: { shared?: Record<string, NDPRAns
       {/* Nav */}
       <div className="flex items-center justify-between mt-10 pt-6 border-t border-[var(--border)]">
         <button type="button" onClick={back} disabled={step === 0}
-          className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all">
+          className="text-sm text-[var(--ink-faint)] hover:text-[var(--ink)] disabled:opacity-0 transition-all">
           ← Back
         </button>
         <button type="button" onClick={next} disabled={!currentAns}

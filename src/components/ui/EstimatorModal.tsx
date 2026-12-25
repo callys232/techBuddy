@@ -62,7 +62,7 @@ export function EstimatorModal({ open, onClose }: Props) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close estimator"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)]/50 hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink-faint)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-all"
                 >
                   <IconX size={16} />
                 </button>

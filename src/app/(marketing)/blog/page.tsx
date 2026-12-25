@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { IconArrowRight } from "@tabler/icons-react";
-import { BlogContent } from "@/components/sections/BlogContent";
+import { BlogContent, BlogList } from "@/components/sections/BlogContent";
 import { PageHero } from "@/components/layout/PageHero";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 import { ALL_POSTS } from "@/mock/blog";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/blog" },
   title: "Blog — Practical guides for people building with software",
   description:
     "Plain-English guides on launching an MVP, taking payments, NDPR compliance, keeping your app online and choosing a tech stack. Written for founders and business owners.",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     "startup tech blog Africa", "choose a tech stack",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Practical guides for people building with software | TechBuddy Blog",
     description: "MVPs, payments, compliance and reliability, explained in plain English.",
   },
@@ -58,7 +60,7 @@ export default function BlogPage() {
       <RevealSection>
         <section className="pb-[var(--section-y)]">
           <div className="shell">
-            <Suspense fallback={null}>
+            <Suspense fallback={<BlogList />}>
               <BlogContent />
             </Suspense>
           </div>

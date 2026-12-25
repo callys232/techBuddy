@@ -18,7 +18,8 @@ import {
   IconLockOpen,
   IconShoppingBag,
 } from "@tabler/icons-react";
-import { getSupabase } from "@/lib/supabase/client";
+import Link from "next/link";
+import { getSupabase, HAS_SUPABASE } from "@/lib/supabase/client";
 import { authFetch } from "@/lib/authFetch";
 import type { RewardId } from "@/lib/points";
 import { TOPUP_PRESETS_USD, POINTS_PER_USD } from "@/lib/points";
@@ -65,7 +66,8 @@ const MIN_WATCH_SECONDS = 15;
    Sign-in gate — reuses the same magic-link OTP flow as Resume Maker
 ───────────────────────────────────────────────────────────────────────────── */
 
-function SignInGate({ onSignedIn }: { onSignedIn: (email: string) => void }) {
+/** The magic link signs the visitor in on its own return trip, so this needs no callback. */
+function SignInGate() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,6 +92,14 @@ function SignInGate({ onSignedIn }: { onSignedIn: (email: string) => void }) {
     }
   };
 
+  if (!HAS_SUPABASE) return (
+      <div className="card max-w-sm mx-auto p-8 text-center">
+        <p className="font-heading font-semibold text-[var(--ink)] mb-2">Sign-in is coming soon</p>
+        <p className="text-sm text-[var(--ink-muted)]">Accounts aren&apos;t switched on yet, so this part of the site can&apos;t open. The free tools work without an account.</p>
+        <Link href="/tools" className="btn-ghost mt-5 inline-flex h-10 px-5 text-[13px]">Browse the free tools</Link>
+      </div>
+  );
+
   if (sent) {
     return (
       <div className="card max-w-sm mx-auto p-8 text-center">
@@ -105,7 +115,7 @@ function SignInGate({ onSignedIn }: { onSignedIn: (email: string) => void }) {
   return (
     <form onSubmit={handleSubmit} className="card max-w-sm mx-auto p-8">
       <p className="eyebrow mb-3">Your account</p>
-      <h1 className="font-heading font-bold text-[var(--ink)] text-xl mb-2">Sign in to your dashboard</h1>
+      <h2 className="font-heading font-bold text-[var(--ink)] text-xl mb-2">Sign in to your dashboard</h2>
       <p className="text-sm text-[var(--ink-muted)] leading-relaxed mb-5">
         Track your subscription, points balance, and rewards. Free — no password needed.
       </p>
@@ -320,7 +330,7 @@ function reasonLabel(reason: string): string {
   return REASON_LABEL[reason] ?? reason;
 }
 
-function DashboardBody({ email }: { email: string }) {
+function DashboardBody() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showWatchAd, setShowWatchAd] = useState(false);
@@ -331,16 +341,16 @@ function DashboardBody({ email }: { email: string }) {
   const [cancelling, setCancelling] = useState(false);
 
 
-  const load = useCallback(async () => {
-    try {
-      const res = await authFetch("/api/account/summary");
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Could not load your account");
-      setSummary(json);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    }
-  }, []);
+  // State is only set once the request settles, never synchronously in the effect.
+  const load = useCallback(() =>
+    authFetch("/api/account/summary")
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error ?? "Could not load your account");
+        setSummary(json);
+      })
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Something went wrong.")),
+  []);
 
   useEffect(() => { load(); }, [load]);
 
@@ -579,7 +589,7 @@ export function DashboardContent() {
     );
   }
 
-  if (!email) return <SignInGate onSignedIn={setEmail} />;
+  if (!email) return <SignInGate />;
 
-  return <DashboardBody email={email} />;
+  return <DashboardBody />;
 }

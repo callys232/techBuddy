@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { ALL_POSTS } from "@/mock/blog";
 import { ALL_SERVICE_SLUGS } from "@/mock/services";
 import { FREE_TOOLS } from "@/mock/tools";
+import { SITE_URL } from "@/lib/site";
 
-const BASE = "https://techbuddy.ng";
+const BASE = SITE_URL;
 
 type Freq = MetadataRoute.Sitemap[number]["changeFrequency"];
 

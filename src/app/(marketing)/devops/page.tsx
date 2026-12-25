@@ -14,6 +14,7 @@ import { RevealSection } from "@/components/ui/ScrollReveal";
 import { DEVOPS_STACK } from "@/mock/services";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/devops" },
   title: "Keep your app online — DevOps, hosting and reliability",
   description:
     "Outages, scary deploys or a cloud bill that keeps growing? We set up safe releases, monitoring, backups and right-sized hosting, then hand it over in plain English.",
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
     "reduce AWS bill", "server monitoring", "backup and disaster recovery",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Keep your app online | TechBuddy",
     description: "Safe releases, monitoring, backups and a cloud bill that makes sense.",
   },

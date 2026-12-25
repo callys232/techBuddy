@@ -18,3 +18,9 @@ export function validateName(v: string): string | null {
   if (v.trim().length < 2)   return "Name must be at least 2 characters";
   return null;
 }
+
+/** The server's plain-English error from a failed form post, or a fallback. */
+export async function serverError(res: Response, fallback = "That didn't send. Please try again in a few minutes."): Promise<string> {
+  const json = await res.json().catch(() => null);
+  return json && typeof json.error === "string" && json.error.length < 300 ? json.error : fallback;
+}

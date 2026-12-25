@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { SITE_URL } from "@/lib/site";
 
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY ?? "";
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
+const BASE_URL = SITE_URL;
 
 /* ₦2,500/month — Resume Premium plan. Adjust here if pricing changes. */
 const PLAN_NAME = "Resume Premium";

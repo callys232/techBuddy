@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { TemplatesContent } from "@/components/sections/TemplatesContent";
 import { PageHero } from "@/components/layout/PageHero";
 import { EnquirySection } from "@/components/forms/EnquirySection";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/templates" },
   title: "Templates — Launch in days with a site built on a proven design",
   description:
     "Pick a ready-made design for a store, SaaS, dashboard or company site. We customise it to your brand, connect payments and launch it, usually in one to three weeks.",
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     "SaaS starter", "landing page template",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Launch in days with a proven design | TechBuddy",
     description: "Pick a design. We customise it, connect payments and launch it.",
   },
@@ -68,9 +69,8 @@ export default async function TemplatesPage({
       <RevealSection>
         <section id="designs" className="scroll-mt-20 pb-[var(--section-y)]">
           <div className="shell">
-            <Suspense fallback={null}>
-              <TemplatesContent />
-            </Suspense>
+            {/* Nothing here suspends, so it renders on the server: the designs are in the HTML. */}
+            <TemplatesContent />
           </div>
         </section>
       </RevealSection>

@@ -4,8 +4,8 @@ import { useState } from "react";
 import { IconAlertCircle, IconCheck } from "@tabler/icons-react";
 import { validateEmail, validateName, validateUrl } from "@/lib/validate";
 import { CategoryPicker, type Category } from "@/components/ui/CategoryPicker";
+import { waHref } from "@/lib/site";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2348000000000";
 
 const AUDIT_TYPES = [
   { id: "performance", label: "Performance",         hint: "Speed, Core Web Vitals, bundle size"    },
@@ -52,7 +52,7 @@ export function FreeAuditForm({ initialUrl = "" }: { initialUrl?: string } = {})
 
   const inputCls = (err: string | null, val: string, isTouched: boolean) => [
     "h-11 rounded-xl border px-4 text-sm text-[var(--ink)] bg-[var(--surface)]",
-    "placeholder:text-[var(--ink)]/25 focus:outline-none focus:ring-1 transition-colors w-full",
+    "placeholder:text-[var(--ink-faint)] focus:outline-none focus:ring-1 transition-colors w-full",
     isTouched && err
       ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
       : isTouched && val && !err
@@ -93,13 +93,13 @@ export function FreeAuditForm({ initialUrl = "" }: { initialUrl?: string } = {})
           <IconCheck size={28} className="text-[var(--brand)]" />
         </div>
         <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">Review request received</h2>
-        <p className="text-[var(--ink)]/50 text-sm leading-relaxed mb-1">
+        <p className="text-[var(--ink-faint)] text-sm leading-relaxed mb-1">
           We&apos;ll manually audit <span className="text-[var(--brand)] font-mono break-all">{url}</span> and send
           your report to <strong>{email}</strong> within 48 hours.
         </p>
-        <p className="text-xs text-[var(--ink)]/30 mb-6">Questions before then? WhatsApp us directly.</p>
+        <p className="text-xs text-[var(--ink-faint)] mb-6">Questions before then? WhatsApp us directly.</p>
         <a
-          href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hi! I just submitted a free audit request for ${url}.`)}`}
+          href={waHref(`Hi! I just submitted a free audit request for ${url}.`)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-500 px-6 text-sm font-semibold text-white hover:bg-emerald-600 transition-colors"
@@ -188,7 +188,7 @@ export function FreeAuditForm({ initialUrl = "" }: { initialUrl?: string } = {})
               />
               <span className="flex-1">
                 <span className="block text-sm font-medium text-[var(--ink)]">{t.label}</span>
-                <span className="block text-xs text-[var(--ink)]/40">{t.hint}</span>
+                <span className="block text-xs text-[var(--ink-faint)]">{t.hint}</span>
               </span>
               {types.includes(t.id) && (
                 <span className="text-[var(--brand)] text-xs font-mono">✓</span>
@@ -222,7 +222,7 @@ export function FreeAuditForm({ initialUrl = "" }: { initialUrl?: string } = {})
         {status === "loading" ? "Sending…" : "Request engineer review →"}
       </button>
 
-      <p className="text-center text-xs text-[var(--ink)]/25">
+      <p className="text-center text-xs text-[var(--ink-faint)]">
         No sign-up. A written review within 48 hours.
       </p>
     </form>

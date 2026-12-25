@@ -51,12 +51,12 @@ export function StackPicker({ shared = null }: { shared?: Record<string, string>
             Recommended stack
           </p>
           <h2 className="font-display text-3xl font-extrabold text-[var(--ink)] mb-1">{result.name}</h2>
-          <p className="text-[var(--ink)]/50 mb-6">{result.tagline}</p>
+          <p className="text-[var(--ink-faint)] mb-6">{result.tagline}</p>
 
           <div className="grid sm:grid-cols-2 gap-3 mb-6">
             {result.stack.map((s) => (
               <div key={s.role} className="flex items-center gap-3 glass rounded-xl px-4 py-3 border border-[var(--border)]">
-                <span className="text-xs text-[var(--ink)]/40 w-20 shrink-0">{s.role}</span>
+                <span className="text-xs text-[var(--ink-faint)] w-20 shrink-0">{s.role}</span>
                 <span className="font-mono text-xs text-[var(--brand)]">{s.tech}</span>
               </div>
             ))}
@@ -111,8 +111,8 @@ export function StackPicker({ shared = null }: { shared?: Record<string, string>
             const label = q.options.find((o) => o.id === val)?.label ?? val;
             return label ? (
               <span key={q.id}
-                className="flex items-center gap-1.5 text-[11px] rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[var(--ink)]/50">
-                <span className="text-[var(--ink)]/30">{q.id === "product" ? "Building" : q.id === "scale" ? "Scale" : q.id === "payments" ? "Payments" : "Offline"}:</span>
+                className="flex items-center gap-1.5 text-[11px] rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[var(--ink-faint)]">
+                <span className="text-[var(--ink-faint)]">{q.id === "product" ? "Building" : q.id === "scale" ? "Scale" : q.id === "payments" ? "Payments" : "Offline"}:</span>
                 <span className="font-medium text-[var(--ink)]/75">{label}</span>
               </span>
             ) : null;
@@ -141,7 +141,7 @@ export function StackPicker({ shared = null }: { shared?: Record<string, string>
                 <span className={["block font-heading font-semibold text-sm transition-colors",
                   selected ? "text-[var(--brand)]" : "text-[var(--ink)]",
                 ].join(" ")}>{opt.label}</span>
-                {opt.hint && <span className="block text-xs text-[var(--ink)]/40 mt-0.5">{opt.hint}</span>}
+                {opt.hint && <span className="block text-xs text-[var(--ink-faint)] mt-0.5">{opt.hint}</span>}
               </span>
               <span className={["flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all",
                 selected ? "bg-[var(--brand)] border-[var(--brand)]" : "border-[var(--border)]",
@@ -156,7 +156,7 @@ export function StackPicker({ shared = null }: { shared?: Record<string, string>
       {/* Nav */}
       <div className="flex items-center justify-between pt-5 border-t border-[var(--border)]">
         <button type="button" onClick={back} disabled={step === 0}
-          className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all">
+          className="text-sm text-[var(--ink-faint)] hover:text-[var(--ink)] disabled:opacity-0 transition-all">
           ← Back
         </button>
         <button type="button" onClick={next} disabled={!currentSel}

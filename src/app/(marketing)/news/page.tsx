@@ -6,6 +6,7 @@ import { NewsFeed } from "@/components/sections/NewsFeed";
 import { RevealSection } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/news" },
   title: "Tech news — African and global headlines in one feed",
   description:
     "Live headlines from TechCrunch, BBC Technology, The Next Web, Techpoint Africa and Disrupt Africa, updated every 30 minutes. Filter by fintech, AI, startups and more.",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     "disrupt africa", "fintech news africa", "AI news africa",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Tech news — African and global | TechBuddy",
     description: "African and global tech headlines in one feed, updated every 30 minutes.",
   },

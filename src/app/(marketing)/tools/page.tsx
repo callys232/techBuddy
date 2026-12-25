@@ -7,9 +7,12 @@ import { TOOL_PAGES } from "@/content/toolPages";
 import { GeoArt, PALETTE_TINT, type ArtMotif, type ArtPalette } from "@/components/art/GeoArt";
 import { IconArrowRight } from "@tabler/icons-react";
 import { FREE_TOOLS, type FreeTool } from "@/mock/tools";
+import { ToolSearch } from "@/components/tools/ToolSearch";
 import { HomeFinalCTA } from "@/components/home/HomeFinalCTA";
+import { HAS_SUPABASE } from "@/lib/supabase/client";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools" },
   title: "Free tools for founders and small businesses",
   description:
     `${FREE_TOOLS.length} tools to plan a build, run your business and check what you already have: cost estimator, payment fee calculator, invoice and QR generators, website audit and more. Most are free with no sign-up.`,
@@ -20,6 +23,7 @@ export const metadata: Metadata = {
     "MVP scope", "NDPR checker",
   ],
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     title: "Free tools for founders and small businesses | TechBuddy",
     description: "Plan a build, run your business, and check what you already have — most tools are free with no sign-up.",
   },
@@ -37,18 +41,24 @@ const GROUPS: { title: string; intro: string; slugs: string[] }[] = [
   {
     title: "Running your business",
     intro: "Everyday tools for getting paid, getting found and serving customers.",
-    slugs: ["invoice-generator", "fintech-fees-calculator", "whatsapp-bot-builder", "qr-code-generator", "name-generator", "business-plan-generator"],
+    slugs: ["invoice-generator", "vat-receipt-maker", "profit-margin-calculator", "fintech-fees-calculator", "whatsapp-link-generator", "whatsapp-bot-builder", "qr-code-generator", "name-generator", "business-plan-generator"],
+  },
+  {
+    title: "Tax and compliance",
+    intro: "Work out your tax under the 2026 rules and get your data protection basics right.",
+    slugs: ["paye-calculator", "small-business-tax-check", "privacy-policy-generator", "ndpr-checker"],
   },
   {
     title: "Checking what you already have",
     intro: "Find out what's wrong with your site, code or compliance before it costs you.",
-    slugs: ["free-audit", "premium-audit", "repo-health-scan", "ndpr-checker", "downtime-cost-calculator"],
+    slugs: ["free-audit", "premium-audit", "repo-health-scan", "downtime-cost-calculator"],
   },
 ];
 
 const GROUP_ART: { motif: ArtMotif; palette: ArtPalette; label: string }[] = [
   { motif: "stack", palette: "electric", label: "Plan" },
   { motif: "pay", palette: "forest", label: "Run" },
+  { motif: "compare", palette: "sky", label: "Tax" },
   { motif: "rescue", palette: "jam", label: "Check" },
   { motif: "growth", palette: "sun", label: "Grow" },
   { motif: "orbit", palette: "violet", label: "More" },
@@ -61,6 +71,7 @@ function ToolCard({ tool, fallback }: { tool: FreeTool; fallback: { motif: ArtMo
   return (
     <Link
       href={tool.href}
+      data-tool-search={`${tool.title} ${tool.desc}`.toLowerCase()}
       className="wash group flex items-center gap-4 p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4"
       style={{ ["--tint" as string]: PALETTE_TINT[art.palette] }}
     >
@@ -109,12 +120,13 @@ export default function ToolsPage() {
           <p className="lead mt-6 max-w-2xl">
             {FREE_TOOLS.filter((t) => TOOL_PAGES[t.slug]?.audience !== "career").length} tools for founders and small businesses. No sign-up.
           </p>
-          <nav aria-label="Tool categories" className="mt-8 flex flex-wrap gap-2">
+          <ToolSearch total={groups.reduce((n, g) => n + g.tools.length, 0)} />
+          <nav aria-label="Tool categories" className="mt-4 flex flex-wrap gap-2">
             {groups.map((g) => (
               <a
                 key={g.title}
                 href={`#${g.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
-                className="rounded-full border border-[var(--border)] px-4 py-2 text-[13px] text-[var(--ink-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
+                className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-4 text-[13px] text-[var(--ink-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
               >
                 {g.title}
               </a>
@@ -126,6 +138,7 @@ export default function ToolsPage() {
       {groups.map((g, i) => (
         <Fragment key={g.title}>
         <section
+          data-tool-group
           id={g.title.toLowerCase().replace(/[^a-z]+/g, "-")}
           className={[
             "scroll-mt-24 py-16",
@@ -151,6 +164,7 @@ export default function ToolsPage() {
           </div>
         </section>
         {i === 0 && (
+          <div data-tool-extra>
           <CtaBand
             palette="violet"
             motif="pay"
@@ -160,16 +174,18 @@ export default function ToolsPage() {
             primary={{ label: "Get a fixed quote", href: "/quote?from=Free%20tools" }}
             secondary={{ whatsapp: "Hi TechBuddy! I used your free tools and want a quote." }}
           />
+          </div>
         )}
         </Fragment>
       ))}
 
+      {HAS_SUPABASE && (
       <section className="py-16">
         <div className="shell">
           <div className="card p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
               <h2 className="font-display text-xl text-[var(--ink)]">Unlock premium tools with points</h2>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">Earn points as you use free tools. No subscription.</p>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">Earn points by watching short sponsored videos. No subscription.</p>
             </div>
             <Link href="/store" className="btn-ghost h-11 px-6 text-[13px] shrink-0">
               Visit the store <IconArrowRight size={14} />
@@ -177,6 +193,7 @@ export default function ToolsPage() {
           </div>
         </div>
       </section>
+      )}
 
       <HomeFinalCTA />
     </div>

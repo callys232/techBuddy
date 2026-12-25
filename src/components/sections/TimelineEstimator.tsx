@@ -40,8 +40,8 @@ function RecapChips({ step, sel }: { step: number; sel: Selections }) {
   return (
     <div className="flex flex-wrap gap-2 mb-6">
       {chips.map(({ label, value }) => (
-        <span key={label} className="flex items-center gap-1.5 text-[11px] rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[var(--ink)]/50">
-          <span className="text-[var(--ink)]/30">{label}:</span>
+        <span key={label} className="flex items-center gap-1.5 text-[11px] rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[var(--ink-faint)]">
+          <span className="text-[var(--ink-faint)]">{label}:</span>
           <span className="font-medium text-[var(--ink)]/75 max-w-[140px] truncate">{value}</span>
         </span>
       ))}
@@ -88,7 +88,7 @@ function PhaseBar({
             transition={{ delay: i * 0.08 }}
             className="flex items-center gap-3"
           >
-            <span className="w-28 shrink-0 text-xs text-[var(--ink)]/45 text-right">{p.name}</span>
+            <span className="w-28 shrink-0 text-xs text-[var(--ink-faint)] text-right">{p.name}</span>
             <div className="flex-1 h-5 bg-[var(--page)] rounded-full overflow-hidden">
               <motion.div
                 className={`h-full rounded-full ${color}`}
@@ -97,7 +97,7 @@ function PhaseBar({
                 transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: "easeOut" }}
               />
             </div>
-            <span className="w-20 text-xs font-mono text-[var(--ink)]/55">
+            <span className="w-20 text-xs font-mono text-[var(--ink-faint)]">
               {p.min === p.max ? `${p.min}w` : `${p.min}–${p.max}w`}
             </span>
           </motion.div>
@@ -174,12 +174,12 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                 "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-all",
                 i < step  ? "bg-[var(--brand)] text-[var(--page)] cursor-pointer" :
                 i === step ? "bg-[var(--brand)]/20 text-[var(--brand)] border border-[var(--brand)]" :
-                            "bg-[var(--border)] text-[var(--ink)]/30",
+                            "bg-[var(--border)] text-[var(--ink-faint)]",
               ].join(" ")}
             >
               {i < step ? <IconCheck size={12} /> : i + 1}
             </button>
-            <span className={`hidden sm:block text-xs font-medium ${i === step ? "text-[var(--ink)]" : "text-[var(--ink)]/30"}`}>
+            <span className={`hidden sm:block text-xs font-medium ${i === step ? "text-[var(--ink)]" : "text-[var(--ink-faint)]"}`}>
               {label}
             </span>
             {i < STEPS.length - 1 && <span className="text-[var(--border)] text-xs">›</span>}
@@ -202,8 +202,8 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
               <RecapChips step={step} sel={sel} />
               <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">What are you building?</h2>
               <div className="flex items-center gap-3 mb-6">
-                <p className="text-sm text-[var(--ink)]/45">Select everything that applies — combining types adjusts the timeline automatically.</p>
-                <span className="shrink-0 text-[10px] font-mono text-[var(--ink)]/30 bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
+                <p className="text-sm text-[var(--ink-faint)]">Select everything that applies — combining types adjusts the timeline automatically.</p>
+                <span className="shrink-0 text-[10px] font-mono text-[var(--ink-faint)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
                   Select all that apply
                 </span>
               </div>
@@ -231,7 +231,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                       </span>
                       <span>
                         <span className="block font-heading font-semibold text-[var(--ink)] text-sm">{pt.label}</span>
-                        <span className="block text-xs text-[var(--ink)]/40 mt-0.5">{pt.desc}</span>
+                        <span className="block text-xs text-[var(--ink-faint)] mt-0.5">{pt.desc}</span>
                       </span>
                     </button>
                   );
@@ -243,7 +243,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                 <div className="mt-4 rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/5 px-4 py-3">
                   <p className="text-xs font-semibold text-[var(--brand)] mb-2">
                     {sel.projectTypes.length} type{sel.projectTypes.length > 1 ? "s" : ""} selected
-                    {sel.projectTypes.length > 1 && <span className="font-normal text-[var(--ink)]/40 ml-2">— timelines combined automatically</span>}
+                    {sel.projectTypes.length > 1 && <span className="font-normal text-[var(--ink-faint)] ml-2">— timelines combined automatically</span>}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {sel.projectTypes.map((id) => {
@@ -271,12 +271,12 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                 <h2 className="font-display text-2xl font-extrabold text-[var(--ink)]">Which features do you need?</h2>
                 {sel.features.length > 0 && (
                   <button type="button" onClick={() => set("features", [])}
-                    className="text-xs text-[var(--ink)]/35 hover:text-rose-400 transition-colors shrink-0">
+                    className="text-xs text-[var(--ink-faint)] hover:text-rose-400 transition-colors shrink-0">
                     Clear all ({sel.features.length})
                   </button>
                 )}
               </div>
-              <p className="text-sm text-[var(--ink)]/45 mb-6">Select all that apply — click again to remove.</p>
+              <p className="text-sm text-[var(--ink-faint)] mb-6">Select all that apply — click again to remove.</p>
               <div className="grid sm:grid-cols-2 gap-2.5">
                 {TIMELINE_FEATURES.map((f) => {
                   const on = sel.features.includes(f.id);
@@ -300,14 +300,14 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                       </span>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-[var(--ink)] leading-snug">{f.label}</p>
-                        <p className="text-xs text-[var(--ink)]/35">+{f.weeks < 1 ? `${f.weeks * 2} days` : `~${f.weeks} week${f.weeks !== 1 ? "s" : ""}`}</p>
+                        <p className="text-xs text-[var(--ink-faint)]">+{f.weeks < 1 ? `${f.weeks * 2} days` : `~${f.weeks} week${f.weeks !== 1 ? "s" : ""}`}</p>
                       </div>
                     </button>
                   );
                 })}
               </div>
               {sel.features.length === 0 ? (
-                <p className="mt-4 text-xs text-[var(--ink)]/30">No features selected — skipping adds to the base timeline only.</p>
+                <p className="mt-4 text-xs text-[var(--ink-faint)]">No features selected — skipping adds to the base timeline only.</p>
               ) : (
                 <div className="mt-4 rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/5 px-4 py-3">
                   <div className="flex flex-wrap gap-2">
@@ -333,7 +333,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
             <div>
               <RecapChips step={step} sel={sel} />
               <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">How ready are your designs?</h2>
-              <p className="text-sm text-[var(--ink)]/45 mb-6">Design work is one of the biggest timeline variables.</p>
+              <p className="text-sm text-[var(--ink-faint)] mb-6">Design work is one of the biggest timeline variables.</p>
               <div className="space-y-3">
                 {TIMELINE_READINESS.map((r) => (
                   <button
@@ -356,11 +356,11 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                     <div>
                       <div className="flex items-baseline gap-3">
                         <span className="font-heading font-semibold text-[var(--ink)] text-sm">{r.label}</span>
-                        <span className={`font-mono text-xs ${r.weeksDelta < 0 ? "text-emerald-400" : r.weeksDelta > 0 ? "text-amber-400" : "text-[var(--ink)]/30"}`}>
+                        <span className={`font-mono text-xs ${r.weeksDelta < 0 ? "text-emerald-400" : r.weeksDelta > 0 ? "text-amber-400" : "text-[var(--ink-faint)]"}`}>
                           {r.weeksDelta < 0 ? `saves ${Math.abs(r.weeksDelta)} weeks` : r.weeksDelta > 0 ? `+${r.weeksDelta} weeks` : "no change"}
                         </span>
                       </div>
-                      <p className="text-xs text-[var(--ink)]/40 mt-0.5">{r.desc}</p>
+                      <p className="text-xs text-[var(--ink-faint)] mt-0.5">{r.desc}</p>
                     </div>
                   </button>
                 ))}
@@ -373,7 +373,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
             <div>
               <RecapChips step={step} sel={sel} />
               <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">How fast can your team give feedback?</h2>
-              <p className="text-sm text-[var(--ink)]/45 mb-6">Slow feedback cycles are the #1 cause of project overruns.</p>
+              <p className="text-sm text-[var(--ink-faint)] mb-6">Slow feedback cycles are the #1 cause of project overruns.</p>
               <div className="space-y-3">
                 {TIMELINE_FEEDBACK.map((f) => (
                   <button
@@ -400,7 +400,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                           {f.weeksDelta < 0 ? `saves ${Math.abs(f.weeksDelta)} week` : f.weeksDelta > 0 ? `+${f.weeksDelta} weeks` : "baseline"}
                         </span>
                       </div>
-                      <p className="text-xs text-[var(--ink)]/40 mt-0.5">{f.desc}</p>
+                      <p className="text-xs text-[var(--ink-faint)] mt-0.5">{f.desc}</p>
                     </div>
                   </button>
                 ))}
@@ -416,13 +416,13 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                 <h2 className="font-display text-2xl font-extrabold text-[var(--ink)]">Any complex integrations?</h2>
                 {sel.integrations.length > 0 && (
                   <button type="button" onClick={() => set("integrations", [])}
-                    className="text-xs text-[var(--ink)]/35 hover:text-rose-400 transition-colors shrink-0">
+                    className="text-xs text-[var(--ink-faint)] hover:text-rose-400 transition-colors shrink-0">
                     Clear all ({sel.integrations.length})
                   </button>
                 )}
               </div>
-              <p className="text-sm text-[var(--ink)]/45 mb-1">Select all that apply. If none apply, just continue — standard integrations add no extra time.</p>
-              <span className="inline-block mb-6 text-[10px] font-mono text-[var(--ink)]/30 bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
+              <p className="text-sm text-[var(--ink-faint)] mb-1">Select all that apply. If none apply, just continue — standard integrations add no extra time.</p>
+              <span className="inline-block mb-6 text-[10px] font-mono text-[var(--ink-faint)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
                 Select all that apply
               </span>
               <div className="space-y-3">
@@ -451,20 +451,20 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                         <span className="font-heading font-semibold text-[var(--ink)] text-sm">{intg.label}</span>
                         <span className="font-mono text-xs text-amber-400">+{intg.weeksDelta} weeks</span>
                       </div>
-                      <p className="text-xs text-[var(--ink)]/40 mt-0.5">{intg.desc}</p>
+                      <p className="text-xs text-[var(--ink-faint)] mt-0.5">{intg.desc}</p>
                     </div>
                   </button>
                   );
                 })}
               </div>
               {sel.integrations.length === 0 ? (
-                <p className="text-xs text-[var(--ink)]/30 mt-3">No selection = standard integrations only (Paystack, Supabase, etc.) — no extra time added.</p>
+                <p className="text-xs text-[var(--ink-faint)] mt-3">No selection = standard integrations only (Paystack, Supabase, etc.) — no extra time added.</p>
               ) : (
                 <div className="mt-4 rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/5 px-4 py-3">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-semibold text-[var(--brand)]">{sel.integrations.length} integration{sel.integrations.length > 1 ? "s" : ""} selected</p>
                     <button type="button" onClick={() => set("integrations", [])}
-                      className="text-xs text-[var(--ink)]/35 hover:text-rose-400 transition-colors">
+                      className="text-xs text-[var(--ink-faint)] hover:text-rose-400 transition-colors">
                       Clear all
                     </button>
                   </div>
@@ -498,7 +498,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                     ? `${result.totalMin} weeks`
                     : `${result.totalMin}–${result.totalMax} weeks`}
                 </h2>
-                <p className="text-[var(--ink)]/45 text-sm">
+                <p className="text-[var(--ink-faint)] text-sm">
                   {TIMELINE_PROJECT_TYPES.filter((t) => sel.projectTypes.includes(t.id)).map((t) => t.label).join(" + ")} ·{" "}
                   {sel.features.length} feature{sel.features.length !== 1 ? "s" : ""}
                 </p>
@@ -521,7 +521,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
                     <p className="text-lg mb-1">{icon}</p>
                     <p className="font-heading font-semibold text-[var(--ink)] text-sm">{label}</p>
                     <p className="font-mono text-xs text-[var(--brand)] mt-1">{formatDate(date)}</p>
-                    <p className="text-[11px] text-[var(--ink)]/35 mt-1.5 leading-snug">{note}</p>
+                    <p className="text-[11px] text-[var(--ink-faint)] mt-1.5 leading-snug">{note}</p>
                   </div>
                 ))}
               </div>
@@ -585,7 +585,7 @@ export function TimelineEstimator({ shared = null, initial = null }: { shared?: 
             type="button"
             onClick={back}
             disabled={step === 0}
-            className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all"
+            className="text-sm text-[var(--ink-faint)] hover:text-[var(--ink)] disabled:opacity-0 transition-all"
           >
             ← Back
           </button>

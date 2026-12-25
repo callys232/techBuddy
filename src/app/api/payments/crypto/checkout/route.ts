@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { SITE_URL } from "@/lib/site";
 
 const NOWPAYMENTS_API_KEY = process.env.NOWPAYMENTS_API_KEY ?? "";
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://techbuddy.ng";
+const BASE_URL = SITE_URL;
 
 /* $5 — one month of Resume Premium. Crypto gateways don't do recurring billing
  * the way card processors do, so this is a one-time invoice; the webhook grants

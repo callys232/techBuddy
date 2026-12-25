@@ -26,8 +26,8 @@ function RecapChips({ answers }: { answers: Record<string, string> }) {
   return (
     <div className="flex flex-wrap gap-2 mb-5">
       {chips.map((c) => c && (
-        <span key={c.label} className="flex items-center gap-1.5 text-[11px] rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[var(--ink)]/50">
-          <span className="text-[var(--ink)]/30">{c.label}:</span>
+        <span key={c.label} className="flex items-center gap-1.5 text-[11px] rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[var(--ink-faint)]">
+          <span className="text-[var(--ink-faint)]">{c.label}:</span>
           <span className="font-medium text-[var(--ink)]/75 max-w-[120px] truncate">{c.value}</span>
         </span>
       ))}
@@ -73,7 +73,6 @@ export function BuildVsBuyCalc({ shared = null }: { shared?: Record<string, stri
   /* ── Results ─────────────────────────────────────────────────────────── */
   if (result && selCat) {
     const { verdict, totalBuildCost, totalSaaSCost, monthlySaaS, cheapestSaaS, breakEvenMonths, years } = result;
-    const winner = verdict === "buy" ? cheapestSaaS.name : verdict === "build" ? "Custom build" : "Depends";
     const verdictColors = { build: "text-sky-400", buy: "text-emerald-400", hybrid: "text-amber-400" };
     const verdictLabels = {
       build:  "Build it custom",
@@ -90,37 +89,37 @@ export function BuildVsBuyCalc({ shared = null }: { shared?: Record<string, stri
           <h2 className={`font-display text-3xl font-extrabold mb-1 ${verdictColors[verdict]}`}>
             {verdictLabels[verdict]}
           </h2>
-          <p className="text-sm text-[var(--ink)]/45 mb-6">
+          <p className="text-sm text-[var(--ink-faint)] mb-6">
             For {selCat.label} — over {years} year{years > 1 ? "s" : ""}
           </p>
 
           {/* Cost comparison */}
           <div className="grid sm:grid-cols-2 gap-4">
             <div className={`rounded-xl border p-5 ${verdict !== "buy" ? "border-sky-500/30 bg-sky-500/5" : "border-[var(--border)]"}`}>
-              <p className="font-mono text-xs uppercase tracking-wide text-[var(--ink)]/40 mb-1">Build custom</p>
+              <p className="font-mono text-xs uppercase tracking-wide text-[var(--ink-faint)] mb-1">Build custom</p>
               <p className="font-display text-2xl font-extrabold text-[var(--ink)]">{fmt(totalBuildCost)}</p>
               <CurrencyApprox ngn={totalBuildCost} className="block text-[11px] text-[var(--ink-faint)]" />
-              <p className="text-xs text-[var(--ink)]/35 mt-1">over {years} years (incl. maintenance)</p>
+              <p className="text-xs text-[var(--ink-faint)] mt-1">over {years} years (incl. maintenance)</p>
               <ul className="mt-3 space-y-1">
-                {selCat.buildPros.map((p) => <li key={p} className="flex items-start gap-1.5 text-xs text-[var(--ink)]/55"><IconCheck size={10} className="text-sky-400 shrink-0 mt-0.5" />{p}</li>)}
+                {selCat.buildPros.map((p) => <li key={p} className="flex items-start gap-1.5 text-xs text-[var(--ink-faint)]"><IconCheck size={10} className="text-sky-400 shrink-0 mt-0.5" />{p}</li>)}
               </ul>
             </div>
             <div className={`rounded-xl border p-5 ${verdict === "buy" ? "border-emerald-500/30 bg-emerald-500/5" : "border-[var(--border)]"}`}>
-              <p className="font-mono text-xs uppercase tracking-wide text-[var(--ink)]/40 mb-1">Buy ({cheapestSaaS.name})</p>
+              <p className="font-mono text-xs uppercase tracking-wide text-[var(--ink-faint)] mb-1">Buy ({cheapestSaaS.name})</p>
               <p className="font-display text-2xl font-extrabold text-[var(--ink)]">{fmt(totalSaaSCost)}</p>
               <CurrencyApprox ngn={totalSaaSCost} className="block text-[11px] text-[var(--ink-faint)]" />
-              <p className="text-xs text-[var(--ink)]/35 mt-1">
+              <p className="text-xs text-[var(--ink-faint)] mt-1">
                 {monthlySaaS === 0 ? "Free tier available" : `${fmt(monthlySaaS)}/mo × ${years * 12} months`}
               </p>
               <ul className="mt-3 space-y-1">
-                {selCat.buyPros.map((p) => <li key={p} className="flex items-start gap-1.5 text-xs text-[var(--ink)]/55"><IconCheck size={10} className="text-emerald-400 shrink-0 mt-0.5" />{p}</li>)}
+                {selCat.buyPros.map((p) => <li key={p} className="flex items-start gap-1.5 text-xs text-[var(--ink-faint)]"><IconCheck size={10} className="text-emerald-400 shrink-0 mt-0.5" />{p}</li>)}
               </ul>
             </div>
           </div>
 
           {/* Break-even */}
           {breakEvenMonths && breakEvenMonths > 0 && monthlySaaS > 0 && (
-            <p className="mt-4 text-sm text-[var(--ink)]/50 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+            <p className="mt-4 text-sm text-[var(--ink-faint)] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
               📊 Break-even: building becomes cheaper than {cheapestSaaS.name} after{" "}
               <strong className="text-[var(--ink)]">{breakEvenMonths} months</strong>
               {breakEvenMonths > 36
@@ -186,7 +185,7 @@ export function BuildVsBuyCalc({ shared = null }: { shared?: Record<string, stri
           {currentQ?.type === "category-grid" && (
             <div>
               <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">{currentQ.question}</h2>
-              <p className="text-sm text-[var(--ink)]/45 mb-6">{currentQ.subtitle}</p>
+              <p className="text-sm text-[var(--ink-faint)] mb-6">{currentQ.subtitle}</p>
               <div className="grid sm:grid-cols-3 gap-3">
                 {BVB_CATEGORIES.map((cat) => {
                   const on = selCat?.id === cat.id;
@@ -211,7 +210,7 @@ export function BuildVsBuyCalc({ shared = null }: { shared?: Record<string, stri
           {currentQ?.type === "select" && (
             <div>
               <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">{currentQ.question}</h2>
-              <p className="text-sm text-[var(--ink)]/45 mb-6">{currentQ.subtitle}</p>
+              <p className="text-sm text-[var(--ink-faint)] mb-6">{currentQ.subtitle}</p>
               <div className="space-y-3">
                 {currentQ.options?.map((opt) => {
                   const on = answers[currentQ.id] === opt.id;
@@ -227,7 +226,7 @@ export function BuildVsBuyCalc({ shared = null }: { shared?: Record<string, stri
                       </span>
                       <div>
                         <span className="block font-heading font-semibold text-[var(--ink)] text-sm">{opt.label}</span>
-                        {opt.hint && <span className="block text-xs text-[var(--ink)]/40 mt-0.5">{opt.hint}</span>}
+                        {opt.hint && <span className="block text-xs text-[var(--ink-faint)] mt-0.5">{opt.hint}</span>}
                       </div>
                     </button>
                   );
@@ -240,7 +239,7 @@ export function BuildVsBuyCalc({ shared = null }: { shared?: Record<string, stri
 
       <div className="flex items-center justify-between mt-10 pt-6 border-t border-[var(--border)]">
         <button type="button" onClick={back} disabled={step === 0}
-          className="text-sm text-[var(--ink)]/40 hover:text-[var(--ink)] disabled:opacity-0 transition-all">← Back</button>
+          className="text-sm text-[var(--ink-faint)] hover:text-[var(--ink)] disabled:opacity-0 transition-all">← Back</button>
         <button type="button" onClick={next} disabled={!canAdvance}
           className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand)] px-7 font-heading font-semibold text-sm text-[var(--page)] hover:opacity-90 disabled:opacity-30 transition-all active:scale-95">
           {isLast ? "See my answer →" : "Continue →"}
