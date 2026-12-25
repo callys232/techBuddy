@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { MicroInteractions } from "@/components/ui/MicroInteractions";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
@@ -104,6 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PostHogProvider>
           <ThemeProvider>
             <CurrencyProvider>{children}</CurrencyProvider>
+            <MicroInteractions />
           </ThemeProvider>
         </PostHogProvider>
       </body>

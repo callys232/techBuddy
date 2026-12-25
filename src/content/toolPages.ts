@@ -22,7 +22,7 @@ export interface ToolPage {
   lead: string;
   /** Up to three quick facts shown as chips under the lead. */
   chips: string[];
-  art: { motif: ArtMotif; palette: ArtPalette };
+  art: { motif: ArtMotif; palette: ArtPalette; label: string };
   method: string;
   /** Month the content and any rates were last checked. */
   updated: string;
@@ -43,7 +43,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "How much will your build cost?",
     lead: "Pick what you're building, tick the features you need and choose a timeline. You'll see a Naira range straight away — no sign-up.",
     chips: ["About 2 minutes", "Instant Naira range", "No sign-up"],
-    art: { motif: "pay", palette: "electric" },
+    art: { motif: "estimate", palette: "electric", label: "₦ cost range" },
     method:
       "Each project type starts from the same ranges as our Pricing page. Every feature adds its typical cost, and the timeline you pick applies a rush premium or a longer-lead discount. It's a planning range, not a quote: design complexity, integrations and content can move the final price, which we fix in writing after a free call.",
     updated: UPDATED,
@@ -62,7 +62,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "How long will your build take?",
     lead: "Answer five questions about scope, design and your team. You get a phase-by-phase plan and three possible launch dates.",
     chips: ["About 3 minutes", "Phase-by-phase plan", "No sign-up"],
-    art: { motif: "growth", palette: "sky" },
+    art: { motif: "growth", palette: "sky", label: "Weeks to launch" },
     method:
       "A rule-based estimate. Each project type has typical phase lengths, and your answers add or remove time for the most common causes of overruns: unfinished designs, slow feedback and complex integrations. A formal quote includes contract milestone dates.",
     updated: UPDATED,
@@ -81,7 +81,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "What's the right tech stack for your product?",
     lead: "Four questions, one recommendation: hosting, database, sign-in and payments, with the reasoning behind each choice.",
     chips: ["About 1 minute", "4 questions", "No sign-up"],
-    art: { motif: "quarters", palette: "violet" },
+    art: { motif: "quarters", palette: "violet", label: "Your tech stack" },
     method:
       "Recommendations come from a fixed set of production stacks our engineers use, matched to your answers about product type, scale, team and budget. They favour well-supported, affordable tools that work well on African networks and payment rails.",
     updated: UPDATED,
@@ -100,7 +100,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "How NDPR compliant is your product?",
     lead: "Sixteen plain-English questions based on Nigeria's data protection rules. You get a score, your gaps and what to fix first.",
     chips: ["About 8 minutes", "16 questions", "No sign-up"],
-    art: { motif: "rescue", palette: "forest" },
+    art: { motif: "rescue", palette: "forest", label: "Privacy score" },
     method:
       "Questions are based on the NDPR 2019, its Implementation Framework and NITDA guidance. Each answer is weighted by how serious the gap is. This is a self-assessment for education, not legal advice; for a formal audit or filing, use a licensed Data Protection Compliance Organisation (DPCO).",
     updated: UPDATED,
@@ -119,7 +119,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "What should your first version include?",
     lead: "Most founders build too much first time. Answer eight questions and get a prioritised list: what to build now, what can wait and what to skip.",
     chips: ["About 5 minutes", "8 questions", "No sign-up"],
-    art: { motif: "stack", palette: "electric" },
+    art: { motif: "stack", palette: "electric", label: "Phase 1 list" },
     method:
       "Recommendations come from hand-written rules, not an AI model. The rules reflect what slows real builds down in African markets — payment onboarding, patchy connectivity and multi-person sign-offs — and push everything non-essential to a later phase.",
     updated: UPDATED,
@@ -138,7 +138,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Should you build it, or buy a ready-made tool?",
     lead: "Compare three years of costs for a custom build against an off-the-shelf tool, with the break-even point and a clear recommendation.",
     chips: ["About 3 minutes", "3-year comparison", "No sign-up"],
-    art: { motif: "quarters", palette: "jam" },
+    art: { motif: "quarters", palette: "jam", label: "3-year cost" },
     method:
       "Build costs use our published pricing ranges. Ready-made tool costs use typical public pricing for popular options in each category. Maintenance is set at 15% of the build cost per year. Your answers about customisation, team size and how long you'll use it decide the recommendation.",
     updated: UPDATED,
@@ -157,7 +157,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Do you have product-market fit?",
     lead: "Ten honest questions on retention, growth, engagement and revenue. You get a score, the gaps holding you back and the one thing to do this week.",
     chips: ["About 4 minutes", "10 questions", "No sign-up"],
-    art: { motif: "orbit", palette: "violet" },
+    art: { motif: "orbit", palette: "violet", label: "PMF score" },
     method:
       "Questions are adapted from Sean Ellis's product-market fit survey and widely used retention benchmarks. It's a self-assessment, not a survey of your users, so treat the score as a direction — the gaps and the suggested action are the useful part.",
     updated: UPDATED,
@@ -176,7 +176,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "What should you budget to hire in Nigeria?",
     lead: "Pick a role and seniority to see a realistic monthly range for the Lagos and Abuja market — a starting point for a job post or offer.",
     chips: ["About 15 seconds", "7 roles × 3 levels", "No sign-up"],
-    art: { motif: "growth", palette: "forest" },
+    art: { motif: "growth", palette: "forest", label: "Pay rates" },
     method:
       "A general market estimate for 2026, not a formal salary survey. Real offers vary with company stage, exact skills and whether the role is remote for a foreign employer, which usually pays more.",
     updated: UPDATED,
@@ -195,7 +195,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Make a professional invoice in a minute.",
     lead: "Add your details and line items and download a clean PDF invoice. VAT-ready, multi-currency, no sign-up.",
     chips: ["About 1 minute", "PDF download", "No sign-up"],
-    art: { motif: "pay", palette: "sun" },
+    art: { motif: "pay", palette: "sun", label: "PDF invoice" },
     method:
       "Totals, VAT and discounts are calculated in your browser as you type. The PDF is generated from exactly what you entered; we don't keep a copy of your invoice.",
     updated: UPDATED,
@@ -214,7 +214,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Paystack or Flutterwave: which costs you less?",
     lead: "The headline rates look alike, but flat fees, caps and free thresholds differ. Enter your amounts to see the real per-payment and monthly difference.",
     chips: ["About 30 seconds", "Local + international cards", "No sign-up"],
-    art: { motif: "pay", palette: "forest" },
+    art: { motif: "compare", palette: "forest", label: "Fee per sale" },
     method:
       "Uses each provider's publicly listed local and international card rates, including flat fees and caps. Providers change pricing without much notice, so confirm current rates on paystack.com and flutterwave.com before you decide.",
     updated: UPDATED,
@@ -233,7 +233,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Design your WhatsApp auto-reply menu.",
     lead: "Write your welcome message, menu options and replies, and see a live preview. When you're happy, we can put it live on the WhatsApp Business API.",
     chips: ["About 5 minutes", "Live preview", "No sign-up"],
-    art: { motif: "chat", palette: "forest" },
+    art: { motif: "chat", palette: "forest", label: "Auto-reply menu" },
     method:
       "The preview runs in your browser and shows exactly how your menu will read on a phone. Nothing is sent to WhatsApp until you ask us to set it up.",
     updated: UPDATED,
@@ -252,7 +252,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Make a QR code for anything.",
     lead: "Links, WiFi, WhatsApp chats, contact cards and more. Generate it instantly and download a PNG or SVG.",
     chips: ["Instant", "PNG or SVG", "No sign-up"],
-    art: { motif: "quarters", palette: "sun" },
+    art: { motif: "quarters", palette: "sun", label: "Scan-ready QR" },
     method:
       "Codes are generated in your browser. They're static, so they never expire and don't route through our servers.",
     updated: UPDATED,
@@ -271,7 +271,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Find a name for your business.",
     lead: "Describe what you're building and get 12 name ideas with taglines, plus a quick domain availability check.",
     chips: ["About 30 seconds", "12 ideas", "No sign-up"],
-    art: { motif: "orbit", palette: "jam" },
+    art: { motif: "orbit", palette: "jam", label: "Name ideas" },
     method:
       "Ideas are written by an AI model from your description. Domain checks are a quick lookup, not a guarantee — confirm with a registrar, and check CAC and trademark records before you commit.",
     updated: UPDATED,
@@ -290,7 +290,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Turn your idea into a business plan.",
     lead: "Describe your idea and get a structured plan: the market, business model and go-to-market strategy, ready to edit and share.",
     chips: ["About 1 minute", "PDF download", "Uses points"],
-    art: { motif: "stack", palette: "sun" },
+    art: { motif: "stack", palette: "sun", label: "Business plan" },
     method:
       "Plans are drafted by an AI model from what you describe. Treat it as a strong first draft: check the market figures and adjust the numbers to your own research before showing investors.",
     updated: UPDATED,
@@ -304,19 +304,20 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
   },
   "free-audit": {
     slug: "free-audit",
-    name: "Free Tech Audit",
-    eyebrow: "Free · Done by a person",
-    title: "Get a free audit of your website or app.",
-    lead: "Send us your link. One of our engineers reviews it by hand and sends you an honest, practical report — not a generated screenshot.",
-    chips: ["Reply within 48 hours", "Reviewed by an engineer", "No obligation"],
-    art: { motif: "rescue", palette: "jam" },
+    name: "Free Website Audit",
+    eyebrow: "Free · Instant",
+    title: "Check your website in 10 seconds.",
+    lead: "Enter your address. See what's hurting your site's security, Google ranking and speed, in plain English, with how to fix each one.",
+    chips: ["About 10 seconds", "Google speed score", "No sign-up"],
+    art: { motif: "rescue", palette: "jam", label: "Site check-up" },
     method:
-      "An engineer checks speed on a mid-range phone and a slow connection, basic security, search visibility and the main user journey, then writes up what matters most and what to fix first.",
+      "Your homepage is fetched and about 25 checks run on it: HTTPS and the SSL certificate, security headers, title, description, link previews, headings, sitemap, broken links, image sizes and mobile setup. Speed comes from Google's PageSpeed Insights, including real Chrome-user data where Google has it. Each check is weighted by how much it matters, so a missing sitemap counts for less than having no HTTPS.",
     updated: UPDATED,
     faqs: [
-      { q: "Why is it free?", a: "Because it often starts a conversation. Many audits find issues people want help fixing. If you'd rather fix them yourself, the report is yours to keep." },
-      { q: "What do you need from me?", a: "Just the link, and a line on what's bothering you if something is. No logins needed." },
-      { q: "Will you try to sell to me?", a: "We'll mention if we can help, once. No follow-up spam." },
+      { q: "Is it really free?", a: "Yes. No sign-up and no email needed to see your results." },
+      { q: "What can't an automated check see?", a: "Design, copy, how easy it is to buy or contact you, and your code. For that, ask for the free engineer review under your results." },
+      { q: "Why is my score different from other tools?", a: "Every checker weighs things differently. We weight by impact on a small business: trust, Google and phone users first." },
+      { q: "Do you need access to my site?", a: "No. Only public pages are checked, the same way a visitor or Google sees them." },
     ],
     related: ["premium-audit", "downtime-cost-calculator", "ndpr-checker"],
     category: "DeveloperApplication",
@@ -325,17 +326,17 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     slug: "premium-audit",
     name: "Premium Audit",
     eyebrow: "Premium tool · Checking",
-    title: "An instant security, SEO and speed report.",
-    lead: "Enter your link for an automated report on security headers, search basics and performance — on top of the free 48-hour manual review.",
-    chips: ["About 1 minute", "PDF report", "Uses points"],
-    art: { motif: "automate", palette: "sky" },
+    title: "Your whole site checked, as a PDF you can hand over.",
+    lead: "Everything in the free check, plus five more of your pages and a branded PDF with a fix list in priority order, ready to send to your developer.",
+    chips: ["About 1 minute", "6 pages checked", "PDF fix list"],
+    art: { motif: "automate", palette: "sky", label: "PDF fix list" },
     method:
-      "Automated checks run against your public pages: security headers, metadata and indexing basics, and performance signals. Automated checks miss things a person would catch, which is why the manual review is included.",
+      "The same weighted checks as the free audit run on your homepage, then up to five linked pages are checked for titles, descriptions, headings, mobile setup, weight and errors. The PDF lists every issue by priority with a plain-English fix.",
     updated: UPDATED,
     faqs: [
-      { q: "How is this different from the free audit?", a: "The premium report is automated and instant. The free audit is done by an engineer within 48 hours. You get both." },
+      { q: "How is this different from the free audit?", a: "The free audit checks your homepage and shows results on screen. Premium checks five more pages and gives you a branded PDF fix list you can share." },
       { q: "Do you need access to my site?", a: "No. Only public pages are checked." },
-      { q: "Why does it cost points?", a: "Running the checks and generating the report costs us money each time. Points keep it pay-as-you-go." },
+      { q: "Why does it cost points?", a: "Checking several pages and generating the report costs us money each time. Points keep it pay-as-you-go." },
     ],
     related: ["free-audit", "ndpr-checker", "repo-health-scan"],
     category: "DeveloperApplication",
@@ -347,7 +348,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Is that GitHub repo safe to build on?",
     lead: "Before you build on someone else's code, check it's still maintained, properly licensed and not buried in unresolved issues.",
     chips: ["About 10 seconds", "Public repos", "No sign-up"],
-    art: { motif: "automate", palette: "violet" },
+    art: { motif: "automate", palette: "violet", label: "Repo score" },
     method:
       "A weighted score from how recently the repo was updated, whether it has a licence, and its open-issue backlog relative to its popularity — read live from the public GitHub API.",
     updated: UPDATED,
@@ -366,7 +367,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "What does an hour of downtime cost you?",
     lead: "\"We should have better uptime\" is easy to say and hard to prioritise — until you see the number. Work it out here.",
     chips: ["About 1 minute", "Revenue + team cost", "No sign-up"],
-    art: { motif: "rescue", palette: "sky" },
+    art: { motif: "rescue", palette: "sky", label: "₦ lost per hour" },
     method:
       "Your monthly revenue is turned into an hourly figure, adjusted for how much your business depends on being online, plus your team's cost while things are down. It's a model, not a measurement of your systems.",
     updated: UPDATED,
@@ -385,7 +386,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Build a clean resume, free.",
     lead: "Fill in your details, pick a template and download a professional PDF. No watermarks.",
     chips: ["About 10 minutes", "PDF download", "No watermark"],
-    art: { motif: "stack", palette: "sky" },
+    art: { motif: "stack", palette: "sky", label: "CV in minutes" },
     method:
       "Your resume is built in your browser from what you type. Optional AI suggestions help tighten your wording; you decide what to keep.",
     updated: UPDATED,
@@ -405,7 +406,7 @@ export const TOOL_PAGES: Record<string, ToolPage> = {
     title: "Write a cover letter that fits the job.",
     lead: "Tell us the role and your strengths, and get a tailored cover letter to edit and send.",
     chips: ["About 1 minute", "PDF download", "Edit before sending"],
-    art: { motif: "chat", palette: "violet" },
+    art: { motif: "chat", palette: "violet", label: "Tailored letter" },
     method:
       "Letters are drafted by an AI model from the role and strengths you describe. Always edit the draft so it sounds like you and every claim is true.",
     updated: UPDATED,

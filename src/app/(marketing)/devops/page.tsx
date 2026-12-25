@@ -62,7 +62,7 @@ export default function DevOpsPage() {
   return (
     <div className="bg-[var(--page)]">
       <PageHero
-        art={{ motif: "automate", palette: "sky" }}
+        art={{ motif: "automate", palette: "sky", label: "Uptime & DevOps" }}
         eyebrow="Reliability & hosting"
         title={<>Keep your app online, <span className="text-[var(--brand)]">without babysitting it.</span></>}
         lead="A setup that watches itself, so outages and surprise bills stop. We build it and hand it over."
@@ -94,6 +94,7 @@ export default function DevOpsPage() {
                 bare
                 palette="sky"
                 motif="rescue"
+                artLabel="Fix in hours"
                 title="Site down right now?"
                 line="Message us. A real person replies, fast."
                 primary={{ whatsapp: "Hi TechBuddy, our site/app is down and we need help.", label: "WhatsApp us now" }}

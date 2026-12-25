@@ -33,7 +33,7 @@ export default function BlogPage() {
   return (
     <div className="bg-[var(--page)]">
       <PageHero
-        art={{ motif: "quarters", palette: "sun" }}
+        art={{ motif: "quarters", palette: "sun", label: "Guides & notes" }}
         eyebrow={`Blog · ${ALL_POSTS.length} guides`}
         title={<>Straight answers to the questions <span className="text-[var(--brand)]">founders actually ask.</span></>}
         lead="How much an MVP should cost, how to take payments properly, what NDPR really requires. Written in plain English, from the work we do every week."

@@ -27,6 +27,8 @@ export const ART_MOTIFS = [
   "growth",
   "quarters",
   "orbit",
+  "estimate",
+  "compare",
 ] as const;
 
 export type ArtMotif = (typeof ART_MOTIFS)[number];
@@ -39,24 +41,39 @@ interface GeoArtProps {
   animate?: boolean;
   /** Leave as tile (filled ground) or "bare" to float shapes over the page. */
   variant?: "tile" | "bare";
+  /** A short caption printed on the art (e.g. "Fee per sale") so the picture
+   *  says what it stands for. Visual only: the card around it carries the
+   *  accessible text. */
+  label?: string;
 }
 
-export function GeoArt({ motif, palette, className = "", animate = false, variant = "tile" }: GeoArtProps) {
+export function GeoArt({ motif, palette, className = "", animate = false, variant = "tile", label }: GeoArtProps) {
   const p = ART_PALETTES[palette];
   const drift = animate ? "geo-drift" : undefined;
   const ground = p.bg;
 
-  return (
+  const svg = (
     <svg
       viewBox="0 0 200 140"
       preserveAspectRatio="xMidYMid slice"
-      className={className}
+      className={label ? undefined : className}
       aria-hidden
       focusable="false"
     >
       {variant === "tile" && <rect width="200" height="140" fill={ground} />}
       {MOTIFS[motif](p, drift, ground)}
     </svg>
+  );
+  if (!label) return svg;
+
+  return (
+    <span className={`geo-labelled relative ${className}`}>
+      {svg}
+      <span className="geo-label" aria-hidden>
+        <span className="geo-label-dot" style={{ background: p.b === "#1A1206" ? p.a : p.b }} />
+        {label}
+      </span>
+    </span>
   );
 }
 
@@ -168,28 +185,73 @@ const MOTIFS: Record<ArtMotif, Draw> = {
       <circle cx="34" cy="104" r="6" fill={p.b} />
     </>
   ),
+
+  /* A calculator with a receipt tucked behind it — working out a price. */
+  estimate: (p, drift) => (
+    <>
+      <g className={drift} transform="rotate(8 148 64)">
+        <path d="M118 16h60v96l-7.5 8-7.5-8-7.5 8-7.5-8-7.5 8-7.5-8-7.5 8-7.5-8z" fill={p.b} />
+        <rect x="128" y="30" width="40" height="6" rx="3" fill={p.bg} opacity="0.45" />
+        <rect x="128" y="44" width="28" height="6" rx="3" fill={p.bg} opacity="0.45" />
+        <rect x="128" y="58" width="34" height="6" rx="3" fill={p.bg} opacity="0.45" />
+        <rect x="128" y="82" width="40" height="9" rx="4.5" fill={p.bg} opacity="0.75" />
+      </g>
+      <rect x="24" y="24" width="86" height="94" rx="12" fill={p.a} />
+      <rect x="35" y="33" width="64" height="20" rx="6" fill={p.bg} opacity="0.6" />
+      <rect x="70" y="39" width="22" height="8" rx="4" fill={p.b} />
+      {[0, 1, 2].flatMap((r) =>
+        [0, 1, 2].map((c) => (
+          <circle key={`${r}${c}`} cx={45 + c * 22} cy={68 + r * 18} r="6.5" fill={r === 2 && c === 2 ? p.b : p.bg} opacity={r === 2 && c === 2 ? 1 : 0.5} />
+        )),
+      )}
+    </>
+  ),
+
+  /* A balance scale, tipped toward the heavier pile of coins. */
+  compare: (p, drift) => (
+    <>
+      <g transform="translate(4 -10)">
+      <rect x="96" y="40" width="8" height="80" fill={p.a} />
+      <rect x="64" y="118" width="72" height="12" rx="6" fill={p.a} />
+      <g stroke={p.a} strokeWidth="3" opacity="0.8">
+        <line x1="31" y1="52" x2="9" y2="88" />
+        <line x1="31" y1="52" x2="53" y2="88" />
+        <line x1="169" y1="28" x2="147" y2="64" />
+        <line x1="169" y1="28" x2="191" y2="64" />
+      </g>
+      <rect x="28" y="36" width="144" height="8" rx="4" fill={p.a} transform="rotate(-10 100 40)" />
+      <circle cx="100" cy="40" r="9" fill={p.b} />
+      <circle cx="21" cy="79" r="9" fill={p.b} />
+      <circle cx="41" cy="79" r="9" fill={p.b} />
+      <circle cx="31" cy="64" r="9" fill={p.b} />
+      <path d="M5 88h52a26 16 0 0 1-52 0z" fill={p.a} />
+      <circle className={drift} cx="169" cy="56" r="7" fill={p.b} />
+      <path d="M143 64h52a26 16 0 0 1-52 0z" fill={p.a} />
+      </g>
+    </>
+  ),
 };
 
 /** Fixed art for each "Sound familiar?" situation and each service. */
-export const SITUATION_ART: Record<string, { motif: ArtMotif; palette: ArtPalette }> = {
-  idea: { motif: "stack", palette: "electric" },
-  manual: { motif: "chat", palette: "forest" },
-  payments: { motif: "pay", palette: "violet" },
-  rescue: { motif: "rescue", palette: "jam" },
-  automate: { motif: "automate", palette: "sky" },
-  growth: { motif: "growth", palette: "sun" },
+export const SITUATION_ART: Record<string, { motif: ArtMotif; palette: ArtPalette; label: string }> = {
+  idea: { motif: "stack", palette: "electric", label: "Idea → product" },
+  manual: { motif: "chat", palette: "forest", label: "Less admin" },
+  payments: { motif: "pay", palette: "violet", label: "Get paid online" },
+  rescue: { motif: "rescue", palette: "jam", label: "Fix what's broken" },
+  automate: { motif: "automate", palette: "sky", label: "Let software do it" },
+  growth: { motif: "growth", palette: "sun", label: "More customers" },
 };
 
 /** A row of small art tiles — used under centred page headers where a
  *  corner composition would collide with the heading. */
 export function ArtStrip({ className = "" }: { className?: string }) {
-  const tiles: { motif: ArtMotif; palette: ArtPalette }[] = [
-    { motif: "stack", palette: "electric" },
-    { motif: "chat", palette: "forest" },
-    { motif: "pay", palette: "violet" },
-    { motif: "rescue", palette: "jam" },
-    { motif: "automate", palette: "sky" },
-    { motif: "growth", palette: "sun" },
+  const tiles: { motif: ArtMotif; palette: ArtPalette; label: string }[] = [
+    { label: "Websites & apps", motif: "stack", palette: "electric" },
+    { label: "WhatsApp bots", motif: "chat", palette: "forest" },
+    { label: "Payments", motif: "pay", palette: "violet" },
+    { label: "Rescue & fixes", motif: "rescue", palette: "jam" },
+    { label: "Automation", motif: "automate", palette: "sky" },
+    { label: "Growth & SEO", motif: "growth", palette: "sun" },
   ];
   return (
     <div className={`grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6 ${className}`} aria-hidden>
@@ -199,6 +261,7 @@ export function ArtStrip({ className = "" }: { className?: string }) {
           motif={t.motif}
           palette={t.palette}
           animate={i % 2 === 0}
+          label={t.label}
           className="art-frame aspect-[16/10] w-full"
         />
       ))}

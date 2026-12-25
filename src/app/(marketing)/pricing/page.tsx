@@ -278,6 +278,7 @@ export default async function PricingPage() {
       <CtaBand
         palette="electric"
         motif="pay"
+        artLabel="Fixed price"
         title="Want your exact number?"
         line="Ranges move with scope. You get a fixed price, and the reasons, before you sign."
         primary={{ label: "Get your fixed quote", href: "/quote" }}

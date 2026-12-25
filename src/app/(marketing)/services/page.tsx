@@ -50,6 +50,7 @@ export default function ServicesPage() {
       <CtaBand
         palette="jam"
         motif="quarters"
+        artLabel="Free advice"
         title="Not sure which you need?"
         line="Describe the problem. We'll tell you what fits."
         primary={{ label: "Describe your problem", href: "/quote" }}

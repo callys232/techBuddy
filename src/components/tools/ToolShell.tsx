@@ -80,6 +80,7 @@ export function ToolShell({ slug, children, wide = false }: ToolShellProps) {
             <GeoArt
               motif={page.art.motif}
               palette={page.art.palette}
+              label={page.art.label}
               animate
               className="art-frame hidden aspect-[10/7] w-[300px] lg:block xl:w-[340px]"
             />
@@ -135,7 +136,7 @@ export function ToolShell({ slug, children, wide = false }: ToolShellProps) {
                   className="wash flex items-center gap-4 p-4"
                   style={{ ["--tint" as string]: PALETTE_TINT[r.art.palette] }}
                 >
-                  <GeoArt motif={r.art.motif} palette={r.art.palette} className="art-frame h-14 w-20 shrink-0" />
+                  <GeoArt motif={r.art.motif} palette={r.art.palette} label={r.art.label} className="art-frame h-14 w-20 shrink-0" />
                   <span className="min-w-0">
                     <span className="block font-semibold text-[var(--ink)]">{r.name}</span>
                     <span className="mt-0.5 line-clamp-2 block text-[13px] text-[var(--ink-muted)]">{r.title}</span>

@@ -121,6 +121,7 @@ export default function AboutPage() {
               bare
               palette="jam"
               motif="chat"
+              artLabel="Talk to a person"
               title="Sound like a fit? Let's talk."
               line="Not sure? Ask anyway. We'll tell you straight."
               primary={{ label: "Get a free quote", href: "/quote" }}

@@ -46,30 +46,45 @@ const GROUPS: { title: string; intro: string; slugs: string[] }[] = [
   },
 ];
 
-const GROUP_ART: { motif: ArtMotif; palette: ArtPalette }[] = [
-  { motif: "stack", palette: "electric" },
-  { motif: "pay", palette: "forest" },
-  { motif: "rescue", palette: "jam" },
-  { motif: "growth", palette: "sun" },
-  { motif: "orbit", palette: "violet" },
+const GROUP_ART: { motif: ArtMotif; palette: ArtPalette; label: string }[] = [
+  { motif: "stack", palette: "electric", label: "Plan" },
+  { motif: "pay", palette: "forest", label: "Run" },
+  { motif: "rescue", palette: "jam", label: "Check" },
+  { motif: "growth", palette: "sun", label: "Grow" },
+  { motif: "orbit", palette: "violet", label: "More" },
 ];
 
-function ToolCard({ tool, tint }: { tool: FreeTool; tint: string }) {
+function ToolCard({ tool, fallback }: { tool: FreeTool; fallback: { motif: ArtMotif; palette: ArtPalette } }) {
+  // Each tool's own illustration (same one its page and the home teaser use);
+  // tools without a page entry borrow their group's art.
+  const art = TOOL_PAGES[tool.slug]?.art ?? fallback;
   return (
-    <Link href={tool.href} className="wash p-6 flex flex-col" style={{ ["--tint" as string]: tint }}>
-      <div className="flex items-start justify-between gap-3">
-        <span className="icon-tile" aria-hidden>{tool.icon}</span>
+    <Link
+      href={tool.href}
+      className="wash group flex items-center gap-4 p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4"
+      style={{ ["--tint" as string]: PALETTE_TINT[art.palette] }}
+    >
+      <span className="relative shrink-0 sm:block">
+        <GeoArt
+          motif={art.motif}
+          palette={art.palette}
+          label={TOOL_PAGES[tool.slug]?.art.label}
+          className="art-frame h-16 w-20 sm:aspect-[16/8] sm:h-auto sm:w-full"
+        />
         {tool.premium && (
-          <span className="rounded-full border border-[var(--warn)]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--warn)]">
+          <span className="absolute -top-1.5 -right-1.5 sm:top-2.5 sm:right-2.5 rounded-full bg-[var(--warn)] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[#1a1200] shadow-sm">
             Premium
           </span>
         )}
-      </div>
-      <h3 className="mt-4 font-display text-lg text-[var(--ink)]">{tool.title}</h3>
-      <p className="mt-2 text-[14px] text-[var(--ink-muted)] leading-relaxed flex-1">{tool.desc}</p>
-      <span className="tint-text mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold">
-        {tool.premium ? "Open tool" : "Try it free"} <IconArrowRight size={13} />
       </span>
+      <span className="min-w-0 flex-1 flex flex-col sm:px-2 sm:pb-2 sm:pt-4">
+        <span className="block font-display text-[17px] sm:text-lg text-[var(--ink)]">{tool.title}</span>
+        <span className="mt-0.5 sm:mt-2 text-[13px] sm:text-[14px] text-[var(--ink-muted)] leading-relaxed line-clamp-2 sm:line-clamp-none sm:flex-1">{tool.desc}</span>
+        <span className="tint-text hidden sm:inline-flex mt-4 items-center gap-1.5 text-[13px] font-semibold">
+          {tool.premium ? "Open tool" : "Try it free"} <IconArrowRight size={13} />
+        </span>
+      </span>
+      <IconArrowRight size={17} className="sm:hidden shrink-0 text-[var(--ink-faint)]" />
     </Link>
   );
 }
@@ -122,6 +137,7 @@ export default function ToolsPage() {
               <GeoArt
                 motif={GROUP_ART[i % GROUP_ART.length].motif}
                 palette={GROUP_ART[i % GROUP_ART.length].palette}
+                label={GROUP_ART[i % GROUP_ART.length].label}
                 className="art-frame h-16 w-24 shrink-0 sm:h-24 sm:w-36"
               />
               <div className="max-w-2xl">
@@ -130,7 +146,7 @@ export default function ToolsPage() {
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {g.tools.map((t) => <ToolCard key={t.slug} tool={t} tint={PALETTE_TINT[GROUP_ART[i % GROUP_ART.length].palette]} />)}
+              {g.tools.map((t) => <ToolCard key={t.slug} tool={t} fallback={GROUP_ART[i % GROUP_ART.length]} />)}
             </div>
           </div>
         </section>
@@ -138,6 +154,7 @@ export default function ToolsPage() {
           <CtaBand
             palette="violet"
             motif="pay"
+            artLabel="Fixed quote"
             title="Want a fixed price, not a range?"
             line="Send what the tools told you. We'll turn it into a quote."
             primary={{ label: "Get a fixed quote", href: "/quote?from=Free%20tools" }}

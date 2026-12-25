@@ -45,7 +45,7 @@ export default function InvestPage() {
   return (
     <div className="bg-[var(--page)]">
       <PageHero
-        art={{ motif: "growth", palette: "electric" }}
+        art={{ motif: "growth", palette: "electric", label: "Funding & support" }}
         eyebrow="Invest & co-build"
         title={<>A strong idea, <span className="text-[var(--brand)]">without the cash to build it?</span></>}
         lead="For a few founders a year, we build for equity or a revenue share instead of the full fee up front."
@@ -79,6 +79,7 @@ export default function InvestPage() {
                 bare
                 palette="sun"
                 motif="growth"
+                artLabel="Apply in minutes"
                 title="One of these fits? Apply today."
                 line="About 10 minutes. It goes straight to the people who decide."
                 primary={{ label: "Start your application", href: "/invest/apply" }}

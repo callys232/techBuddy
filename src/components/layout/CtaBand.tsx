@@ -15,6 +15,8 @@ interface CtaBandProps {
   secondary?: Action;
   palette?: ArtPalette;
   motif?: ArtMotif;
+  /** Short caption printed on the illustration. */
+  artLabel?: string;
   /** Drop the outer section padding when the band sits inside a section. */
   bare?: boolean;
 }
@@ -23,7 +25,7 @@ interface CtaBandProps {
  * A colourful mid-page call to action: solid palette colour, a vector
  * pattern and an illustration, one line of copy and up to two buttons.
  */
-export function CtaBand({ title, line, primary, secondary, palette = "electric", motif = "orbit", bare = false }: CtaBandProps) {
+export function CtaBand({ title, line, primary, secondary, palette = "electric", motif = "orbit", artLabel, bare = false }: CtaBandProps) {
   const p = ART_PALETTES[palette];
   const light = palette === "sun"; // the only palette with a light background
   const ink = light ? "#1A1206" : "#FFFFFF";
@@ -71,6 +73,7 @@ export function CtaBand({ title, line, primary, secondary, palette = "electric",
         <GeoArt
           motif={motif}
           palette={palette}
+          label={artLabel}
           animate
           className="art-frame order-first h-28 w-full shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] ring-1 ring-white/10 sm:order-none sm:h-44 sm:w-60 lg:h-48 lg:w-72"
         />

@@ -229,7 +229,7 @@ export async function POST(req: Request) {
             : tool === "mvp-scope"
               ? "MVP Scope Generator"
               : tool === "free-audit"
-                ? "Free Tech Audit"
+                ? "Free Website Audit"
                 : tool === "build-vs-buy"
                   ? "Build vs Buy Calculator"
                   : tool === "pmf-score"

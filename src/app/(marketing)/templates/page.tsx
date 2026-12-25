@@ -36,7 +36,7 @@ export default async function TemplatesPage({
   return (
     <div className="bg-[var(--page)]">
       <PageHero
-        art={{ motif: "stack", palette: "violet" }}
+        art={{ motif: "stack", palette: "violet", label: "Ready-made starters" }}
         eyebrow="Templates"
         title={<>Launch in days, <span className="text-[var(--brand)]">not months.</span></>}
         lead="Start from a proven design instead of a blank page. We customise it to your brand, connect your payments and launch it, for a fraction of a custom build."

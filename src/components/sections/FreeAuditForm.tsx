@@ -26,11 +26,13 @@ function FieldError({ msg }: { msg: string | null }) {
   );
 }
 
-export function FreeAuditForm() {
+/** The engineer-review request. Shown under the instant check, with the
+ *  checked address filled in. */
+export function FreeAuditForm({ initialUrl = "" }: { initialUrl?: string } = {}) {
   const [name,  setName]  = useState("");
   const [email, setEmail] = useState("");
-  const [url,   setUrl]   = useState("");
-  const [types,    setTypes]    = useState<string[]>(["performance", "security"]);
+  const [url,   setUrl]   = useState(initialUrl);
+  const [types,    setTypes]    = useState<string[]>(["ux", "code"]);
   const [category, setCategory] = useState<Category>("");
   const [status,   setStatus]   = useState<Status>("idle");
   const [serverErr, setServerErr] = useState("");
@@ -90,7 +92,7 @@ export function FreeAuditForm() {
         <div className="inline-flex h-16 w-16 items-center justify-center rounded-full border border-[var(--brand)]/30 bg-[var(--brand)]/10 mb-5">
           <IconCheck size={28} className="text-[var(--brand)]" />
         </div>
-        <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">Audit Request Received!</h2>
+        <h2 className="font-display text-2xl font-extrabold text-[var(--ink)] mb-2">Review request received</h2>
         <p className="text-[var(--ink)]/50 text-sm leading-relaxed mb-1">
           We&apos;ll manually audit <span className="text-[var(--brand)] font-mono break-all">{url}</span> and send
           your report to <strong>{email}</strong> within 48 hours.
@@ -165,7 +167,7 @@ export function FreeAuditForm() {
       {/* Audit types */}
       <div>
         <p className="text-xs font-semibold text-[var(--ink)]/60 mb-3">
-          What should we audit? <span className="text-[var(--brand)]">*</span>
+          What should the engineer look at? <span className="text-[var(--brand)]">*</span>
         </p>
         <div className="flex flex-col gap-2">
           {AUDIT_TYPES.map((t) => (
@@ -217,11 +219,11 @@ export function FreeAuditForm() {
         disabled={status === "loading"}
         className="w-full h-12 rounded-full bg-[var(--brand)] font-semibold text-[var(--page)] hover:opacity-90 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {status === "loading" ? "Submitting…" : "Request free audit →"}
+        {status === "loading" ? "Sending…" : "Request engineer review →"}
       </button>
 
       <p className="text-center text-xs text-[var(--ink)]/25">
-        No sign-up required. Report delivered within 48 hours.
+        No sign-up. A written review within 48 hours.
       </p>
     </form>
   );

@@ -30,6 +30,7 @@ export function HomeSituations() {
               <GeoArt
                 motif={art.motif}
                 palette={art.palette}
+                label={SITUATION_ART[s.id]?.label}
                 animate
                 className="art-frame aspect-[16/7] w-full"
               />
@@ -79,6 +80,7 @@ export function HomeSituations() {
             bare
             palette="electric"
             motif="chat"
+            artLabel="Your situation"
             title="Not on the list? Tell us yours."
             line="A short reply within a working day. No sales pitch."
             primary={{ label: "Describe your problem", href: "/quote" }}

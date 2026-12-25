@@ -18,7 +18,7 @@ interface PageHeroProps {
   /** Optional right-hand panel on large screens (stacks under on phones). */
   aside?: React.ReactNode;
   /** Geometric artwork shown on the right when there is no aside. */
-  art?: { motif: ArtMotif; palette: ArtPalette };
+  art?: { motif: ArtMotif; palette: ArtPalette; label?: string };
 }
 
 /** The standard page opening: phone-first, left-aligned, one clear action. */
@@ -27,7 +27,7 @@ export function PageHero({ eyebrow, title, lead, primary, secondary, points, asi
     asideProp ??
     (art ? (
       <div className="hidden lg:block">
-        <GeoArt motif={art.motif} palette={art.palette} animate className="art-frame aspect-[10/7] w-full shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)]" />
+        <GeoArt motif={art.motif} palette={art.palette} label={art.label} animate className="art-frame aspect-[10/7] w-full shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)]" />
       </div>
     ) : undefined);
   return (

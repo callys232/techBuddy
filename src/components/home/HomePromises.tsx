@@ -42,6 +42,7 @@ export function HomePromises() {
           bare
           palette="forest"
           motif="quarters"
+          artLabel="Signed promises"
           title="Get every promise in writing."
           line="Start with a Scoping Week: a fixed price before any code."
           primary={{ label: "Book a Scoping Week", href: "/quote?from=Scoping%20Week" }}

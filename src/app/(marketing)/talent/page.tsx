@@ -44,7 +44,7 @@ export default function TalentPage() {
   return (
     <div className="bg-[var(--page)]">
       <PageHero
-        art={{ motif: "orbit", palette: "forest" }}
+        art={{ motif: "orbit", palette: "forest", label: "Careers at TechBuddy" }}
         eyebrow="Talent"
         title={<>Extra engineers for your team, <span className="text-[var(--brand)]">without the hiring gamble.</span></>}
         lead="Tell us the role. We suggest engineers we've vetted, and we stay accountable for the work."
@@ -170,6 +170,7 @@ export default function TalentPage() {
       <CtaBand
         palette="violet"
         motif="stack"
+        artLabel="Vetted engineers"
         title="Need an engineer this month?"
         line="Tell us the role. We reply within a working day."
         primary={{ label: "Tell us who you need", href: "#hire" }}
@@ -190,7 +191,7 @@ export default function TalentPage() {
                 className="wash flex items-center gap-4 p-4"
                 style={{ ["--tint" as string]: PALETTE_TINT[t.art.palette] }}
               >
-                <GeoArt motif={t.art.motif} palette={t.art.palette} className="art-frame h-16 w-24 shrink-0" />
+                <GeoArt motif={t.art.motif} palette={t.art.palette} label={t.art.label} className="art-frame h-16 w-24 shrink-0" />
                 <span className="min-w-0">
                   <span className="block font-semibold text-[var(--ink)]">{t.name}</span>
                   <span className="mt-0.5 block text-[13.5px] text-[var(--ink-muted)]">{t.lead}</span>

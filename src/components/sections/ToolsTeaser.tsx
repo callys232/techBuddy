@@ -48,6 +48,7 @@ export function ToolsTeaser() {
                 <GeoArt
                   motif={art.motif}
                   palette={art.palette}
+                  label={page?.art.label}
                   className="art-frame h-16 w-20 shrink-0 sm:aspect-[16/8] sm:h-auto sm:w-full"
                 />
                 <span className="min-w-0 flex-1 sm:px-2 sm:pb-2 sm:pt-4">

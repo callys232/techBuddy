@@ -13,7 +13,7 @@ export function HeroVisual() {
       <div className="glow-orb -inset-10 opacity-70" />
 
       {/* bold geometric shapes peeking out around the stack */}
-      <svg className="pointer-events-none absolute -inset-x-6 -inset-y-10 h-[calc(100%+80px)] w-[calc(100%+48px)] sm:-inset-x-12 sm:w-[calc(100%+96px)]" viewBox="0 0 620 600" preserveAspectRatio="none" fill="none">
+      <svg className="hv-depth-1 pointer-events-none absolute -inset-x-6 -inset-y-10 h-[calc(100%+80px)] w-[calc(100%+48px)] sm:-inset-x-12 sm:w-[calc(100%+96px)]" viewBox="0 0 620 600" preserveAspectRatio="none" fill="none">
         <circle className="geo-drift" cx="64" cy="300" r="70" fill="#00F0A0" />
         <rect x="470" y="-30" width="56" height="190" rx="28" fill="#2B4BFF" transform="rotate(40 498 65)" />
         <path d="M620 400v200H420a200 200 0 0 1 200-200z" fill="#FF3D8B" />
@@ -22,7 +22,7 @@ export function HeroVisual() {
       </svg>
 
       {/* ── Dashboard card ─────────────────────────────────────────── */}
-      <div className="relative ml-auto w-[88%] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-xl sm:p-5 hv-float-slow">
+      <div className="hv-depth-2 relative ml-auto w-[88%] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-xl sm:p-5 hv-float-slow">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
@@ -76,7 +76,7 @@ export function HeroVisual() {
       </div>
 
       {/* ── Phone with WhatsApp bot ─────────────────────────────────── */}
-      <div className="absolute -bottom-10 left-0 w-[52%] max-w-[230px] rounded-[28px] border border-[var(--border-strong)] bg-[#0B141A] p-2 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] hv-float">
+      <div className="hv-depth-3 absolute -bottom-10 left-0 w-[52%] max-w-[230px] rounded-[28px] border border-[var(--border-strong)] bg-[#0B141A] p-2 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] hv-float">
         <div className="overflow-hidden rounded-[22px] bg-[#0B141A]">
           <div className="flex items-center gap-2 bg-[#1F2C34] px-3 py-2.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#25D366] text-white">
@@ -98,8 +98,19 @@ export function HeroVisual() {
         </div>
       </div>
 
+      {/* ── Payment notification ────────────────────────────────────── */}
+      <div className="hv-depth-3 absolute -bottom-16 right-0 z-10 flex items-center gap-2.5 rounded-2xl border border-[#18E07A]/30 bg-[#0A2A1C] px-3 py-2.5 shadow-[0_20px_50px_-15px_rgba(24,224,122,0.45)] hv-msg sm:-right-4" style={{ animationDelay: "2300ms" }}>
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#18E07A] text-[#052A18]">
+          <IconCheck size={17} stroke={3} />
+        </span>
+        <span className="leading-tight">
+          <span className="block text-[12px] font-semibold text-white">Payment received</span>
+          <span className="block font-mono text-[11px] text-[#9BF5C4]">₦7,000 · order #1042</span>
+        </span>
+      </div>
+
       {/* ── Deploy toast ────────────────────────────────────────────── */}
-      <div className="absolute -top-5 left-[6%] flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 shadow-[var(--shadow-card)] backdrop-blur-xl hv-msg" style={{ animationDelay: "1800ms" }}>
+      <div className="hv-depth-3 absolute -top-5 left-[6%] flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 shadow-[var(--shadow-card)] backdrop-blur-xl hv-msg" style={{ animationDelay: "1800ms" }}>
         <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--brand)]/15 text-[var(--brand)]">
           <IconRocket size={14} />
         </span>
